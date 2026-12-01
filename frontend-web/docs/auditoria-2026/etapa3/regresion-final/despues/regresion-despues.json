@@ -1,0 +1,3852 @@
+{
+ "origin": "http://127.0.0.1:5180",
+ "label": "despues",
+ "fecha": "2026-11-26T03:32:12.404Z",
+ "checks": [
+  {
+   "grupo": "menu-lateral-1024",
+   "nombre": "hamburguesa oculta en escritorio",
+   "ok": true
+  },
+  {
+   "grupo": "menu-lateral-1024",
+   "nombre": "expandido inicial 264 px",
+   "ok": true,
+   "detalle": 264
+  },
+  {
+   "grupo": "menu-lateral-1024",
+   "nombre": "transición de ancho 0,2 s",
+   "ok": true,
+   "detalle": "width 0.2s"
+  },
+  {
+   "grupo": "menu-lateral-1024",
+   "nombre": "botón contraer con aria-expanded=true",
+   "ok": true
+  },
+  {
+   "grupo": "menu-lateral-1024",
+   "nombre": "contraído 72 px",
+   "ok": true,
+   "detalle": 72
+  },
+  {
+   "grupo": "menu-lateral-1024",
+   "nombre": "botón expandir con aria-expanded=false",
+   "ok": true
+  },
+  {
+   "grupo": "menu-lateral-1024",
+   "nombre": "enlaces con nombre accesible en contraído",
+   "ok": true,
+   "detalle": [
+    "Dashboard",
+    "Agenda",
+    "Citas médicas",
+    "Pacientes",
+    "Actividades",
+    "Caja",
+    "Mis servicios",
+    "Reportes",
+    "Usuarios",
+    "Configuración"
+   ]
+  },
+  {
+   "grupo": "menu-lateral-1024",
+   "nombre": "sin desbordamiento contraído",
+   "ok": true
+  },
+  {
+   "grupo": "menu-lateral-1024",
+   "nombre": "hover expande a 264 px",
+   "ok": true,
+   "detalle": 264
+  },
+  {
+   "grupo": "menu-lateral-1024",
+   "nombre": "al salir el puntero vuelve a 72 px",
+   "ok": true,
+   "detalle": 72
+  },
+  {
+   "grupo": "menu-lateral-1024",
+   "nombre": "navegación desde contraído → /caja",
+   "ok": true,
+   "detalle": "/caja"
+  },
+  {
+   "grupo": "menu-lateral-1024",
+   "nombre": "sigue contraído tras navegar",
+   "ok": true,
+   "detalle": 72
+  },
+  {
+   "grupo": "menu-lateral-1024",
+   "nombre": "enlace activo aria-current",
+   "ok": true
+  },
+  {
+   "grupo": "menu-lateral-1024",
+   "nombre": "foco por teclado expande",
+   "ok": true,
+   "detalle": 264
+  },
+  {
+   "grupo": "menu-lateral-1024",
+   "nombre": "expandir vuelve a 264 px",
+   "ok": true,
+   "detalle": 264
+  },
+  {
+   "grupo": "menu-lateral-1280",
+   "nombre": "hamburguesa oculta en escritorio",
+   "ok": true
+  },
+  {
+   "grupo": "menu-lateral-1280",
+   "nombre": "expandido inicial 264 px",
+   "ok": true,
+   "detalle": 264
+  },
+  {
+   "grupo": "menu-lateral-1280",
+   "nombre": "transición de ancho 0,2 s",
+   "ok": true,
+   "detalle": "width 0.2s"
+  },
+  {
+   "grupo": "menu-lateral-1280",
+   "nombre": "botón contraer con aria-expanded=true",
+   "ok": true
+  },
+  {
+   "grupo": "menu-lateral-1280",
+   "nombre": "contraído 72 px",
+   "ok": true,
+   "detalle": 72
+  },
+  {
+   "grupo": "menu-lateral-1280",
+   "nombre": "botón expandir con aria-expanded=false",
+   "ok": true
+  },
+  {
+   "grupo": "menu-lateral-1280",
+   "nombre": "enlaces con nombre accesible en contraído",
+   "ok": true,
+   "detalle": [
+    "Dashboard",
+    "Agenda",
+    "Citas médicas",
+    "Pacientes",
+    "Actividades",
+    "Caja",
+    "Mis servicios",
+    "Reportes",
+    "Usuarios",
+    "Configuración"
+   ]
+  },
+  {
+   "grupo": "menu-lateral-1280",
+   "nombre": "sin desbordamiento contraído",
+   "ok": true
+  },
+  {
+   "grupo": "menu-lateral-1280",
+   "nombre": "hover expande a 264 px",
+   "ok": true,
+   "detalle": 264
+  },
+  {
+   "grupo": "menu-lateral-1280",
+   "nombre": "al salir el puntero vuelve a 72 px",
+   "ok": true,
+   "detalle": 72
+  },
+  {
+   "grupo": "menu-lateral-1280",
+   "nombre": "navegación desde contraído → /caja",
+   "ok": true,
+   "detalle": "/caja"
+  },
+  {
+   "grupo": "menu-lateral-1280",
+   "nombre": "sigue contraído tras navegar",
+   "ok": true,
+   "detalle": 72
+  },
+  {
+   "grupo": "menu-lateral-1280",
+   "nombre": "enlace activo aria-current",
+   "ok": true
+  },
+  {
+   "grupo": "menu-lateral-1280",
+   "nombre": "foco por teclado expande",
+   "ok": true,
+   "detalle": 264
+  },
+  {
+   "grupo": "menu-lateral-1280",
+   "nombre": "expandir vuelve a 264 px",
+   "ok": true,
+   "detalle": 264
+  },
+  {
+   "grupo": "menu-lateral-1440",
+   "nombre": "hamburguesa oculta en escritorio",
+   "ok": true
+  },
+  {
+   "grupo": "menu-lateral-1440",
+   "nombre": "expandido inicial 264 px",
+   "ok": true,
+   "detalle": 264
+  },
+  {
+   "grupo": "menu-lateral-1440",
+   "nombre": "transición de ancho 0,2 s",
+   "ok": true,
+   "detalle": "width 0.2s"
+  },
+  {
+   "grupo": "menu-lateral-1440",
+   "nombre": "botón contraer con aria-expanded=true",
+   "ok": true
+  },
+  {
+   "grupo": "menu-lateral-1440",
+   "nombre": "contraído 72 px",
+   "ok": true,
+   "detalle": 72
+  },
+  {
+   "grupo": "menu-lateral-1440",
+   "nombre": "botón expandir con aria-expanded=false",
+   "ok": true
+  },
+  {
+   "grupo": "menu-lateral-1440",
+   "nombre": "enlaces con nombre accesible en contraído",
+   "ok": true,
+   "detalle": [
+    "Dashboard",
+    "Agenda",
+    "Citas médicas",
+    "Pacientes",
+    "Actividades",
+    "Caja",
+    "Mis servicios",
+    "Reportes",
+    "Usuarios",
+    "Configuración"
+   ]
+  },
+  {
+   "grupo": "menu-lateral-1440",
+   "nombre": "sin desbordamiento contraído",
+   "ok": true
+  },
+  {
+   "grupo": "menu-lateral-1440",
+   "nombre": "hover expande a 264 px",
+   "ok": true,
+   "detalle": 264
+  },
+  {
+   "grupo": "menu-lateral-1440",
+   "nombre": "al salir el puntero vuelve a 72 px",
+   "ok": true,
+   "detalle": 72
+  },
+  {
+   "grupo": "menu-lateral-1440",
+   "nombre": "navegación desde contraído → /caja",
+   "ok": true,
+   "detalle": "/caja"
+  },
+  {
+   "grupo": "menu-lateral-1440",
+   "nombre": "sigue contraído tras navegar",
+   "ok": true,
+   "detalle": 72
+  },
+  {
+   "grupo": "menu-lateral-1440",
+   "nombre": "enlace activo aria-current",
+   "ok": true
+  },
+  {
+   "grupo": "menu-lateral-1440",
+   "nombre": "foco por teclado expande",
+   "ok": true,
+   "detalle": 264
+  },
+  {
+   "grupo": "menu-lateral-1440",
+   "nombre": "expandir vuelve a 264 px",
+   "ok": true,
+   "detalle": 264
+  },
+  {
+   "grupo": "menu-lateral-1920",
+   "nombre": "hamburguesa oculta en escritorio",
+   "ok": true
+  },
+  {
+   "grupo": "menu-lateral-1920",
+   "nombre": "expandido inicial 264 px",
+   "ok": true,
+   "detalle": 264
+  },
+  {
+   "grupo": "menu-lateral-1920",
+   "nombre": "transición de ancho 0,2 s",
+   "ok": true,
+   "detalle": "width 0.2s"
+  },
+  {
+   "grupo": "menu-lateral-1920",
+   "nombre": "botón contraer con aria-expanded=true",
+   "ok": true
+  },
+  {
+   "grupo": "menu-lateral-1920",
+   "nombre": "contraído 72 px",
+   "ok": true,
+   "detalle": 72
+  },
+  {
+   "grupo": "menu-lateral-1920",
+   "nombre": "botón expandir con aria-expanded=false",
+   "ok": true
+  },
+  {
+   "grupo": "menu-lateral-1920",
+   "nombre": "enlaces con nombre accesible en contraído",
+   "ok": true,
+   "detalle": [
+    "Dashboard",
+    "Agenda",
+    "Citas médicas",
+    "Pacientes",
+    "Actividades",
+    "Caja",
+    "Mis servicios",
+    "Reportes",
+    "Usuarios",
+    "Configuración"
+   ]
+  },
+  {
+   "grupo": "menu-lateral-1920",
+   "nombre": "sin desbordamiento contraído",
+   "ok": true
+  },
+  {
+   "grupo": "menu-lateral-1920",
+   "nombre": "hover expande a 264 px",
+   "ok": true,
+   "detalle": 264
+  },
+  {
+   "grupo": "menu-lateral-1920",
+   "nombre": "al salir el puntero vuelve a 72 px",
+   "ok": true,
+   "detalle": 72
+  },
+  {
+   "grupo": "menu-lateral-1920",
+   "nombre": "navegación desde contraído → /caja",
+   "ok": true,
+   "detalle": "/caja"
+  },
+  {
+   "grupo": "menu-lateral-1920",
+   "nombre": "sigue contraído tras navegar",
+   "ok": true,
+   "detalle": 72
+  },
+  {
+   "grupo": "menu-lateral-1920",
+   "nombre": "enlace activo aria-current",
+   "ok": true
+  },
+  {
+   "grupo": "menu-lateral-1920",
+   "nombre": "foco por teclado expande",
+   "ok": true,
+   "detalle": 264
+  },
+  {
+   "grupo": "menu-lateral-1920",
+   "nombre": "expandir vuelve a 264 px",
+   "ok": true,
+   "detalle": 264
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "Escape cierra el cajón",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "foco vuelve al botón Abrir menú",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "módulos visibles = permitidos",
+   "ok": true,
+   "detalle": [
+    "/",
+    "/agenda",
+    "/citas-medicas",
+    "/pacientes",
+    "/actividades",
+    "/caja",
+    "/servicios",
+    "/reportes",
+    "/usuarios",
+    "/configuracion"
+   ]
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/: ruta",
+   "ok": true,
+   "detalle": "/"
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Bienvenida, Doctora",
+    "active": "/",
+    "title": "GeneralDashboardmiércoles, 25 de noviembreDDoctora, DoctoraD"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 375,
+    "inner": 375,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/agenda: ruta",
+   "ok": true,
+   "detalle": "/agenda"
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/agenda: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Agenda",
+    "active": "/agenda",
+    "title": "Atención clínicaAgendamiércoles, 25 de noviembreDDoctora, Do"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/agenda: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/agenda: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 375,
+    "inner": 375,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/agenda: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/citas-medicas: ruta",
+   "ok": true,
+   "detalle": "/citas-medicas"
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/citas-medicas: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Citas médicas",
+    "active": "/citas-medicas",
+    "title": "Atención clínicaCitas médicasmiércoles, 25 de noviembreDDoct"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/citas-medicas: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/citas-medicas: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 375,
+    "inner": 375,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/citas-medicas: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/pacientes: ruta",
+   "ok": true,
+   "detalle": "/pacientes"
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/pacientes: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Pacientes",
+    "active": "/pacientes",
+    "title": "Atención clínicaPacientesmiércoles, 25 de noviembreDDoctora,"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/pacientes: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/pacientes: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 375,
+    "inner": 375,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/pacientes: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/actividades: ruta",
+   "ok": true,
+   "detalle": "/actividades"
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/actividades: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Actividades",
+    "active": "/actividades",
+    "title": "Atención clínicaActividadesmiércoles, 25 de noviembreDDoctor"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/actividades: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/actividades: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 375,
+    "inner": 375,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/actividades: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/caja: ruta",
+   "ok": true,
+   "detalle": "/caja"
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/caja: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Caja",
+    "active": "/caja",
+    "title": "GestiónCajamiércoles, 25 de noviembreDDoctora, DoctoraDoctor"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/caja: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/caja: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 375,
+    "inner": 375,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/caja: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/servicios: ruta",
+   "ok": true,
+   "detalle": "/servicios"
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/servicios: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Mis servicios",
+    "active": "/servicios",
+    "title": "GestiónMis serviciosmiércoles, 25 de noviembreDDoctora, Doct"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/servicios: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/servicios: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 375,
+    "inner": 375,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/servicios: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/reportes: ruta",
+   "ok": true,
+   "detalle": "/reportes"
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/reportes: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Reportes",
+    "active": "/reportes",
+    "title": "GestiónReportesmiércoles, 25 de noviembreDDoctora, DoctoraDo"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/reportes: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/reportes: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 375,
+    "inner": 375,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/reportes: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/usuarios: ruta",
+   "ok": true,
+   "detalle": "/usuarios"
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/usuarios: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Usuarios",
+    "active": "/usuarios",
+    "title": "AdministraciónUsuariosmiércoles, 25 de noviembreDDoctora, Do"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/usuarios: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/usuarios: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 375,
+    "inner": 375,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/usuarios: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/configuracion: ruta",
+   "ok": true,
+   "detalle": "/configuracion"
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/configuracion: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Configuración",
+    "active": "/configuracion",
+    "title": "AdministraciónConfiguraciónmiércoles, 25 de noviembreDDoctor"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/configuracion: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/configuracion: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 375,
+    "inner": 375,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-375",
+   "nombre": "/configuracion: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "Escape cierra el cajón",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "foco vuelve al botón Abrir menú",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "módulos visibles = permitidos",
+   "ok": true,
+   "detalle": [
+    "/",
+    "/agenda",
+    "/citas-medicas",
+    "/pacientes",
+    "/actividades",
+    "/caja",
+    "/servicios",
+    "/reportes",
+    "/usuarios",
+    "/configuracion"
+   ]
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/: ruta",
+   "ok": true,
+   "detalle": "/"
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Bienvenida, Doctora",
+    "active": "/",
+    "title": "GeneralDashboardmiércoles, 25 de noviembreDDoctora, DoctoraD"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 768,
+    "inner": 768,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/agenda: ruta",
+   "ok": true,
+   "detalle": "/agenda"
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/agenda: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Agenda",
+    "active": "/agenda",
+    "title": "Atención clínicaAgendamiércoles, 25 de noviembreDDoctora, Do"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/agenda: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/agenda: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 768,
+    "inner": 768,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/agenda: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/citas-medicas: ruta",
+   "ok": true,
+   "detalle": "/citas-medicas"
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/citas-medicas: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Citas médicas",
+    "active": "/citas-medicas",
+    "title": "Atención clínicaCitas médicasmiércoles, 25 de noviembreDDoct"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/citas-medicas: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/citas-medicas: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 768,
+    "inner": 768,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/citas-medicas: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/pacientes: ruta",
+   "ok": true,
+   "detalle": "/pacientes"
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/pacientes: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Pacientes",
+    "active": "/pacientes",
+    "title": "Atención clínicaPacientesmiércoles, 25 de noviembreDDoctora,"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/pacientes: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/pacientes: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 768,
+    "inner": 768,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/pacientes: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/actividades: ruta",
+   "ok": true,
+   "detalle": "/actividades"
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/actividades: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Actividades",
+    "active": "/actividades",
+    "title": "Atención clínicaActividadesmiércoles, 25 de noviembreDDoctor"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/actividades: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/actividades: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 768,
+    "inner": 768,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/actividades: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/caja: ruta",
+   "ok": true,
+   "detalle": "/caja"
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/caja: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Caja",
+    "active": "/caja",
+    "title": "GestiónCajamiércoles, 25 de noviembreDDoctora, DoctoraDoctor"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/caja: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/caja: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 768,
+    "inner": 768,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/caja: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/servicios: ruta",
+   "ok": true,
+   "detalle": "/servicios"
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/servicios: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Mis servicios",
+    "active": "/servicios",
+    "title": "GestiónMis serviciosmiércoles, 25 de noviembreDDoctora, Doct"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/servicios: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/servicios: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 768,
+    "inner": 768,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/servicios: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/reportes: ruta",
+   "ok": true,
+   "detalle": "/reportes"
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/reportes: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Reportes",
+    "active": "/reportes",
+    "title": "GestiónReportesmiércoles, 25 de noviembreDDoctora, DoctoraDo"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/reportes: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/reportes: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 768,
+    "inner": 768,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/reportes: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/usuarios: ruta",
+   "ok": true,
+   "detalle": "/usuarios"
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/usuarios: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Usuarios",
+    "active": "/usuarios",
+    "title": "AdministraciónUsuariosmiércoles, 25 de noviembreDDoctora, Do"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/usuarios: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/usuarios: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 768,
+    "inner": 768,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/usuarios: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/configuracion: ruta",
+   "ok": true,
+   "detalle": "/configuracion"
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/configuracion: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Configuración",
+    "active": "/configuracion",
+    "title": "AdministraciónConfiguraciónmiércoles, 25 de noviembreDDoctor"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/configuracion: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/configuracion: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 768,
+    "inner": 768,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-768",
+   "nombre": "/configuracion: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "módulos visibles = permitidos",
+   "ok": true,
+   "detalle": [
+    "/",
+    "/agenda",
+    "/citas-medicas",
+    "/pacientes",
+    "/actividades",
+    "/caja",
+    "/servicios",
+    "/reportes",
+    "/usuarios",
+    "/configuracion"
+   ]
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/: ruta",
+   "ok": true,
+   "detalle": "/"
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Bienvenida, Doctora",
+    "active": "/",
+    "title": "GeneralDashboardmiércoles, 25 de noviembreDDoctora, DoctoraD"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1024,
+    "inner": 1024,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/agenda: ruta",
+   "ok": true,
+   "detalle": "/agenda"
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/agenda: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Agenda",
+    "active": "/agenda",
+    "title": "Atención clínicaAgendamiércoles, 25 de noviembreDDoctora, Do"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/agenda: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1024,
+    "inner": 1024,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/citas-medicas: ruta",
+   "ok": true,
+   "detalle": "/citas-medicas"
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/citas-medicas: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Citas médicas",
+    "active": "/citas-medicas",
+    "title": "Atención clínicaCitas médicasmiércoles, 25 de noviembreDDoct"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/citas-medicas: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1024,
+    "inner": 1024,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/pacientes: ruta",
+   "ok": true,
+   "detalle": "/pacientes"
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/pacientes: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Pacientes",
+    "active": "/pacientes",
+    "title": "Atención clínicaPacientesmiércoles, 25 de noviembreDDoctora,"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/pacientes: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1024,
+    "inner": 1024,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/actividades: ruta",
+   "ok": true,
+   "detalle": "/actividades"
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/actividades: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Actividades",
+    "active": "/actividades",
+    "title": "Atención clínicaActividadesmiércoles, 25 de noviembreDDoctor"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/actividades: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1024,
+    "inner": 1024,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/caja: ruta",
+   "ok": true,
+   "detalle": "/caja"
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/caja: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Caja",
+    "active": "/caja",
+    "title": "GestiónCajamiércoles, 25 de noviembreDDoctora, DoctoraDoctor"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/caja: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1024,
+    "inner": 1024,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/servicios: ruta",
+   "ok": true,
+   "detalle": "/servicios"
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/servicios: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Mis servicios",
+    "active": "/servicios",
+    "title": "GestiónMis serviciosmiércoles, 25 de noviembreDDoctora, Doct"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/servicios: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1024,
+    "inner": 1024,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/reportes: ruta",
+   "ok": true,
+   "detalle": "/reportes"
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/reportes: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Reportes",
+    "active": "/reportes",
+    "title": "GestiónReportesmiércoles, 25 de noviembreDDoctora, DoctoraDo"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/reportes: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1024,
+    "inner": 1024,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/usuarios: ruta",
+   "ok": true,
+   "detalle": "/usuarios"
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/usuarios: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Usuarios",
+    "active": "/usuarios",
+    "title": "AdministraciónUsuariosmiércoles, 25 de noviembreDDoctora, Do"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/usuarios: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1024,
+    "inner": 1024,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/configuracion: ruta",
+   "ok": true,
+   "detalle": "/configuracion"
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/configuracion: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Configuración",
+    "active": "/configuracion",
+    "title": "AdministraciónConfiguraciónmiércoles, 25 de noviembreDDoctor"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1024",
+   "nombre": "/configuracion: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1024,
+    "inner": 1024,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "módulos visibles = permitidos",
+   "ok": true,
+   "detalle": [
+    "/",
+    "/agenda",
+    "/citas-medicas",
+    "/pacientes",
+    "/actividades",
+    "/caja",
+    "/servicios",
+    "/reportes",
+    "/usuarios",
+    "/configuracion"
+   ]
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/: ruta",
+   "ok": true,
+   "detalle": "/"
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Bienvenida, Doctora",
+    "active": "/",
+    "title": "GeneralDashboardmiércoles, 25 de noviembreDDoctora, DoctoraD"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1280,
+    "inner": 1280,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/agenda: ruta",
+   "ok": true,
+   "detalle": "/agenda"
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/agenda: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Agenda",
+    "active": "/agenda",
+    "title": "Atención clínicaAgendamiércoles, 25 de noviembreDDoctora, Do"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/agenda: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1280,
+    "inner": 1280,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/citas-medicas: ruta",
+   "ok": true,
+   "detalle": "/citas-medicas"
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/citas-medicas: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Citas médicas",
+    "active": "/citas-medicas",
+    "title": "Atención clínicaCitas médicasmiércoles, 25 de noviembreDDoct"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/citas-medicas: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1280,
+    "inner": 1280,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/pacientes: ruta",
+   "ok": true,
+   "detalle": "/pacientes"
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/pacientes: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Pacientes",
+    "active": "/pacientes",
+    "title": "Atención clínicaPacientesmiércoles, 25 de noviembreDDoctora,"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/pacientes: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1280,
+    "inner": 1280,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/actividades: ruta",
+   "ok": true,
+   "detalle": "/actividades"
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/actividades: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Actividades",
+    "active": "/actividades",
+    "title": "Atención clínicaActividadesmiércoles, 25 de noviembreDDoctor"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/actividades: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1280,
+    "inner": 1280,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/caja: ruta",
+   "ok": true,
+   "detalle": "/caja"
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/caja: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Caja",
+    "active": "/caja",
+    "title": "GestiónCajamiércoles, 25 de noviembreDDoctora, DoctoraDoctor"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/caja: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1280,
+    "inner": 1280,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/servicios: ruta",
+   "ok": true,
+   "detalle": "/servicios"
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/servicios: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Mis servicios",
+    "active": "/servicios",
+    "title": "GestiónMis serviciosmiércoles, 25 de noviembreDDoctora, Doct"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/servicios: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1280,
+    "inner": 1280,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/reportes: ruta",
+   "ok": true,
+   "detalle": "/reportes"
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/reportes: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Reportes",
+    "active": "/reportes",
+    "title": "GestiónReportesmiércoles, 25 de noviembreDDoctora, DoctoraDo"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/reportes: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1280,
+    "inner": 1280,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/usuarios: ruta",
+   "ok": true,
+   "detalle": "/usuarios"
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/usuarios: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Usuarios",
+    "active": "/usuarios",
+    "title": "AdministraciónUsuariosmiércoles, 25 de noviembreDDoctora, Do"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/usuarios: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1280,
+    "inner": 1280,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/configuracion: ruta",
+   "ok": true,
+   "detalle": "/configuracion"
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/configuracion: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Configuración",
+    "active": "/configuracion",
+    "title": "AdministraciónConfiguraciónmiércoles, 25 de noviembreDDoctor"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1280",
+   "nombre": "/configuracion: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1280,
+    "inner": 1280,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "módulos visibles = permitidos",
+   "ok": true,
+   "detalle": [
+    "/",
+    "/agenda",
+    "/citas-medicas",
+    "/pacientes",
+    "/actividades",
+    "/caja",
+    "/servicios",
+    "/reportes",
+    "/usuarios",
+    "/configuracion"
+   ]
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/: ruta",
+   "ok": true,
+   "detalle": "/"
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Bienvenida, Doctora",
+    "active": "/",
+    "title": "GeneralDashboardmiércoles, 25 de noviembreDDoctora, DoctoraD"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1440,
+    "inner": 1440,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/agenda: ruta",
+   "ok": true,
+   "detalle": "/agenda"
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/agenda: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Agenda",
+    "active": "/agenda",
+    "title": "Atención clínicaAgendamiércoles, 25 de noviembreDDoctora, Do"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/agenda: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1440,
+    "inner": 1440,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/agenda: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/citas-medicas: ruta",
+   "ok": true,
+   "detalle": "/citas-medicas"
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/citas-medicas: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Citas médicas",
+    "active": "/citas-medicas",
+    "title": "Atención clínicaCitas médicasmiércoles, 25 de noviembreDDoct"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/citas-medicas: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1440,
+    "inner": 1440,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/citas-medicas: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/pacientes: ruta",
+   "ok": true,
+   "detalle": "/pacientes"
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/pacientes: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Pacientes",
+    "active": "/pacientes",
+    "title": "Atención clínicaPacientesmiércoles, 25 de noviembreDDoctora,"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/pacientes: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1440,
+    "inner": 1440,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/pacientes: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/actividades: ruta",
+   "ok": true,
+   "detalle": "/actividades"
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/actividades: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Actividades",
+    "active": "/actividades",
+    "title": "Atención clínicaActividadesmiércoles, 25 de noviembreDDoctor"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/actividades: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1440,
+    "inner": 1440,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/actividades: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/caja: ruta",
+   "ok": true,
+   "detalle": "/caja"
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/caja: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Caja",
+    "active": "/caja",
+    "title": "GestiónCajamiércoles, 25 de noviembreDDoctora, DoctoraDoctor"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/caja: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1440,
+    "inner": 1440,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/caja: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/servicios: ruta",
+   "ok": true,
+   "detalle": "/servicios"
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/servicios: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Mis servicios",
+    "active": "/servicios",
+    "title": "GestiónMis serviciosmiércoles, 25 de noviembreDDoctora, Doct"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/servicios: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1440,
+    "inner": 1440,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/servicios: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/reportes: ruta",
+   "ok": true,
+   "detalle": "/reportes"
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/reportes: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Reportes",
+    "active": "/reportes",
+    "title": "GestiónReportesmiércoles, 25 de noviembreDDoctora, DoctoraDo"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/reportes: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1440,
+    "inner": 1440,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/reportes: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/usuarios: ruta",
+   "ok": true,
+   "detalle": "/usuarios"
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/usuarios: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Usuarios",
+    "active": "/usuarios",
+    "title": "AdministraciónUsuariosmiércoles, 25 de noviembreDDoctora, Do"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/usuarios: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1440,
+    "inner": 1440,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/usuarios: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/configuracion: ruta",
+   "ok": true,
+   "detalle": "/configuracion"
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/configuracion: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Configuración",
+    "active": "/configuracion",
+    "title": "AdministraciónConfiguraciónmiércoles, 25 de noviembreDDoctor"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/configuracion: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1440,
+    "inner": 1440,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1440",
+   "nombre": "/configuracion: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "módulos visibles = permitidos",
+   "ok": true,
+   "detalle": [
+    "/",
+    "/agenda",
+    "/citas-medicas",
+    "/pacientes",
+    "/actividades",
+    "/caja",
+    "/servicios",
+    "/reportes",
+    "/usuarios",
+    "/configuracion"
+   ]
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/: ruta",
+   "ok": true,
+   "detalle": "/"
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Bienvenida, Doctora",
+    "active": "/",
+    "title": "GeneralDashboardmiércoles, 25 de noviembreDDoctora, DoctoraD"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1920,
+    "inner": 1920,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/agenda: ruta",
+   "ok": true,
+   "detalle": "/agenda"
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/agenda: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Agenda",
+    "active": "/agenda",
+    "title": "Atención clínicaAgendamiércoles, 25 de noviembreDDoctora, Do"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/agenda: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1920,
+    "inner": 1920,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/citas-medicas: ruta",
+   "ok": true,
+   "detalle": "/citas-medicas"
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/citas-medicas: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Citas médicas",
+    "active": "/citas-medicas",
+    "title": "Atención clínicaCitas médicasmiércoles, 25 de noviembreDDoct"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/citas-medicas: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1920,
+    "inner": 1920,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/pacientes: ruta",
+   "ok": true,
+   "detalle": "/pacientes"
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/pacientes: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Pacientes",
+    "active": "/pacientes",
+    "title": "Atención clínicaPacientesmiércoles, 25 de noviembreDDoctora,"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/pacientes: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1920,
+    "inner": 1920,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/actividades: ruta",
+   "ok": true,
+   "detalle": "/actividades"
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/actividades: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Actividades",
+    "active": "/actividades",
+    "title": "Atención clínicaActividadesmiércoles, 25 de noviembreDDoctor"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/actividades: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1920,
+    "inner": 1920,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/caja: ruta",
+   "ok": true,
+   "detalle": "/caja"
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/caja: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Caja",
+    "active": "/caja",
+    "title": "GestiónCajamiércoles, 25 de noviembreDDoctora, DoctoraDoctor"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/caja: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1920,
+    "inner": 1920,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/servicios: ruta",
+   "ok": true,
+   "detalle": "/servicios"
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/servicios: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Mis servicios",
+    "active": "/servicios",
+    "title": "GestiónMis serviciosmiércoles, 25 de noviembreDDoctora, Doct"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/servicios: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1920,
+    "inner": 1920,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/reportes: ruta",
+   "ok": true,
+   "detalle": "/reportes"
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/reportes: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Reportes",
+    "active": "/reportes",
+    "title": "GestiónReportesmiércoles, 25 de noviembreDDoctora, DoctoraDo"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/reportes: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1920,
+    "inner": 1920,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/usuarios: ruta",
+   "ok": true,
+   "detalle": "/usuarios"
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/usuarios: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Usuarios",
+    "active": "/usuarios",
+    "title": "AdministraciónUsuariosmiércoles, 25 de noviembreDDoctora, Do"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/usuarios: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1920,
+    "inner": 1920,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/configuracion: ruta",
+   "ok": true,
+   "detalle": "/configuracion"
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/configuracion: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Configuración",
+    "active": "/configuracion",
+    "title": "AdministraciónConfiguraciónmiércoles, 25 de noviembreDDoctor"
+   }
+  },
+  {
+   "grupo": "navegacion-doctora-1920",
+   "nombre": "/configuracion: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1920,
+    "inner": 1920,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-375",
+   "nombre": "Escape cierra el cajón",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-asistente-375",
+   "nombre": "foco vuelve al botón Abrir menú",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-asistente-375",
+   "nombre": "módulos visibles = permitidos",
+   "ok": true,
+   "detalle": [
+    "/",
+    "/pacientes",
+    "/actividades"
+   ]
+  },
+  {
+   "grupo": "navegacion-asistente-375",
+   "nombre": "/: ruta",
+   "ok": true,
+   "detalle": "/"
+  },
+  {
+   "grupo": "navegacion-asistente-375",
+   "nombre": "/: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Bienvenido al consultorio",
+    "active": "/",
+    "title": "GeneralDashboardmiércoles, 25 de noviembreAAsistente Fictici"
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-375",
+   "nombre": "/: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-asistente-375",
+   "nombre": "/: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 375,
+    "inner": 375,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-375",
+   "nombre": "/: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-asistente-375",
+   "nombre": "/pacientes: ruta",
+   "ok": true,
+   "detalle": "/pacientes"
+  },
+  {
+   "grupo": "navegacion-asistente-375",
+   "nombre": "/pacientes: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Pacientes",
+    "active": "/pacientes",
+    "title": "Atención clínicaPacientesmiércoles, 25 de noviembreAAsistent"
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-375",
+   "nombre": "/pacientes: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-asistente-375",
+   "nombre": "/pacientes: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 375,
+    "inner": 375,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-375",
+   "nombre": "/pacientes: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-asistente-375",
+   "nombre": "/actividades: ruta",
+   "ok": true,
+   "detalle": "/actividades"
+  },
+  {
+   "grupo": "navegacion-asistente-375",
+   "nombre": "/actividades: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Actividades",
+    "active": "/actividades",
+    "title": "Atención clínicaActividadesmiércoles, 25 de noviembreAAsiste"
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-375",
+   "nombre": "/actividades: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-asistente-375",
+   "nombre": "/actividades: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 375,
+    "inner": 375,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-375",
+   "nombre": "/actividades: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-asistente-768",
+   "nombre": "Escape cierra el cajón",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-asistente-768",
+   "nombre": "foco vuelve al botón Abrir menú",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-asistente-768",
+   "nombre": "módulos visibles = permitidos",
+   "ok": true,
+   "detalle": [
+    "/",
+    "/pacientes",
+    "/actividades"
+   ]
+  },
+  {
+   "grupo": "navegacion-asistente-768",
+   "nombre": "/: ruta",
+   "ok": true,
+   "detalle": "/"
+  },
+  {
+   "grupo": "navegacion-asistente-768",
+   "nombre": "/: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Bienvenido al consultorio",
+    "active": "/",
+    "title": "GeneralDashboardmiércoles, 25 de noviembreAAsistente Fictici"
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-768",
+   "nombre": "/: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-asistente-768",
+   "nombre": "/: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 768,
+    "inner": 768,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-768",
+   "nombre": "/: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-asistente-768",
+   "nombre": "/pacientes: ruta",
+   "ok": true,
+   "detalle": "/pacientes"
+  },
+  {
+   "grupo": "navegacion-asistente-768",
+   "nombre": "/pacientes: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Pacientes",
+    "active": "/pacientes",
+    "title": "Atención clínicaPacientesmiércoles, 25 de noviembreAAsistent"
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-768",
+   "nombre": "/pacientes: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-asistente-768",
+   "nombre": "/pacientes: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 768,
+    "inner": 768,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-768",
+   "nombre": "/pacientes: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-asistente-768",
+   "nombre": "/actividades: ruta",
+   "ok": true,
+   "detalle": "/actividades"
+  },
+  {
+   "grupo": "navegacion-asistente-768",
+   "nombre": "/actividades: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Actividades",
+    "active": "/actividades",
+    "title": "Atención clínicaActividadesmiércoles, 25 de noviembreAAsiste"
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-768",
+   "nombre": "/actividades: el cajón se cierra al navegar",
+   "ok": true
+  },
+  {
+   "grupo": "navegacion-asistente-768",
+   "nombre": "/actividades: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 768,
+    "inner": 768,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-768",
+   "nombre": "/actividades: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-asistente-1024",
+   "nombre": "módulos visibles = permitidos",
+   "ok": true,
+   "detalle": [
+    "/",
+    "/pacientes",
+    "/actividades"
+   ]
+  },
+  {
+   "grupo": "navegacion-asistente-1024",
+   "nombre": "/: ruta",
+   "ok": true,
+   "detalle": "/"
+  },
+  {
+   "grupo": "navegacion-asistente-1024",
+   "nombre": "/: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Bienvenido al consultorio",
+    "active": "/",
+    "title": "GeneralDashboardmiércoles, 25 de noviembreAAsistente Fictici"
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-1024",
+   "nombre": "/: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1024,
+    "inner": 1024,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-1024",
+   "nombre": "/pacientes: ruta",
+   "ok": true,
+   "detalle": "/pacientes"
+  },
+  {
+   "grupo": "navegacion-asistente-1024",
+   "nombre": "/pacientes: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Pacientes",
+    "active": "/pacientes",
+    "title": "Atención clínicaPacientesmiércoles, 25 de noviembreAAsistent"
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-1024",
+   "nombre": "/pacientes: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1024,
+    "inner": 1024,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-1024",
+   "nombre": "/actividades: ruta",
+   "ok": true,
+   "detalle": "/actividades"
+  },
+  {
+   "grupo": "navegacion-asistente-1024",
+   "nombre": "/actividades: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Actividades",
+    "active": "/actividades",
+    "title": "Atención clínicaActividadesmiércoles, 25 de noviembreAAsiste"
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-1024",
+   "nombre": "/actividades: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1024,
+    "inner": 1024,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-1280",
+   "nombre": "módulos visibles = permitidos",
+   "ok": true,
+   "detalle": [
+    "/",
+    "/pacientes",
+    "/actividades"
+   ]
+  },
+  {
+   "grupo": "navegacion-asistente-1280",
+   "nombre": "/: ruta",
+   "ok": true,
+   "detalle": "/"
+  },
+  {
+   "grupo": "navegacion-asistente-1280",
+   "nombre": "/: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Bienvenido al consultorio",
+    "active": "/",
+    "title": "GeneralDashboardmiércoles, 25 de noviembreAAsistente Fictici"
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-1280",
+   "nombre": "/: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1280,
+    "inner": 1280,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-1280",
+   "nombre": "/pacientes: ruta",
+   "ok": true,
+   "detalle": "/pacientes"
+  },
+  {
+   "grupo": "navegacion-asistente-1280",
+   "nombre": "/pacientes: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Pacientes",
+    "active": "/pacientes",
+    "title": "Atención clínicaPacientesmiércoles, 25 de noviembreAAsistent"
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-1280",
+   "nombre": "/pacientes: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1280,
+    "inner": 1280,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-1280",
+   "nombre": "/actividades: ruta",
+   "ok": true,
+   "detalle": "/actividades"
+  },
+  {
+   "grupo": "navegacion-asistente-1280",
+   "nombre": "/actividades: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Actividades",
+    "active": "/actividades",
+    "title": "Atención clínicaActividadesmiércoles, 25 de noviembreAAsiste"
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-1280",
+   "nombre": "/actividades: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1280,
+    "inner": 1280,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-1440",
+   "nombre": "módulos visibles = permitidos",
+   "ok": true,
+   "detalle": [
+    "/",
+    "/pacientes",
+    "/actividades"
+   ]
+  },
+  {
+   "grupo": "navegacion-asistente-1440",
+   "nombre": "/: ruta",
+   "ok": true,
+   "detalle": "/"
+  },
+  {
+   "grupo": "navegacion-asistente-1440",
+   "nombre": "/: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Bienvenido al consultorio",
+    "active": "/",
+    "title": "GeneralDashboardmiércoles, 25 de noviembreAAsistente Fictici"
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-1440",
+   "nombre": "/: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1440,
+    "inner": 1440,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-1440",
+   "nombre": "/: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-asistente-1440",
+   "nombre": "/pacientes: ruta",
+   "ok": true,
+   "detalle": "/pacientes"
+  },
+  {
+   "grupo": "navegacion-asistente-1440",
+   "nombre": "/pacientes: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Pacientes",
+    "active": "/pacientes",
+    "title": "Atención clínicaPacientesmiércoles, 25 de noviembreAAsistent"
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-1440",
+   "nombre": "/pacientes: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1440,
+    "inner": 1440,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-1440",
+   "nombre": "/pacientes: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-asistente-1440",
+   "nombre": "/actividades: ruta",
+   "ok": true,
+   "detalle": "/actividades"
+  },
+  {
+   "grupo": "navegacion-asistente-1440",
+   "nombre": "/actividades: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Actividades",
+    "active": "/actividades",
+    "title": "Atención clínicaActividadesmiércoles, 25 de noviembreAAsiste"
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-1440",
+   "nombre": "/actividades: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1440,
+    "inner": 1440,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-1440",
+   "nombre": "/actividades: axe 0",
+   "ok": true,
+   "detalle": []
+  },
+  {
+   "grupo": "navegacion-asistente-1920",
+   "nombre": "módulos visibles = permitidos",
+   "ok": true,
+   "detalle": [
+    "/",
+    "/pacientes",
+    "/actividades"
+   ]
+  },
+  {
+   "grupo": "navegacion-asistente-1920",
+   "nombre": "/: ruta",
+   "ok": true,
+   "detalle": "/"
+  },
+  {
+   "grupo": "navegacion-asistente-1920",
+   "nombre": "/: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Bienvenido al consultorio",
+    "active": "/",
+    "title": "GeneralDashboardmiércoles, 25 de noviembreAAsistente Fictici"
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-1920",
+   "nombre": "/: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1920,
+    "inner": 1920,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-1920",
+   "nombre": "/pacientes: ruta",
+   "ok": true,
+   "detalle": "/pacientes"
+  },
+  {
+   "grupo": "navegacion-asistente-1920",
+   "nombre": "/pacientes: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Pacientes",
+    "active": "/pacientes",
+    "title": "Atención clínicaPacientesmiércoles, 25 de noviembreAAsistent"
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-1920",
+   "nombre": "/pacientes: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1920,
+    "inner": 1920,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-1920",
+   "nombre": "/actividades: ruta",
+   "ok": true,
+   "detalle": "/actividades"
+  },
+  {
+   "grupo": "navegacion-asistente-1920",
+   "nombre": "/actividades: h1 y enlace activo",
+   "ok": true,
+   "detalle": {
+    "h1": "Actividades",
+    "active": "/actividades",
+    "title": "Atención clínicaActividadesmiércoles, 25 de noviembreAAsiste"
+   }
+  },
+  {
+   "grupo": "navegacion-asistente-1920",
+   "nombre": "/actividades: sin desbordamiento horizontal",
+   "ok": true,
+   "detalle": {
+    "scroll": 1920,
+    "inner": 1920,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "permisos-doctora",
+   "nombre": "/ permitido",
+   "ok": true,
+   "detalle": "/"
+  },
+  {
+   "grupo": "permisos-doctora",
+   "nombre": "/agenda permitido",
+   "ok": true,
+   "detalle": "/agenda"
+  },
+  {
+   "grupo": "permisos-doctora",
+   "nombre": "/citas-medicas permitido",
+   "ok": true,
+   "detalle": "/citas-medicas"
+  },
+  {
+   "grupo": "permisos-doctora",
+   "nombre": "/pacientes permitido",
+   "ok": true,
+   "detalle": "/pacientes"
+  },
+  {
+   "grupo": "permisos-doctora",
+   "nombre": "/actividades permitido",
+   "ok": true,
+   "detalle": "/actividades"
+  },
+  {
+   "grupo": "permisos-doctora",
+   "nombre": "/caja permitido",
+   "ok": true,
+   "detalle": "/caja"
+  },
+  {
+   "grupo": "permisos-doctora",
+   "nombre": "/servicios permitido",
+   "ok": true,
+   "detalle": "/servicios"
+  },
+  {
+   "grupo": "permisos-doctora",
+   "nombre": "/reportes permitido",
+   "ok": true,
+   "detalle": "/reportes"
+  },
+  {
+   "grupo": "permisos-doctora",
+   "nombre": "/usuarios permitido",
+   "ok": true,
+   "detalle": "/usuarios"
+  },
+  {
+   "grupo": "permisos-doctora",
+   "nombre": "/configuracion permitido",
+   "ok": true,
+   "detalle": "/configuracion"
+  },
+  {
+   "grupo": "permisos-doctora",
+   "nombre": "/pacientes/P/historial permitido",
+   "ok": true,
+   "detalle": "/pacientes/01a212d1-28f7-7355-8a03-0877aa4d1e44/historial"
+  },
+  {
+   "grupo": "permisos-doctora",
+   "nombre": "/pacientes/P/diagnosticos permitido",
+   "ok": true,
+   "detalle": "/pacientes/01a212d1-28f7-7355-8a03-0877aa4d1e44/diagnosticos"
+  },
+  {
+   "grupo": "permisos-asistente",
+   "nombre": "/ permitido",
+   "ok": true,
+   "detalle": "/"
+  },
+  {
+   "grupo": "permisos-asistente",
+   "nombre": "/agenda: el módulo no aparece en el menú",
+   "ok": true
+  },
+  {
+   "grupo": "permisos-asistente",
+   "nombre": "/agenda bloqueado",
+   "ok": true,
+   "detalle": "/agenda"
+  },
+  {
+   "grupo": "permisos-asistente",
+   "nombre": "/citas-medicas: el módulo no aparece en el menú",
+   "ok": true
+  },
+  {
+   "grupo": "permisos-asistente",
+   "nombre": "/citas-medicas bloqueado",
+   "ok": true,
+   "detalle": "/citas-medicas"
+  },
+  {
+   "grupo": "permisos-asistente",
+   "nombre": "/pacientes permitido",
+   "ok": true,
+   "detalle": "/pacientes"
+  },
+  {
+   "grupo": "permisos-asistente",
+   "nombre": "/actividades permitido",
+   "ok": true,
+   "detalle": "/actividades"
+  },
+  {
+   "grupo": "permisos-asistente",
+   "nombre": "/caja: el módulo no aparece en el menú",
+   "ok": true
+  },
+  {
+   "grupo": "permisos-asistente",
+   "nombre": "/caja bloqueado",
+   "ok": true,
+   "detalle": "/caja"
+  },
+  {
+   "grupo": "permisos-asistente",
+   "nombre": "/servicios: el módulo no aparece en el menú",
+   "ok": true
+  },
+  {
+   "grupo": "permisos-asistente",
+   "nombre": "/servicios bloqueado",
+   "ok": true,
+   "detalle": "/servicios"
+  },
+  {
+   "grupo": "permisos-asistente",
+   "nombre": "/reportes: el módulo no aparece en el menú",
+   "ok": true
+  },
+  {
+   "grupo": "permisos-asistente",
+   "nombre": "/reportes bloqueado",
+   "ok": true,
+   "detalle": "/reportes"
+  },
+  {
+   "grupo": "permisos-asistente",
+   "nombre": "/usuarios: el módulo no aparece en el menú",
+   "ok": true
+  },
+  {
+   "grupo": "permisos-asistente",
+   "nombre": "/usuarios bloqueado",
+   "ok": true,
+   "detalle": "/usuarios"
+  },
+  {
+   "grupo": "permisos-asistente",
+   "nombre": "/configuracion: el módulo no aparece en el menú",
+   "ok": true
+  },
+  {
+   "grupo": "permisos-asistente",
+   "nombre": "/configuracion bloqueado",
+   "ok": true,
+   "detalle": "/configuracion"
+  },
+  {
+   "grupo": "permisos-asistente",
+   "nombre": "/pacientes/P/historial permitido",
+   "ok": true,
+   "detalle": "/pacientes/01a212d1-28f7-7355-8a03-0877aa4d1e44/historial"
+  },
+  {
+   "grupo": "permisos-asistente",
+   "nombre": "/pacientes/P/diagnosticos permitido",
+   "ok": true,
+   "detalle": "/pacientes/01a212d1-28f7-7355-8a03-0877aa4d1e44/diagnosticos"
+  },
+  {
+   "grupo": "accesos-doctora",
+   "nombre": "Registrar paciente → /pacientes",
+   "ok": true,
+   "detalle": "/pacientes"
+  },
+  {
+   "grupo": "accesos-doctora",
+   "nombre": "Registrar paciente abre su formulario",
+   "ok": true,
+   "detalle": [
+    "Registrar paciente",
+    "Datos del nuevo paciente"
+   ]
+  },
+  {
+   "grupo": "accesos-doctora",
+   "nombre": "Programar cita → /agenda",
+   "ok": true,
+   "detalle": "/agenda"
+  },
+  {
+   "grupo": "accesos-doctora",
+   "nombre": "Programar cita abre su formulario",
+   "ok": true,
+   "detalle": [
+    "Agendar cita médica",
+    "Agendar cita médica"
+   ]
+  },
+  {
+   "grupo": "accesos-doctora",
+   "nombre": "Registrar actividad → /actividades",
+   "ok": true,
+   "detalle": "/actividades"
+  },
+  {
+   "grupo": "accesos-doctora",
+   "nombre": "Registrar actividad abre su formulario",
+   "ok": true,
+   "detalle": [
+    "Registrar actividad",
+    "Datos de actividad"
+   ]
+  },
+  {
+   "grupo": "accesos-doctora",
+   "nombre": "Registrar egreso → /caja",
+   "ok": true,
+   "detalle": "/caja"
+  },
+  {
+   "grupo": "accesos-doctora",
+   "nombre": "Registrar egreso abre su formulario",
+   "ok": true,
+   "detalle": [
+    "Registrar egreso",
+    "Datos del egreso"
+   ]
+  },
+  {
+   "grupo": "accesos-asistente",
+   "nombre": "Registrar paciente → /pacientes",
+   "ok": true,
+   "detalle": "/pacientes"
+  },
+  {
+   "grupo": "accesos-asistente",
+   "nombre": "Registrar paciente abre su formulario",
+   "ok": true,
+   "detalle": [
+    "Registrar paciente",
+    "Datos del nuevo paciente"
+   ]
+  },
+  {
+   "grupo": "odontograma-375",
+   "nombre": "32 piezas únicas",
+   "ok": true,
+   "detalle": {
+    "total": 32,
+    "visibles": 32,
+    "unicas": 32,
+    "cuadrantes": 4,
+    "ancho": 30,
+    "fuente": "12px"
+   }
+  },
+  {
+   "grupo": "odontograma-375",
+   "nombre": "32 piezas visibles dentro del ancho",
+   "ok": true,
+   "detalle": {
+    "total": 32,
+    "visibles": 32,
+    "unicas": 32,
+    "cuadrantes": 4,
+    "ancho": 30,
+    "fuente": "12px"
+   }
+  },
+  {
+   "grupo": "odontograma-375",
+   "nombre": "4 cuadrantes",
+   "ok": true,
+   "detalle": {
+    "total": 32,
+    "visibles": 32,
+    "unicas": 32,
+    "cuadrantes": 4,
+    "ancho": 30,
+    "fuente": "12px"
+   }
+  },
+  {
+   "grupo": "odontograma-375",
+   "nombre": "seleccionar pieza 11",
+   "ok": true
+  },
+  {
+   "grupo": "odontograma-375",
+   "nombre": "sin desbordamiento",
+   "ok": true,
+   "detalle": {
+    "scroll": 375,
+    "inner": 375,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "odontograma-768",
+   "nombre": "32 piezas únicas",
+   "ok": true,
+   "detalle": {
+    "total": 32,
+    "visibles": 32,
+    "unicas": 32,
+    "cuadrantes": 4,
+    "ancho": 31,
+    "fuente": "12px"
+   }
+  },
+  {
+   "grupo": "odontograma-768",
+   "nombre": "32 piezas visibles dentro del ancho",
+   "ok": true,
+   "detalle": {
+    "total": 32,
+    "visibles": 32,
+    "unicas": 32,
+    "cuadrantes": 4,
+    "ancho": 31,
+    "fuente": "12px"
+   }
+  },
+  {
+   "grupo": "odontograma-768",
+   "nombre": "4 cuadrantes",
+   "ok": true,
+   "detalle": {
+    "total": 32,
+    "visibles": 32,
+    "unicas": 32,
+    "cuadrantes": 4,
+    "ancho": 31,
+    "fuente": "12px"
+   }
+  },
+  {
+   "grupo": "odontograma-768",
+   "nombre": "seleccionar pieza 11",
+   "ok": true
+  },
+  {
+   "grupo": "odontograma-768",
+   "nombre": "sin desbordamiento",
+   "ok": true,
+   "detalle": {
+    "scroll": 768,
+    "inner": 768,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "odontograma-1024",
+   "nombre": "32 piezas únicas",
+   "ok": true,
+   "detalle": {
+    "total": 32,
+    "visibles": 32,
+    "unicas": 32,
+    "cuadrantes": 4,
+    "ancho": 30,
+    "fuente": "12px"
+   }
+  },
+  {
+   "grupo": "odontograma-1024",
+   "nombre": "32 piezas visibles dentro del ancho",
+   "ok": true,
+   "detalle": {
+    "total": 32,
+    "visibles": 32,
+    "unicas": 32,
+    "cuadrantes": 4,
+    "ancho": 30,
+    "fuente": "12px"
+   }
+  },
+  {
+   "grupo": "odontograma-1024",
+   "nombre": "4 cuadrantes",
+   "ok": true,
+   "detalle": {
+    "total": 32,
+    "visibles": 32,
+    "unicas": 32,
+    "cuadrantes": 4,
+    "ancho": 30,
+    "fuente": "12px"
+   }
+  },
+  {
+   "grupo": "odontograma-1024",
+   "nombre": "seleccionar pieza 11",
+   "ok": true
+  },
+  {
+   "grupo": "odontograma-1024",
+   "nombre": "sin desbordamiento",
+   "ok": true,
+   "detalle": {
+    "scroll": 1024,
+    "inner": 1024,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "odontograma-1280",
+   "nombre": "32 piezas únicas",
+   "ok": true,
+   "detalle": {
+    "total": 32,
+    "visibles": 32,
+    "unicas": 32,
+    "cuadrantes": 4,
+    "ancho": 47,
+    "fuente": "12px"
+   }
+  },
+  {
+   "grupo": "odontograma-1280",
+   "nombre": "32 piezas visibles dentro del ancho",
+   "ok": true,
+   "detalle": {
+    "total": 32,
+    "visibles": 32,
+    "unicas": 32,
+    "cuadrantes": 4,
+    "ancho": 47,
+    "fuente": "12px"
+   }
+  },
+  {
+   "grupo": "odontograma-1280",
+   "nombre": "4 cuadrantes",
+   "ok": true,
+   "detalle": {
+    "total": 32,
+    "visibles": 32,
+    "unicas": 32,
+    "cuadrantes": 4,
+    "ancho": 47,
+    "fuente": "12px"
+   }
+  },
+  {
+   "grupo": "odontograma-1280",
+   "nombre": "seleccionar pieza 11",
+   "ok": true
+  },
+  {
+   "grupo": "odontograma-1280",
+   "nombre": "sin desbordamiento",
+   "ok": true,
+   "detalle": {
+    "scroll": 1280,
+    "inner": 1280,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "odontograma-1440",
+   "nombre": "32 piezas únicas",
+   "ok": true,
+   "detalle": {
+    "total": 32,
+    "visibles": 32,
+    "unicas": 32,
+    "cuadrantes": 4,
+    "ancho": 36,
+    "fuente": "12px"
+   }
+  },
+  {
+   "grupo": "odontograma-1440",
+   "nombre": "32 piezas visibles dentro del ancho",
+   "ok": true,
+   "detalle": {
+    "total": 32,
+    "visibles": 32,
+    "unicas": 32,
+    "cuadrantes": 4,
+    "ancho": 36,
+    "fuente": "12px"
+   }
+  },
+  {
+   "grupo": "odontograma-1440",
+   "nombre": "4 cuadrantes",
+   "ok": true,
+   "detalle": {
+    "total": 32,
+    "visibles": 32,
+    "unicas": 32,
+    "cuadrantes": 4,
+    "ancho": 36,
+    "fuente": "12px"
+   }
+  },
+  {
+   "grupo": "odontograma-1440",
+   "nombre": "seleccionar pieza 11",
+   "ok": true
+  },
+  {
+   "grupo": "odontograma-1440",
+   "nombre": "sin desbordamiento",
+   "ok": true,
+   "detalle": {
+    "scroll": 1440,
+    "inner": 1440,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "odontograma-1920",
+   "nombre": "32 piezas únicas",
+   "ok": true,
+   "detalle": {
+    "total": 32,
+    "visibles": 32,
+    "unicas": 32,
+    "cuadrantes": 4,
+    "ancho": 46,
+    "fuente": "12px"
+   }
+  },
+  {
+   "grupo": "odontograma-1920",
+   "nombre": "32 piezas visibles dentro del ancho",
+   "ok": true,
+   "detalle": {
+    "total": 32,
+    "visibles": 32,
+    "unicas": 32,
+    "cuadrantes": 4,
+    "ancho": 46,
+    "fuente": "12px"
+   }
+  },
+  {
+   "grupo": "odontograma-1920",
+   "nombre": "4 cuadrantes",
+   "ok": true,
+   "detalle": {
+    "total": 32,
+    "visibles": 32,
+    "unicas": 32,
+    "cuadrantes": 4,
+    "ancho": 46,
+    "fuente": "12px"
+   }
+  },
+  {
+   "grupo": "odontograma-1920",
+   "nombre": "seleccionar pieza 11",
+   "ok": true
+  },
+  {
+   "grupo": "odontograma-1920",
+   "nombre": "sin desbordamiento",
+   "ok": true,
+   "detalle": {
+    "scroll": 1920,
+    "inner": 1920,
+    "overflow": false
+   }
+  },
+  {
+   "grupo": "animaciones",
+   "nombre": "reveal conserva animación",
+   "ok": true,
+   "detalle": "admin-rise 0.24s"
+  },
+  {
+   "grupo": "animaciones",
+   "nombre": "menuPerfil conserva animación",
+   "ok": true,
+   "detalle": "admin-menu-in 0.12s"
+  },
+  {
+   "grupo": "animaciones",
+   "nombre": "dialogo conserva animación",
+   "ok": true,
+   "detalle": "admin-dialog-in 0.24s"
+  },
+  {
+   "grupo": "animaciones",
+   "nombre": "cajon conserva animación",
+   "ok": true,
+   "detalle": "admin-slide 0.24s"
+  },
+  {
+   "grupo": "animaciones",
+   "nombre": "fondoCajon conserva animación",
+   "ok": true,
+   "detalle": "admin-fade 0.2s"
+  },
+  {
+   "grupo": "animaciones",
+   "nombre": "fondoDialogo conserva animación",
+   "ok": true,
+   "detalle": "admin-fade 0.2s"
+  },
+  {
+   "grupo": "animaciones",
+   "nombre": "prefers-reduced-motion desactiva animaciones",
+   "ok": true,
+   "detalle": [
+    "none",
+    "none",
+    "none"
+   ]
+  },
+  {
+   "grupo": "indicadores",
+   "nombre": "Pacientes registrados +1 tras alta por acceso rápido",
+   "ok": true,
+   "detalle": {
+    "antes": 4,
+    "despues": 5
+   }
+  },
+  {
+   "grupo": "indicadores",
+   "nombre": "Citas programadas +1 tras crear cita y volver",
+   "ok": true,
+   "detalle": {
+    "antes": 5,
+    "despues": 6
+   }
+  },
+  {
+   "grupo": "indicadores",
+   "nombre": "la nueva cita aparece en Agenda de hoy",
+   "ok": true
+  }
+ ],
+ "datos": {
+  "axe": {
+   "doctora-375-/": [],
+   "doctora-375-/agenda": [],
+   "doctora-375-/citas-medicas": [],
+   "doctora-375-/pacientes": [],
+   "doctora-375-/actividades": [],
+   "doctora-375-/caja": [],
+   "doctora-375-/servicios": [],
+   "doctora-375-/reportes": [],
+   "doctora-375-/usuarios": [],
+   "doctora-375-/configuracion": [],
+   "doctora-768-/": [],
+   "doctora-768-/agenda": [],
+   "doctora-768-/citas-medicas": [],
+   "doctora-768-/pacientes": [],
+   "doctora-768-/actividades": [],
+   "doctora-768-/caja": [],
+   "doctora-768-/servicios": [],
+   "doctora-768-/reportes": [],
+   "doctora-768-/usuarios": [],
+   "doctora-768-/configuracion": [],
+   "doctora-1440-/": [],
+   "doctora-1440-/agenda": [],
+   "doctora-1440-/citas-medicas": [],
+   "doctora-1440-/pacientes": [],
+   "doctora-1440-/actividades": [],
+   "doctora-1440-/caja": [],
+   "doctora-1440-/servicios": [],
+   "doctora-1440-/reportes": [],
+   "doctora-1440-/usuarios": [],
+   "doctora-1440-/configuracion": [],
+   "asistente-375-/": [],
+   "asistente-375-/pacientes": [],
+   "asistente-375-/actividades": [],
+   "asistente-768-/": [],
+   "asistente-768-/pacientes": [],
+   "asistente-768-/actividades": [],
+   "asistente-1440-/": [],
+   "asistente-1440-/pacientes": [],
+   "asistente-1440-/actividades": []
+  },
+  "permisos": {
+   "doctora /": "/",
+   "doctora /agenda": "/agenda",
+   "doctora /citas-medicas": "/citas-medicas",
+   "doctora /pacientes": "/pacientes",
+   "doctora /actividades": "/actividades",
+   "doctora /caja": "/caja",
+   "doctora /servicios": "/servicios",
+   "doctora /reportes": "/reportes",
+   "doctora /usuarios": "/usuarios",
+   "doctora /configuracion": "/configuracion",
+   "doctora /pacientes/P/historial": "/pacientes/P/historial",
+   "doctora /pacientes/P/diagnosticos": "/pacientes/P/diagnosticos",
+   "asistente /": "/",
+   "asistente /agenda": "/agenda → «No tienes permiso…»",
+   "asistente /citas-medicas": "/citas-medicas → «No tienes permiso…»",
+   "asistente /pacientes": "/pacientes",
+   "asistente /actividades": "/actividades",
+   "asistente /caja": "/caja → «No tienes permiso…»",
+   "asistente /servicios": "/servicios → «No tienes permiso…»",
+   "asistente /reportes": "/reportes → «No tienes permiso…»",
+   "asistente /usuarios": "/usuarios → «No tienes permiso…»",
+   "asistente /configuracion": "/configuracion → «No tienes permiso…»",
+   "asistente /pacientes/P/historial": "/pacientes/P/historial",
+   "asistente /pacientes/P/diagnosticos": "/pacientes/P/diagnosticos"
+  },
+  "accesos": {
+   "doctora": [
+    {
+     "href": "/pacientes",
+     "text": "Registrar paciente"
+    },
+    {
+     "href": "/agenda",
+     "text": "Programar cita"
+    },
+    {
+     "href": "/actividades",
+     "text": "Registrar actividad"
+    },
+    {
+     "href": "/caja",
+     "text": "Registrar egreso"
+    }
+   ],
+   "doctora:Registrar paciente": {
+    "pathname": "/pacientes",
+    "opened": [
+     "Registrar paciente",
+     "Datos del nuevo paciente"
+    ]
+   },
+   "doctora:Programar cita": {
+    "pathname": "/agenda",
+    "opened": [
+     "Agendar cita médica",
+     "Agendar cita médica"
+    ]
+   },
+   "doctora:Registrar actividad": {
+    "pathname": "/actividades",
+    "opened": [
+     "Registrar actividad",
+     "Datos de actividad"
+    ]
+   },
+   "doctora:Registrar egreso": {
+    "pathname": "/caja",
+    "opened": [
+     "Registrar egreso",
+     "Datos del egreso"
+    ]
+   },
+   "asistente": [
+    {
+     "href": "/pacientes",
+     "text": "Registrar paciente"
+    }
+   ],
+   "asistente:Registrar paciente": {
+    "pathname": "/pacientes",
+    "opened": [
+     "Registrar paciente",
+     "Datos del nuevo paciente"
+    ]
+   }
+  },
+  "odontograma": {
+   "375": {
+    "total": 32,
+    "visibles": 32,
+    "unicas": 32,
+    "cuadrantes": 4,
+    "ancho": 30,
+    "fuente": "12px"
+   },
+   "768": {
+    "total": 32,
+    "visibles": 32,
+    "unicas": 32,
+    "cuadrantes": 4,
+    "ancho": 31,
+    "fuente": "12px"
+   },
+   "1024": {
+    "total": 32,
+    "visibles": 32,
+    "unicas": 32,
+    "cuadrantes": 4,
+    "ancho": 30,
+    "fuente": "12px"
+   },
+   "1280": {
+    "total": 32,
+    "visibles": 32,
+    "unicas": 32,
+    "cuadrantes": 4,
+    "ancho": 47,
+    "fuente": "12px"
+   },
+   "1440": {
+    "total": 32,
+    "visibles": 32,
+    "unicas": 32,
+    "cuadrantes": 4,
+    "ancho": 36,
+    "fuente": "12px"
+   },
+   "1920": {
+    "total": 32,
+    "visibles": 32,
+    "unicas": 32,
+    "cuadrantes": 4,
+    "ancho": 46,
+    "fuente": "12px"
+   }
+  },
+  "animaciones": {
+   "reveal": "admin-rise 0.24s",
+   "agenda": "admin-fade 0.2s",
+   "feed": "admin-fade 0.2s",
+   "menuPerfil": "admin-menu-in 0.12s",
+   "chevronPerfil": "0.15s",
+   "navActivo": "admin-accent 0.2s",
+   "navHover": "color, background-color, border-color, box-shadow, transform 0.2s, 0.2s, 0.2s, 0.2s, 0.2s",
+   "dialogo": "admin-dialog-in 0.24s",
+   "fondoDialogo": "admin-fade 0.2s",
+   "cajon": "admin-slide 0.24s",
+   "fondoCajon": "admin-fade 0.2s",
+   "reducido": [
+    "none",
+    "none",
+    "none"
+   ]
+  },
+  "indicadores": {
+   "before": {
+    "pacientes": 4,
+    "citas": 5,
+    "actividades": 3
+   },
+   "afterUi": 5,
+   "afterApi": {
+    "citas": 6,
+    "actividades": 3
+   },
+   "actividadNota": "la actividad por API es informativa"
+  }
+ },
+ "errors": [],
+ "http5xx": [],
+ "resumen": {
+  "total": 460,
+  "ok": 460,
+  "fallos": 0,
+  "errores": 0,
+  "http5xx": 0
+ }
+}

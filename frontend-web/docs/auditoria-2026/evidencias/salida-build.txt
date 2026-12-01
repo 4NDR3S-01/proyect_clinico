@@ -1,0 +1,51 @@
+vite v8.3.0 building client environment for production...
+transforming...
+✓ 2162 modules transformed.
+rendering chunks...
+computing gzip size...
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/index.html                                     0.62 kB │ gzip:   0.37 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/ActivitiesPage-CMpYTXUA.css             1.39 kB │ gzip:   0.36 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/AgendaPage-7kza1Cjw.css                 1.50 kB │ gzip:   0.45 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/MedicalAppointmentsPage-kG2WlUAf.css    1.76 kB │ gzip:   0.49 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/CashPage-DGHrPYjt.css                   2.95 kB │ gzip:   1.09 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/index-1bhupumf.css                     91.36 kB │ gzip:  19.91 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/iso-yKGLwkAB.js                         0.09 kB │ gzip:   0.10 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/chevron-left-PKt0z2jP.js                0.15 kB │ gzip:   0.16 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/plus-BgkcM9NM.js                        0.18 kB │ gzip:   0.16 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/search-Btq32QKP.js                      0.20 kB │ gzip:   0.18 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/ellipsis-vertical-YLRVua7A.js           0.29 kB │ gzip:   0.20 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/pagination-CiWfmvgP.js                  0.29 kB │ gzip:   0.18 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/EmptyState-F0UrmkFf.js                  0.56 kB │ gzip:   0.35 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/odontogramUnsavedChanges-CA4GWgJq.js    0.70 kB │ gzip:   0.43 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/IncrementalList-y2kU8wN-.js             0.72 kB │ gzip:   0.44 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/displayFormat-C3ajGCwZ.js               0.82 kB │ gzip:   0.42 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/patientLoadError-CPsH0V7P.js            0.91 kB │ gzip:   0.51 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/patientService-CTdGMk2C.js              0.96 kB │ gzip:   0.48 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/reportService-Ewmf7m5E.js               1.23 kB │ gzip:   0.60 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/activityService-De8SWgug.js             1.28 kB │ gzip:   0.54 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/ErrorState-DfvykST5.js                  1.68 kB │ gzip:   0.86 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/agendaService-0jdIrscG.js               2.35 kB │ gzip:   0.88 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/ReportsPage-BA1a6Zcx.js                 6.91 kB │ gzip:   2.23 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/PatientWorkspace-CxuYMLsE.js            7.11 kB │ gzip:   2.76 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/PatientAccountsSection-DrGQ32Mb.js      7.77 kB │ gzip:   3.03 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/PatientsPage-C_SVhJ2V.js                9.98 kB │ gzip:   3.45 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/PatientEvidenceSection-Caaix1Dc.js     12.67 kB │ gzip:   4.24 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/CatalogPage-DU7C7oWQ.js                12.81 kB │ gzip:   3.52 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/ClinicalHistorySection-B_kcORSR.js     13.48 kB │ gzip:   3.70 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/DashboardPage-GAiMSkpA.js              15.19 kB │ gzip:   4.52 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/UsersPage-KKiz5CbV.js                  15.54 kB │ gzip:   4.22 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/PatientDiagnosisSection-I5_Xj8y-.js    16.41 kB │ gzip:   5.56 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/SystemActivityPage-D32-4Tb5.js         17.83 kB │ gzip:   5.10 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/CashPage-UDclBHSf.js                   21.17 kB │ gzip:   6.86 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/ActivitiesPage-Bbtq79GC.js             24.41 kB │ gzip:   7.16 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/AgendaPage-BR09ruPP.js                 28.62 kB │ gzip:   8.06 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/MedicalAppointmentsPage-DQKIh8th.js    37.00 kB │ gzip:   9.49 kB
+../../../../AppData/Local/Temp/claude/8b24364be32e37dc/6c1f2639-97c0-4378-8a12-45334f8b98ff/scratchpad/qa/dist/assets/index-p4_numWh.js                     598.00 kB │ gzip: 186.45 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.23s
+EXIT 0

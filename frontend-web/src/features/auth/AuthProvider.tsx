@@ -9,6 +9,8 @@ import { AuthContext, type AuthStatus } from './authContext'
 import type { LoginValues } from './loginSchema'
 import type { AuthUser } from './authService'
 
+const SESSION_EXPIRED_MESSAGE = 'Tu sesión expiró. Inicia sesión nuevamente.'
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>(() => getAccessToken() ? 'loading' : 'guest')
   const [user, setUser] = useState<AuthUser | null>(null)
@@ -33,9 +35,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       clearClinicalViewState()
       setUser(null)
       setStatus('guest')
-      if (!isAxiosError(error) || error.response?.status !== 401) {
-        setSessionError('No fue posible verificar la sesión con el servidor. Inicia sesión de nuevo.')
-      }
+      setSessionError(isAxiosError(error) && error.response?.status === 401
+        ? SESSION_EXPIRED_MESSAGE
+        : 'No fue posible verificar la sesión con el servidor. Inicia sesión de nuevo.')
     })
 
     return () => { active = false }
@@ -49,7 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       clearClinicalViewState()
       setUser(null)
       setStatus('guest')
-      setSessionError('Tu sesión expiró. Inicia sesión nuevamente.')
+      setSessionError(SESSION_EXPIRED_MESSAGE)
     }
     window.addEventListener(AUTH_UNAUTHORIZED_EVENT, onUnauthorized)
     return () => window.removeEventListener(AUTH_UNAUTHORIZED_EVENT, onUnauthorized)

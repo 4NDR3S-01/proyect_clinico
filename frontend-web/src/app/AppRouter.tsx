@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { AUTH_FORBIDDEN_EVENT } from '../services/apiClient'
 import { useAuth } from '../features/auth/authContext'
 import { canAccessArea, isStaffRole, type RestrictedArea } from '../features/auth/roleAccess'
+import { resolveReturnPath, returnStateFor } from '../features/auth/returnPath'
 import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage'
 import { LoginPage } from '../features/auth/LoginPage'
 import { LoadingState } from '../components/states/LoadingState'
@@ -47,7 +48,7 @@ function RestrictedRoute({ area }: { area: RestrictedArea }) {
 }
 
 function ProtectedArea() {
-  const { status: authStatus, user, logout } = useAuth()
+  const { status: authStatus, user, sessionError, logout } = useAuth()
   const location = useLocation()
   const [forbidden, setForbidden] = useState(false)
   const [logoutPending, setLogoutPending] = useState(false)
@@ -58,6 +59,8 @@ function ProtectedArea() {
     return () => window.removeEventListener(AUTH_FORBIDDEN_EVENT, onForbidden)
   }, [authStatus])
   if (authStatus === 'loading') return <LoadingSession/>
+  // Sesión expirada o no verificable: se informa en /acceso y se recuerda la ruta para volver tras autenticarse.
+  if (authStatus !== 'authenticated' && sessionError) return <Navigate replace state={returnStateFor(location)} to="/acceso"/>
   if (authStatus !== 'authenticated') return location.pathname === '/' ? <PublicHomePage/> : <Navigate replace to="/inicio"/>
   if (!isStaffRole(user?.role)) return (
     <main className="grid min-h-screen place-items-center bg-slate-50 p-6">
@@ -78,14 +81,15 @@ function ProtectedArea() {
 }
 
 export function AppRouter() {
-  const { status: authStatus } = useAuth()
+  const { status: authStatus, user } = useAuth()
+  const location = useLocation()
 
   return (
     <Routes>
       <Route element={<PublicHomePage/>} path="/inicio"/>
       <Route element={authStatus === 'loading' ? <LoadingSession/> : <Navigate replace to={authStatus === 'authenticated' ? '/' : '/inicio'}/>} path="/login"/>
       <Route element={<PublicLayout/>}>
-        <Route element={authStatus === 'loading' ? <LoadingSession/> : authStatus === 'authenticated' ? <Navigate replace to="/"/> : <LoginPage/>} path="/acceso"/>
+        <Route element={authStatus === 'loading' ? <LoadingSession/> : authStatus === 'authenticated' ? <Navigate replace to={resolveReturnPath(location.state, user?.role)}/> : <LoginPage/>} path="/acceso"/>
         <Route element={authStatus === 'loading' ? <LoadingSession/> : authStatus === 'authenticated' ? <Navigate replace to="/"/> : <ForgotPasswordPage/>} path="/recuperar-contrasena"/>
       </Route>
       <Route element={<ProtectedArea/>}>

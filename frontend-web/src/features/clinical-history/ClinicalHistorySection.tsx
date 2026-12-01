@@ -1,13 +1,21 @@
 import { isAxiosError } from 'axios'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { ZodError } from 'zod'
+import { ClipboardList, Pencil } from 'lucide-react'
 import { ErrorState } from '../../components/states/ErrorState'
 import { LoadingState } from '../../components/states/LoadingState'
+import { Button } from '../../components/ui/Button'
+import { Notice } from '../../components/ui/Notice'
+import { StatusBadge } from '../../components/ui/StatusBadge'
 import { useAuth } from '../auth/authContext'
 import type { Patient } from '../patients/patientService'
 import { PatientFacts } from '../patients/PatientFacts'
 import { ClinicalHistoryForm } from './ClinicalHistoryForm'
+import { historyFormFields } from './historyFormFields'
+import { HISTORY_FIELD_TOTAL, historyBlocks, recordedCount } from './historyDisplay'
+import '../patients/clinical.css'
+import { coversAllFields, FIELD_ERRORS_SUMMARY, serverFieldErrors, type ServerFieldErrors } from '../../utils/serverValidation'
 import { createClinicalHistory, getClinicalHistoryByPatient, updateClinicalHistory, type ClinicalHistory, type ClinicalHistoryFields } from './clinicalHistoryService'
 
 type HistoryState = { kind: 'loading' } | { kind: 'absent' } | { kind: 'ready'; history: ClinicalHistory } | { kind: 'error'; message: string }
@@ -34,6 +42,7 @@ export function ClinicalHistorySection() {
   const [state, setState] = useState<HistoryState>({ kind: 'loading' })
   const [editing, setEditing] = useState(false)
   const [mutationError, setMutationError] = useState<string | null>(null)
+  const [mutationFieldErrors, setMutationFieldErrors] = useState<ServerFieldErrors | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
   const mutationPending = useRef(false)
   const requestId = useRef(0)
@@ -73,6 +82,7 @@ export function ClinicalHistorySection() {
     if (mutationPending.current) return
     mutationPending.current = true
     setMutationError(null)
+    setMutationFieldErrors(null)
     setSuccess(null)
     try {
       const history = state.kind === 'ready'
@@ -84,9 +94,11 @@ export function ClinicalHistorySection() {
       setEditing(false)
       setSuccess(state.kind === 'ready' ? 'Historial clínico actualizado.' : 'Historial clínico registrado.')
     } catch (error) {
+      const fieldErrors = serverFieldErrors(error)
+      setMutationFieldErrors(fieldErrors)
       setMutationError(error instanceof ZodError
         ? 'La respuesta del servidor no permite verificar los cambios. Consulta nuevamente el historial antes de intentar guardar.'
-        : historyError(error))
+        : coversAllFields(fieldErrors, historyFormFields) ? FIELD_ERRORS_SUMMARY : historyError(error))
       if (error instanceof ZodError || (isAxiosError(error) && (error.response?.status === 404 || (state.kind === 'absent' && error.response?.status === 422)))) {
         const synced = await load()
         if (synced.kind === 'ready' && (state.kind === 'absent' || error instanceof ZodError || (isAxiosError(error) && error.response?.status === 404))) setEditing(false)
@@ -97,33 +109,46 @@ export function ClinicalHistorySection() {
     }
   }
 
-  const general = <section aria-labelledby="patient-general-title" className="admin-surface rounded-[20px] p-6 sm:p-8"><p className="admin-kicker">Información registrada</p><h2 className="mt-2 text-xl font-semibold text-ink-950" id="patient-general-title">Datos generales del paciente</h2><div className="mt-4"><PatientFacts patient={patient}/></div></section>
-  if (state.kind === 'loading') return <div className="space-y-5">{general}<section aria-label="Historial clínico"><LoadingState/></section></div>
-  if (state.kind === 'error') return <div className="space-y-5">{general}<section aria-label="Historial clínico"><ErrorState description={state.message} onRetry={() => { setState({ kind: 'loading' }); void load() }}/></section></div>
+  const general = <aside aria-labelledby="patient-general-title" className="admin-surface clinical-panel clinical-history-aside"><p className="admin-kicker">Contacto</p><h2 className="clinical-aside-title" id="patient-general-title">Datos generales del paciente</h2><p className="clinical-panel-text">Código, nombre y cédula se muestran en el encabezado.</p><div className="mt-3"><PatientFacts fields="contact" patient={patient}/></div></aside>
+  const layout = (content: ReactNode) => <div className="clinical-history-layout">{content}{general}</div>
+  if (state.kind === 'loading') return layout(<section aria-label="Historial clínico" className="admin-surface clinical-panel"><LoadingState rows={5}/></section>)
+  if (state.kind === 'error') return layout(<section aria-label="Historial clínico" className="admin-surface clinical-panel"><ErrorState description={state.message} onRetry={() => { setState({ kind: 'loading' }); void load() }}/></section>)
 
-  return (
-    <div className="space-y-5">{general}<section aria-labelledby="clinical-history-title" className="admin-surface rounded-[20px] p-6 sm:p-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div><p className="admin-kicker">Ficha médica</p><h2 className="mt-1 text-xl font-semibold text-ink-950" id="clinical-history-title">Historial clínico</h2></div>
-        {state.kind === 'ready' && canWrite && !editing ? (
-          <button className="admin-secondary min-h-11 rounded-[10px] px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2" onClick={() => { setMutationError(null); setSuccess(null); setEditing(true) }} ref={editTrigger} type="button">Editar historial</button>
-        ) : null}
+  const recorded = state.kind === 'ready' ? recordedCount(state.history) : 0
+  const value = (text: string | null) => text?.trim() ? <p className="clinical-history-text">{text}</p> : <p className="clinical-history-empty">No registrado</p>
+  return layout(
+    <section aria-labelledby="clinical-history-title" className="admin-surface clinical-panel">
+      <div className="clinical-panel-head">
+        <div className="min-w-0">
+          <p className="admin-kicker">Ficha médica</p>
+          <h2 className="clinical-panel-title" id="clinical-history-title">Historial clínico</h2>
+          {state.kind === 'ready' ? <p className="clinical-panel-text">{recorded} de {HISTORY_FIELD_TOTAL} apartados con información registrada.</p> : null}
+        </div>
+        <div className="clinical-panel-actions">
+          {state.kind === 'ready' ? <StatusBadge dot tone={editing ? 'warning' : 'completed'}>{editing ? 'En edición' : 'Registrado'}</StatusBadge> : <StatusBadge dot tone="pending">Sin registrar</StatusBadge>}
+          {state.kind === 'ready' && canWrite && !editing ? <Button onClick={() => { setMutationError(null); setMutationFieldErrors(null); setSuccess(null); setEditing(true) }} ref={editTrigger} variant="secondary"><Pencil aria-hidden="true" size={16}/>Editar historial</Button> : null}
+        </div>
       </div>
-      {success ? <p className="admin-success mt-5 rounded-lg p-4 text-sm" role="status">{success}</p> : null}
-      {mutationError && !(state.kind === 'absent' && canWrite) && !(state.kind === 'ready' && editing) ? <p className="mt-5 text-sm text-red-700" role="alert">{mutationError}</p> : null}
+      {success ? <Notice className="mt-5 admin-reveal" onDismiss={() => setSuccess(null)} tone="success">{success}</Notice> : null}
+      {mutationError && !(state.kind === 'absent' && canWrite) && !(state.kind === 'ready' && editing) ? <Notice className="mt-5" tone="error">{mutationError}</Notice> : null}
       {state.kind === 'absent' ? (
-        <div className="mx-auto mt-6 max-w-[1000px]">
-          <p className="admin-body mb-7">El paciente no tiene historial clínico registrado.</p>
-          {canWrite ? <ClinicalHistoryForm error={mutationError} onSave={save}/> : null}
+        <div className="mt-6">
+          <div className="clinical-history-absent"><ClipboardList aria-hidden="true" size={20}/><p>El paciente no tiene historial clínico registrado.</p></div>
+          {canWrite ? <div className="mt-6"><ClinicalHistoryForm error={mutationError} fieldErrors={mutationFieldErrors} onSave={save}/></div> : null}
         </div>
       ) : editing && canWrite ? (
-        <div className="mt-6"><ClinicalHistoryForm error={mutationError} initial={state.history} onCancel={() => { restoreEditFocus.current = true; setMutationError(null); setEditing(false) }} onSave={save}/></div>
+        <div className="mt-6"><ClinicalHistoryForm error={mutationError} fieldErrors={mutationFieldErrors} initial={state.history} onCancel={() => { restoreEditFocus.current = true; setMutationError(null); setMutationFieldErrors(null); setEditing(false) }} onSave={save}/></div>
       ) : (
-        <div className="mt-7 grid gap-8 lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)]">
-          <section className="admin-tint rounded-[16px] p-5 sm:p-6"><h3 className="text-sm font-bold uppercase tracking-wide text-[#1559a2]">Información general</h3><dl className="mt-4"><div className="admin-fact"><dt className="admin-meta text-xs font-semibold uppercase tracking-wide">Sexo</dt><dd className="mt-2 break-words text-ink-950">{state.history.sexo ?? 'No registrado'}</dd></div><div className="admin-fact"><dt className="admin-meta text-xs font-semibold uppercase tracking-wide">Lugar de nacimiento</dt><dd className="mt-2 break-words text-ink-950">{state.history.lugar_nacimiento ?? 'No registrado'}</dd></div></dl></section>
-          <div className="space-y-6"><section className="admin-history-block rounded-[14px] p-4 sm:p-5"><h3 className="text-sm font-bold uppercase tracking-wide text-[#1559a2]">Antecedentes de enfermedades</h3><p className="mt-3 whitespace-pre-wrap break-words leading-7 text-ink-950">{state.history.antecedentes_enfermedades ?? 'No registrado'}</p></section><div className="grid gap-4 sm:grid-cols-2"><section className="admin-history-block rounded-[14px] p-4 sm:p-5"><h3 className="text-sm font-bold uppercase tracking-wide text-[#1559a2]">Cirugías</h3><p className="mt-3 whitespace-pre-wrap break-words leading-7 text-ink-950">{state.history.cirugias ?? 'No registrado'}</p></section><section className="admin-history-block rounded-[14px] p-4 sm:p-5"><h3 className="text-sm font-bold uppercase tracking-wide text-[#1559a2]">Medicación actual</h3><p className="mt-3 whitespace-pre-wrap break-words leading-7 text-ink-950">{state.history.medicacion_actual ?? 'No registrado'}</p></section></div></div>
+        <div className="clinical-history-view">
+          <dl aria-label="Información general" className="clinical-history-general">
+            <div><dt>Sexo</dt><dd className={state.history.sexo?.trim() ? undefined : 'clinical-history-empty'}>{state.history.sexo ?? 'No registrado'}</dd></div>
+            <div><dt>Lugar de nacimiento</dt><dd className={state.history.lugar_nacimiento?.trim() ? undefined : 'clinical-history-empty'}>{state.history.lugar_nacimiento ?? 'No registrado'}</dd></div>
+          </dl>
+          <div className="clinical-history-blocks">
+            {historyBlocks.map(({ name, label, icon: Icon, tone }) => <section aria-labelledby={`history-view-${name}`} className={`clinical-history-block clinical-tone-${tone}`} key={name}><h3 className="clinical-history-block-title" id={`history-view-${name}`}><Icon aria-hidden="true" size={16}/>{label}</h3>{value(state.history[name])}</section>)}
+          </div>
         </div>
       )}
-    </section></div>
+    </section>,
   )
 }

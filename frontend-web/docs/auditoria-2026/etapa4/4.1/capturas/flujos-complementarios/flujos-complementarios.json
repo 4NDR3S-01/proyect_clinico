@@ -1,0 +1,156 @@
+{
+ "origin": "http://127.0.0.1:5180",
+ "fecha": "2026-11-26T05:17:54.002Z",
+ "checks": [
+  {
+   "name": "Agenda 1280px: registro mensual con scroll vertical propio y sin scroll horizontal",
+   "ok": true,
+   "detail": "{\"overflowY\":\"auto\",\"scrollable\":true,\"inner\":400,\"page\":0,\"hScroll\":false}"
+  },
+  {
+   "name": "Agenda 1440px: registro mensual con scroll vertical propio y sin scroll horizontal",
+   "ok": true,
+   "detail": "{\"overflowY\":\"auto\",\"scrollable\":true,\"inner\":400,\"page\":0,\"hScroll\":false}"
+  },
+  {
+   "name": "Agenda 1920px: registro mensual con scroll vertical propio y sin scroll horizontal",
+   "ok": true,
+   "detail": "{\"overflowY\":\"auto\",\"scrollable\":true,\"inner\":400,\"page\":0,\"hScroll\":false}"
+  },
+  {
+   "name": "Dashboard: +1 al programar hoy",
+   "ok": true,
+   "detail": "5 → 6"
+  },
+  {
+   "name": "Otro mes: indica que los horarios no están cargados y no afirma que el día está libre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Otro mes: la consulta bajo demanda muestra los horarios reales del día",
+   "ok": true,
+   "detail": "09:00–09:30 · Cita médica"
+  },
+  {
+   "name": "Otro mes: aviso de cruce con 09:00–09:30",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Otro mes: el backend rechaza el cruce y el diálogo conserva el mensaje",
+   "ok": true,
+   "detail": "Ese horario ya se encuentra ocupado."
+  },
+  {
+   "name": "Otro mes: la cita deja de aparecer en el mes actual",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Otro mes: aparece el día 2 del mes siguiente a las 10:00",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Dashboard: −1 al mover la cita de hoy a otro mes",
+   "ok": true,
+   "detail": "6 → 5"
+  },
+  {
+   "name": "Eliminar (Agenda): el registro desaparece",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Datos: cita ficticia creada por la API existente",
+   "ok": true,
+   "detail": "201"
+  },
+  {
+   "name": "Citas · otro mes: no afirma disponibilidad sin datos",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Citas · otro mes: muestra el resultado real de la consulta",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Citas · otro mes: deja de aparecer en el mes actual",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Citas · otro mes: aparece en el mes siguiente",
+   "ok": true,
+   "detail": "21:00–21:30 3 de diciembre de 2026 VD Valentina Demo Ríos Código: 004 Cita E2E citas Programada Ver detalles"
+  },
+  {
+   "name": "Eliminar (Citas): la cita desaparece del listado",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Error 500 al cancelar: mensaje genérico, el diálogo sigue abierto y el estado no cambia",
+   "ok": true,
+   "detail": "No fue posible completar la operación. Inténtalo de nuevo."
+  },
+  {
+   "name": "/agenda: estado de carga con skeleton accesible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/agenda: error 500 en la lectura muestra el estado de error con «Reintentar»",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/agenda: «Reintentar» recupera los datos",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/citas-medicas: estado de carga con skeleton accesible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/citas-medicas: error 500 en la lectura muestra el estado de error con «Reintentar»",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/citas-medicas: «Reintentar» recupera los datos",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "768px: detalle de cita y diálogo de programación sin scroll horizontal",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "375px: detalle de cita y diálogo de programación sin scroll horizontal",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "errors": [],
+ "http5xx": [],
+ "api": [
+  "POST /agenda/cita-medica → 201",
+  "PUT /agenda/01a2164a-2723-70b9-9adf-47fad4aecb87 → 409",
+  "PUT /agenda/01a2164a-2723-70b9-9adf-47fad4aecb87 → 200",
+  "DELETE /agenda/01a2164a-2723-70b9-9adf-47fad4aecb87 → 200",
+  "PUT /agenda/01a2164a-530b-7290-a124-8d7dba47f61c → 200",
+  "DELETE /agenda/01a2164a-530b-7290-a124-8d7dba47f61c → 200",
+  "PUT /agenda/01a21605-6944-70f1-868e-fe25bbc020ad/cancelar → 500"
+ ],
+ "resumen": {
+  "ok": 27,
+  "total": 27
+ }
+}

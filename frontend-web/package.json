@@ -9,18 +9,27 @@
     "lint": "oxlint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "e2e:preparar": "node e2e/preparar-entorno.cjs",
+    "e2e:seed": "node e2e/seed-pacientes.cjs",
+    "e2e:pacientes": "node e2e/pacientes.e2e.cjs",
+    "e2e:capturas": "node e2e/capturas-pacientes.cjs",
+    "e2e:seed-clinico": "node e2e/seed-clinico.cjs",
+    "e2e:capturas-clinico": "node e2e/capturas-clinico.cjs",
+    "e2e:clinico": "node e2e/clinico.e2e.cjs",
+    "e2e:actividades": "node e2e/actividades.e2e.cjs",
+    "e2e:regresion": "node e2e/regresion-general.cjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",
     "@tanstack/react-query": "^5.104.4",
-    "axios": "^1.20.0",
+    "axios": "^1.21.1",
     "lucide-react": "^1.47.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-hook-form": "^7.88.0",
     "react-router-dom": "^7.18.4",
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
@@ -31,8 +40,10 @@
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",
+    "axe-core": "4.10.3",
     "jsdom": "^30.1.0",
     "oxlint": "^1.81.0",
+    "playwright": "1.65.1",
     "tailwindcss": "^4.3.3",
     "typescript": "~6.0.2",
     "vite": "^8.3.0",

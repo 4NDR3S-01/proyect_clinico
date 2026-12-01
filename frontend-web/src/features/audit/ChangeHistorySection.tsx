@@ -9,6 +9,7 @@ import { formatDateTime } from '../../utils/displayFormat'
 import { requestError } from '../../utils/requestError'
 import { useAuth } from '../auth/authContext'
 import { getChangeHistory, type ChangeFilters, type RecordedChange } from './changeHistoryService'
+import { pluralize } from '../../utils/plural'
 
 const operations = { INSERT: 'Creación', UPDATE: 'Actualización', DELETE: 'Eliminación' }
 const fields = [['tabla', 'Tabla'], ['registro_id', 'ID del registro'], ['usuario_id', 'UUID del usuario'], ['fecha', 'Fecha']] as const
@@ -40,7 +41,7 @@ export function ChangeHistorySection() {
               <div className="min-w-0 flex-1"><p className="break-words font-semibold text-ink-950">{operations[record.operacion]} · {record.tabla}</p><p className="admin-muted mt-1 text-sm">{formatDateTime(record.fecha)} · {record.usuario ?? 'Usuario no disponible'} · {record.rol ?? 'Rol no disponible'}</p><p className="admin-meta mt-1 break-all text-xs">Registro: {record.registro_id ?? 'No disponible'}</p></div>
               <button aria-label={`Ver cambio ${record.id}`} className="admin-secondary min-h-11 rounded-lg px-4 text-sm font-semibold" onClick={(event) => { trigger.current = event.currentTarget; setDetail(record) }} type="button">Ver detalles</button>
             </li>)}
-          </ul><p className="admin-meta border-t border-[#e6edf6] px-5 py-3 text-xs">{query.data.length} registros recibidos · Máximo 200. Ajusta los filtros para consultar otro registro.</p></div>}
+          </ul><p className="admin-meta border-t border-[#e6edf6] px-5 py-3 text-xs">{pluralize(query.data.length, 'registro recibido', 'registros recibidos')} · Máximo 200. Ajusta los filtros para consultar otro registro.</p></div>}
     {detail ? <AccessibleDialog onClose={close} title="Detalle del cambio" titleId="change-detail-title">
       <p className="admin-body break-all text-sm">{operations[detail.operacion]} · {detail.esquema}.{detail.tabla} · {detail.registro_id ?? 'Registro no disponible'}</p>
       {detail.campos_modificados.length ? <p className="admin-muted mt-2 break-words text-xs">Campos modificados: {detail.campos_modificados.join(', ')}</p> : null}

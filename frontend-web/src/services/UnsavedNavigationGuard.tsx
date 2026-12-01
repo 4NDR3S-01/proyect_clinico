@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useBlocker } from 'react-router-dom'
+import { discardChangesOptions, useConfirmDialog } from '../components/ui/useConfirmDialog'
 import { NavigationGuardContext, UnsavedEditorsContext, type RegisterUnsavedEditor } from './navigationGuardContext'
 
 /** A single blocker covers history Back/Forward and programmatic navigation. */
@@ -15,10 +16,18 @@ export function UnsavedNavigationGuard({ children }: { children: ReactNode }) {
     })
   }, [])
   const blocker = useBlocker(editors.size > 0)
+  const latest = useRef(blocker)
+  const { confirm, dialog } = useConfirmDialog()
+  useEffect(() => { latest.current = blocker })
+  const blocked = blocker.state === 'blocked'
   useEffect(() => {
-    if (blocker.state !== 'blocked') return
-    if (window.confirm('Hay cambios sin guardar. ¿Descartar los cambios y salir?')) blocker.proceed()
-    else blocker.reset()
-  }, [blocker])
-  return <NavigationGuardContext.Provider value={register}><UnsavedEditorsContext.Provider value={editors.size > 0}>{children}</UnsavedEditorsContext.Provider></NavigationGuardContext.Provider>
+    if (!blocked) return
+    void confirm(discardChangesOptions('Hay cambios sin guardar. Si sales de esta pantalla, se perderán.', 'Descartar y salir')).then((confirmed) => {
+      const current = latest.current
+      if (current.state !== 'blocked') return
+      if (confirmed) current.proceed()
+      else current.reset()
+    })
+  }, [blocked, confirm])
+  return <NavigationGuardContext.Provider value={register}><UnsavedEditorsContext.Provider value={editors.size > 0}>{children}{dialog}</UnsavedEditorsContext.Provider></NavigationGuardContext.Provider>
 }

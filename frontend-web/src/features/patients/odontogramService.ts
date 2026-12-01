@@ -6,7 +6,8 @@ const jsonData = z.union([z.record(z.string(), z.json()), z.array(z.json())])
 const chartSchema = z.object({ id: z.string().min(1), paciente_id: z.string().min(1), datos: jsonData })
 export type Odontogram = z.infer<typeof chartSchema>
 const object = (value: unknown): value is JsonObject => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
-const toothSchema = z.object({ condition: z.enum(['sano','caries','restauracion','ausente','pendiente']), note: z.string() })
+// Laravel (ConvertEmptyStringsToNull) guarda una observación vacía como null: se interpreta como texto vacío.
+const toothSchema = z.object({ condition: z.enum(['sano','caries','restauracion','ausente','pendiente']), note: z.string().nullable().transform((note) => note ?? '') })
 export function chartEditable(data: Odontogram['datos']): data is JsonObject {
  if (!object(data)) return false
  const namespace = data.frontend_web_v1

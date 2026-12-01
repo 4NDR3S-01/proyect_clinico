@@ -13,6 +13,8 @@ export const clinicalQueryClient = new QueryClient({
       retry: false,
       staleTime: 20_000,
     },
+    // Las escrituras nunca se repiten automáticamente: podrían duplicar registros.
+    mutations: { retry: false },
   },
 })
 

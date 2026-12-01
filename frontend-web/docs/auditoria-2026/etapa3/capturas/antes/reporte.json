@@ -1,0 +1,506 @@
+{
+ "origin": "http://127.0.0.1:5181",
+ "fecha": "2026-11-25T14:09:57.258Z",
+ "axe": {
+  "doctora-375-dashboard": [],
+  "doctora-375-menu-movil": [],
+  "doctora-375-menu-perfil": [],
+  "doctora-768-dashboard": [],
+  "doctora-768-menu-movil": [],
+  "doctora-1280-dashboard": [],
+  "doctora-1440-dashboard": [],
+  "doctora-1440-agenda": [],
+  "doctora-1440-citas-medicas": [],
+  "doctora-1440-actividades": [],
+  "doctora-1440-caja": [],
+  "doctora-1440-pacientes": [],
+  "doctora-1440-servicios": [],
+  "doctora-1440-usuarios": [],
+  "doctora-1440-configuracion": [],
+  "doctora-1440-reportes": [],
+  "doctora-1440-pacientes-P-historial": [],
+  "doctora-1440-pacientes-P-diagnosticos-apartado-odontograma": [],
+  "doctora-1440-pacientes-P-radiografias": [],
+  "doctora-1440-menu-perfil": [],
+  "doctora-1920-dashboard": [],
+  "asistente-375-dashboard": [],
+  "asistente-375-menu-movil": [],
+  "asistente-375-menu-perfil": [],
+  "asistente-768-dashboard": [],
+  "asistente-768-menu-movil": [],
+  "asistente-1280-dashboard": [],
+  "asistente-1440-dashboard": [],
+  "asistente-1440-actividades": [],
+  "asistente-1440-pacientes": [],
+  "asistente-1440-menu-perfil": [],
+  "asistente-1920-dashboard": [],
+  "publico-1440-inicio": [],
+  "publico-1440-acceso": []
+ },
+ "layout": {
+  "doctora-375-dashboard": {
+   "overflow": false,
+   "textoMenor12px": [
+    "SPAN.dashboard-metric-tag:11px",
+    "SPAN.dashboard-patient-avatar:10px",
+    "SMALL.:11px",
+    "SPAN.admin-pill:11px"
+   ],
+   "totalMenor12px": 15,
+   "h1": [
+    "Bienvenida, Doctora 27px/750"
+   ],
+   "boton": null
+  },
+  "doctora-375-pacientes": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.admin-kicker:11.2px"
+   ],
+   "totalMenor12px": 1,
+   "h1": [
+    "Pacientes 30.4px/800"
+   ],
+   "boton": "16px/400"
+  },
+  "doctora-375-agenda": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.admin-kicker:11.2px",
+    "SPAN.admin-pill:11.52px"
+   ],
+   "totalMenor12px": 6,
+   "h1": [
+    "Agenda 30.4px/800"
+   ],
+   "boton": "16px/400"
+  },
+  "doctora-768-dashboard": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.hidden:10px",
+    "SPAN.dashboard-metric-tag:11px",
+    "SPAN.:10px",
+    "SPAN.dashboard-patient-avatar:10px",
+    "SMALL.:11px",
+    "SPAN.admin-pill:11px"
+   ],
+   "totalMenor12px": 21,
+   "h1": [
+    "Bienvenida, Doctora 27px/750"
+   ],
+   "boton": null
+  },
+  "doctora-768-pacientes": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.hidden:10px",
+    "P.admin-kicker:11.2px",
+    "SPAN.:11px"
+   ],
+   "totalMenor12px": 5,
+   "h1": [
+    "Pacientes 30.4px/800"
+   ],
+   "boton": "16px/400"
+  },
+  "doctora-768-agenda": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.hidden:10px",
+    "P.admin-kicker:11.2px",
+    "SPAN.admin-pill:11.52px"
+   ],
+   "totalMenor12px": 7,
+   "h1": [
+    "Agenda 30.4px/800"
+   ],
+   "boton": "16px/400"
+  },
+  "doctora-1280-dashboard": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.mt-0.5:11px",
+    "P.mb-3:10px",
+    "P.hidden:10px",
+    "SPAN.dashboard-metric-tag:11px",
+    "SPAN.:10px",
+    "SPAN.dashboard-patient-avatar:10px",
+    "SMALL.:11px",
+    "SPAN.admin-pill:11px"
+   ],
+   "totalMenor12px": 23,
+   "h1": [
+    "Bienvenida, Doctora 27px/750"
+   ],
+   "boton": null
+  },
+  "doctora-1280-pacientes": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.mt-0.5:11px",
+    "P.mb-3:10px",
+    "P.hidden:10px",
+    "P.admin-kicker:11.2px",
+    "SPAN.:11px"
+   ],
+   "totalMenor12px": 7,
+   "h1": [
+    "Pacientes 30.4px/800"
+   ],
+   "boton": "16px/400"
+  },
+  "doctora-1280-agenda": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.mt-0.5:11px",
+    "P.mb-3:10px",
+    "P.hidden:10px",
+    "P.admin-kicker:11.2px",
+    "SPAN.admin-pill:11.52px"
+   ],
+   "totalMenor12px": 9,
+   "h1": [
+    "Agenda 30.4px/800"
+   ],
+   "boton": "16px/400"
+  },
+  "doctora-1440-dashboard": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.mt-0.5:11px",
+    "P.mb-3:10px",
+    "P.hidden:10px",
+    "SPAN.dashboard-metric-tag:11px",
+    "SPAN.:10px",
+    "SPAN.dashboard-patient-avatar:10px",
+    "SMALL.:11px",
+    "SPAN.admin-pill:11px"
+   ],
+   "totalMenor12px": 23,
+   "h1": [
+    "Bienvenida, Doctora 28.8px/750"
+   ],
+   "boton": null
+  },
+  "doctora-1440-agenda": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.mt-0.5:11px",
+    "P.mb-3:10px",
+    "P.hidden:10px",
+    "P.admin-kicker:11.2px",
+    "SPAN.admin-pill:11.52px"
+   ],
+   "totalMenor12px": 9,
+   "h1": [
+    "Agenda 33.12px/800"
+   ],
+   "boton": "16px/400"
+  },
+  "doctora-1440-citas-medicas": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.mt-0.5:11px",
+    "P.mb-3:10px",
+    "P.hidden:10px",
+    "P.admin-kicker:11.2px",
+    "SPAN.admin-pill:11.52px"
+   ],
+   "totalMenor12px": 9,
+   "h1": [
+    "Citas médicas 33.12px/800"
+   ],
+   "boton": "16px/400"
+  },
+  "doctora-1440-actividades": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.mt-0.5:11px",
+    "P.mb-3:10px",
+    "P.hidden:10px",
+    "P.admin-kicker:11.2px"
+   ],
+   "totalMenor12px": 5,
+   "h1": [
+    "Actividades 33.12px/800"
+   ],
+   "boton": "16px/400"
+  },
+  "doctora-1440-caja": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.mt-0.5:11px",
+    "P.mb-3:10px",
+    "P.hidden:10px",
+    "P.admin-kicker:11.2px",
+    "SPAN.:11.52px",
+    "SPAN.text-center:11.52px"
+   ],
+   "totalMenor12px": 10,
+   "h1": [
+    "Caja 33.12px/800"
+   ],
+   "boton": "16px/400"
+  },
+  "doctora-1440-pacientes": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.mt-0.5:11px",
+    "P.mb-3:10px",
+    "P.hidden:10px",
+    "P.admin-kicker:11.2px",
+    "SPAN.:11px"
+   ],
+   "totalMenor12px": 7,
+   "h1": [
+    "Pacientes 33.12px/800"
+   ],
+   "boton": "16px/400"
+  },
+  "doctora-1440-servicios": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.mt-0.5:11px",
+    "P.mb-3:10px",
+    "P.hidden:10px",
+    "P.admin-kicker:11.2px",
+    "SPAN.admin-pill:11.52px"
+   ],
+   "totalMenor12px": 6,
+   "h1": [
+    "Mis servicios 33.12px/800"
+   ],
+   "boton": "16px/400"
+  },
+  "doctora-1440-usuarios": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.mt-0.5:11px",
+    "P.mb-3:10px",
+    "P.hidden:10px",
+    "P.admin-kicker:11.2px",
+    "SPAN.admin-pill:11.52px"
+   ],
+   "totalMenor12px": 5,
+   "h1": [
+    "Usuarios 33.12px/800"
+   ],
+   "boton": "16px/400"
+  },
+  "doctora-1440-configuracion": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.mt-0.5:11px",
+    "P.mb-3:10px",
+    "P.hidden:10px",
+    "P.admin-kicker:11.2px"
+   ],
+   "totalMenor12px": 4,
+   "h1": [
+    "Configuración 33.12px/800"
+   ],
+   "boton": "16px/400"
+  },
+  "doctora-1440-reportes": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.mt-0.5:11px",
+    "P.mb-3:10px",
+    "P.hidden:10px",
+    "P.admin-kicker:11.2px"
+   ],
+   "totalMenor12px": 4,
+   "h1": [
+    "Reportes 33.12px/800"
+   ],
+   "boton": "16px/400"
+  },
+  "doctora-1440-pacientes-P-historial": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.mt-0.5:11px",
+    "P.mb-3:10px",
+    "P.hidden:10px",
+    "P.admin-kicker:11.2px"
+   ],
+   "totalMenor12px": 6,
+   "h1": [
+    "Lucía Ficticia Mora 32px/700"
+   ],
+   "boton": "16px/400"
+  },
+  "doctora-1440-pacientes-P-diagnosticos-apartado-odontograma": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.mt-0.5:11px",
+    "P.mb-3:10px",
+    "P.hidden:10px",
+    "P.admin-kicker:11.2px"
+   ],
+   "totalMenor12px": 6,
+   "h1": [
+    "Lucía Ficticia Mora 32px/700"
+   ],
+   "boton": "16px/400"
+  },
+  "doctora-1440-pacientes-P-radiografias": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.mt-0.5:11px",
+    "P.mb-3:10px",
+    "P.hidden:10px",
+    "P.admin-kicker:11.2px"
+   ],
+   "totalMenor12px": 5,
+   "h1": [
+    "Lucía Ficticia Mora 32px/700"
+   ],
+   "boton": "16px/400"
+  },
+  "doctora-1920-dashboard": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.mt-0.5:11px",
+    "P.mb-3:10px",
+    "P.hidden:10px",
+    "SPAN.dashboard-metric-tag:11px",
+    "SPAN.:10px",
+    "SPAN.dashboard-patient-avatar:10px",
+    "SMALL.:11px",
+    "SPAN.admin-pill:11px"
+   ],
+   "totalMenor12px": 23,
+   "h1": [
+    "Bienvenida, Doctora 32px/750"
+   ],
+   "boton": null
+  },
+  "doctora-1920-pacientes": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.mt-0.5:11px",
+    "P.mb-3:10px",
+    "P.hidden:10px",
+    "P.admin-kicker:11.2px",
+    "SPAN.:11px"
+   ],
+   "totalMenor12px": 7,
+   "h1": [
+    "Pacientes 40px/800"
+   ],
+   "boton": "16px/400"
+  },
+  "doctora-1920-agenda": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.mt-0.5:11px",
+    "P.mb-3:10px",
+    "P.hidden:10px",
+    "P.admin-kicker:11.2px",
+    "SPAN.admin-pill:11.52px"
+   ],
+   "totalMenor12px": 9,
+   "h1": [
+    "Agenda 40px/800"
+   ],
+   "boton": "16px/400"
+  },
+  "asistente-375-dashboard": {
+   "overflow": false,
+   "textoMenor12px": [
+    "SPAN.dashboard-metric-tag:11px"
+   ],
+   "totalMenor12px": 2,
+   "h1": [
+    "Bienvenido al consultorio 27px/750"
+   ],
+   "boton": null
+  },
+  "asistente-768-dashboard": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.hidden:10px",
+    "SPAN.dashboard-metric-tag:11px"
+   ],
+   "totalMenor12px": 3,
+   "h1": [
+    "Bienvenido al consultorio 27px/750"
+   ],
+   "boton": null
+  },
+  "asistente-1280-dashboard": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.mt-0.5:11px",
+    "P.mb-3:10px",
+    "P.hidden:10px",
+    "SPAN.dashboard-metric-tag:11px"
+   ],
+   "totalMenor12px": 5,
+   "h1": [
+    "Bienvenido al consultorio 27px/750"
+   ],
+   "boton": null
+  },
+  "asistente-1440-dashboard": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.mt-0.5:11px",
+    "P.mb-3:10px",
+    "P.hidden:10px",
+    "SPAN.dashboard-metric-tag:11px"
+   ],
+   "totalMenor12px": 5,
+   "h1": [
+    "Bienvenido al consultorio 28.8px/750"
+   ],
+   "boton": null
+  },
+  "asistente-1440-actividades": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.mt-0.5:11px",
+    "P.mb-3:10px",
+    "P.hidden:10px",
+    "P.admin-kicker:11.2px"
+   ],
+   "totalMenor12px": 5,
+   "h1": [
+    "Actividades 33.12px/800"
+   ],
+   "boton": "16px/400"
+  },
+  "asistente-1440-pacientes": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.mt-0.5:11px",
+    "P.mb-3:10px",
+    "P.hidden:10px",
+    "P.admin-kicker:11.2px",
+    "SPAN.:11px"
+   ],
+   "totalMenor12px": 7,
+   "h1": [
+    "Pacientes 33.12px/800"
+   ],
+   "boton": "16px/400"
+  },
+  "asistente-1920-dashboard": {
+   "overflow": false,
+   "textoMenor12px": [
+    "P.mt-0.5:11px",
+    "P.mb-3:10px",
+    "P.hidden:10px",
+    "SPAN.dashboard-metric-tag:11px"
+   ],
+   "totalMenor12px": 5,
+   "h1": [
+    "Bienvenido al consultorio 32px/750"
+   ],
+   "boton": null
+  }
+ },
+ "errors": [],
+ "http5xx": []
+}

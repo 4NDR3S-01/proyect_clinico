@@ -24,7 +24,7 @@ function PublicBrand() {
     <span aria-hidden="true" className="public-brand-symbol">
       <svg fill="none" viewBox="0 0 64 72"><path d="M32 10C24 10 19 5 12 8 4 11 5 23 8 33c3 11 8 30 13 31 5 1 6-18 11-18s6 19 11 18c5-1 10-20 13-31 3-10 4-22-4-25-7-3-12 2-20 2Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="4.5"/></svg>
     </span>
-    <span className="public-brand-copy"><strong>Clínica Dental</strong><small>Atención odontológica</small></span>
+    <span className="public-brand-copy"><strong>Clínica Dental</strong>{' '}<small>Atención odontológica</small></span>
   </span>
 }
 
@@ -42,7 +42,7 @@ export function PublicHomePage() {
     <a className="public-skip-link" href="#contenido">Saltar al contenido</a>
     <header className="public-header">
       <div className="public-header-inner">
-        <Link aria-label="Clínica Dental, ir al inicio" className="public-brand-link" onClick={() => setMenuOpen(false)} to="/inicio"><PublicBrand/></Link>
+        <Link className="public-brand-link" onClick={() => setMenuOpen(false)} to="/inicio"><PublicBrand/><span className="sr-only">, ir al inicio</span></Link>
         <button aria-controls="public-navigation" aria-expanded={menuOpen} aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'} className="public-menu-toggle" onClick={() => setMenuOpen((value) => !value)} type="button">{menuOpen ? <X aria-hidden="true"/> : <Menu aria-hidden="true"/>}</button>
         <nav aria-label="Navegación pública" className={`public-navigation ${menuOpen ? 'is-open' : ''}`} id="public-navigation">
           {navigation.map((item) => <a href={item.href} key={item.href} onClick={() => setMenuOpen(false)}>{item.label}</a>)}

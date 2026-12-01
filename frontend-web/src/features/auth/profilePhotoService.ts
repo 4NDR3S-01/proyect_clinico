@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { apiClient } from '../../services/apiClient'
+import { apiClient, FILE_TRANSFER_TIMEOUT_MS } from '../../services/apiClient'
 
 const photoResponseSchema = z.object({ data: z.object({ foto_perfil_url: z.string().nullable() }) })
 function configured() {
@@ -16,7 +16,7 @@ export async function uploadProfilePhoto(file: File): Promise<string | null> {
   configured()
   const body = new FormData()
   body.append('foto', file)
-  const { data } = await apiClient.post<unknown>('/perfil/foto', body)
+  const { data } = await apiClient.post<unknown>('/perfil/foto', body, { timeout: FILE_TRANSFER_TIMEOUT_MS })
   return photoResponseSchema.parse(data).data.foto_perfil_url
 }
 

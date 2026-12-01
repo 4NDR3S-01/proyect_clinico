@@ -6,13 +6,14 @@ import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
 import { useAuth } from './authContext'
 import { loginSchema, type LoginValues } from './loginSchema'
+import { connectionErrorMessage } from '../../utils/requestError'
 import { LoginBrand } from './LoginVisual'
 
 export function LoginPage() {
   const { login, sessionError } = useAuth()
   const [loginError, setLoginError] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginValues>({ resolver: zodResolver(loginSchema), defaultValues: { username: '', password: '' } })
+  const { register, handleSubmit, setFocus, formState: { errors, isSubmitting } } = useForm<LoginValues>({ resolver: zodResolver(loginSchema), defaultValues: { username: '', password: '' } })
   const onSubmit = async (values: LoginValues) => {
     setLoginError(null)
     try {
@@ -25,10 +26,12 @@ export function LoginPage() {
         const message = (error.response.data as { message?: unknown } | undefined)?.message
         setLoginError(typeof message === 'string' && message.trim() ? message : 'Demasiados intentos. Espera un momento antes de volver a iniciar sesión.')
       } else if (isAxiosError(error) && !error.response) {
-        setLoginError('No fue posible comunicarse con el servidor. Inténtalo de nuevo.')
+        setLoginError(`${connectionErrorMessage(error)} Inténtalo de nuevo.`)
       } else {
         setLoginError('No fue posible iniciar sesión. Inténtalo de nuevo.')
       }
+      // El botón se deshabilita durante el envío y el foco caería en <body>: se devuelve a la contraseña (WCAG 2.4.3).
+      setFocus('password', { shouldSelect: true })
     }
   }
 

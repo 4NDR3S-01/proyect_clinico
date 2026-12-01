@@ -1,0 +1,131 @@
+{
+  "fecha": "2026-12-01T00:27:04.583Z",
+  "base": "http://127.0.0.1:5180",
+  "api": "http://127.0.0.1:8010/api",
+  "total": 30,
+  "aprobadas": 30,
+  "results": [
+    {
+      "name": "historial: sin bloque duplicado de identidad (3 datos de contacto)",
+      "ok": true
+    },
+    {
+      "name": "historial: navegar con cambios abre la confirmación propia",
+      "ok": true
+    },
+    {
+      "name": "historial: «Seguir editando» conserva la ruta y el texto",
+      "ok": true
+    },
+    {
+      "name": "historial: el cambio persiste tras recargar",
+      "ok": true
+    },
+    {
+      "name": "odontograma: 32 piezas",
+      "ok": true
+    },
+    {
+      "name": "odontograma: editable tras guardados previos (observaciones nulas de Laravel)",
+      "ok": true
+    },
+    {
+      "name": "odontograma: flecha izquierda selecciona la pieza 12",
+      "ok": true
+    },
+    {
+      "name": "odontograma: indica cambios pendientes",
+      "ok": true
+    },
+    {
+      "name": "odontograma: retroalimentación visual en la pieza guardada",
+      "ok": true
+    },
+    {
+      "name": "odontograma: estado y observación persisten tras recargar",
+      "ok": true
+    },
+    {
+      "name": "odontograma: descartar recupera lo guardado",
+      "ok": true
+    },
+    {
+      "name": "diagnósticos: línea de tiempo con registros reales",
+      "ok": true
+    },
+    {
+      "name": "tratamientos: apartado navegable",
+      "ok": true
+    },
+    {
+      "name": "evidencias: archivo no permitido rechazado al seleccionarlo",
+      "ok": true
+    },
+    {
+      "name": "evidencias: archivo de más de 20 MB rechazado sin enviarlo",
+      "ok": true
+    },
+    {
+      "name": "evidencias: 422 real del backend (contenido no válido) junto al formulario",
+      "ok": true
+    },
+    {
+      "name": "evidencias: doble clic → una sola evidencia nueva",
+      "ok": true
+    },
+    {
+      "name": "evidencias: la tarjeta nueva aparece con su tipo",
+      "ok": true
+    },
+    {
+      "name": "evidencias: vista previa por el endpoint autorizado (blob en memoria)",
+      "ok": true
+    },
+    {
+      "name": "evidencias: nada del archivo en almacenamiento del navegador",
+      "ok": true
+    },
+    {
+      "name": "evidencias: cancelar la eliminación no elimina",
+      "ok": true
+    },
+    {
+      "name": "evidencias: eliminación confirmada",
+      "ok": true
+    },
+    {
+      "name": "conexión: el historial muestra error con «Reintentar»",
+      "ok": true
+    },
+    {
+      "name": "conexión: «Reintentar» recupera el historial",
+      "ok": true
+    },
+    {
+      "name": "401: con un token inválido no se muestra el expediente y se pide iniciar sesión",
+      "ok": true
+    },
+    {
+      "name": "asistente: historial sin «Editar historial»",
+      "ok": true
+    },
+    {
+      "name": "asistente: odontograma de solo lectura",
+      "ok": true
+    },
+    {
+      "name": "asistente: evidencias sin registrar ni eliminar",
+      "ok": true
+    },
+    {
+      "name": "403: el backend rechaza que la asistente guarde el odontograma",
+      "ok": true,
+      "detail": 403
+    },
+    {
+      "name": "sin errores JS, sin 5xx y sin diálogos nativos",
+      "ok": true,
+      "detail": []
+    }
+  ]
+}

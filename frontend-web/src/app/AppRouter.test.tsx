@@ -54,7 +54,7 @@ function authenticatedUser(role: UserRole): AuthUser {
 }
 
 function openHeaderPhotoDialog() {
-  fireEvent.click(screen.getByRole('button', { name: 'Abrir menú de perfil' }))
+  fireEvent.click(screen.getByRole('button', { name: /abrir menú de perfil/i }))
   fireEvent.click(within(screen.getByRole('menu', { name: 'Opciones de usuario' })).getByRole('menuitem', { name: /Cambiar fotografía/ }))
   return screen.getByRole('dialog', { name: 'Fotografía de perfil' })
 }
@@ -281,7 +281,7 @@ describe('AppRouter', () => {
 
   it('opens header menu and photo dialog, restoring focus with Escape, X and Volver', () => {
     renderRouter('authenticated')
-    const trigger = screen.getByRole('button', { name: 'Abrir menú de perfil' })
+    const trigger = screen.getByRole('button', { name: /abrir menú de perfil/i })
     fireEvent.click(trigger)
     expect(trigger).toHaveAttribute('aria-expanded', 'true')
     const menu = screen.getByRole('menu', { name: 'Opciones de usuario' })
@@ -315,7 +315,7 @@ describe('AppRouter', () => {
 
   it('closes the header menu on outside click and signs out from its option', async () => {
     const { logout } = renderRouter('authenticated')
-    const trigger = screen.getByRole('button', { name: 'Abrir menú de perfil' })
+    const trigger = screen.getByRole('button', { name: /abrir menú de perfil/i })
     fireEvent.click(trigger)
     fireEvent.pointerDown(document.body)
     expect(screen.queryByRole('menu', { name: 'Opciones de usuario' })).not.toBeInTheDocument()
@@ -357,7 +357,7 @@ describe('AppRouter', () => {
     vi.mocked(uploadProfilePhoto).mockImplementation(() => new Promise((resolve) => { finishUpload = resolve }))
     vi.mocked(getProfilePhoto).mockResolvedValue(new Blob(['photo'], { type: 'image/png' }))
     renderRouter('authenticated')
-    const trigger = screen.getByRole('button', { name: 'Abrir menú de perfil' })
+    const trigger = screen.getByRole('button', { name: /abrir menú de perfil/i })
     const panel = openHeaderPhotoDialog()
     const close = within(panel).getByRole('button', { name: 'Cerrar' })
     const back = within(panel).getByRole('button', { name: 'Volver' })

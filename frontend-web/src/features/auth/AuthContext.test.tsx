@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import { AppRouter } from '../../app/AppRouter'
 import { AUTH_UNAUTHORIZED_EVENT } from '../../services/apiClient'
@@ -23,6 +23,11 @@ function SessionProbe() {
     <button onClick={() => { void logout() }}>Logout</button>
   </>
 }
+
+// El Dashboard es una ruta lazy(): su primera importación transforma en frío todo su grafo de módulos (Vite),
+// lo que con la máquina cargada superaba el plazo de findBy y de la propia prueba. Es preparación, no
+// comportamiento: se precarga aquí, con su propio plazo, y las pruebas miden solo la navegación.
+beforeAll(async () => { await import('../dashboard/DashboardPage') }, 30_000)
 
 beforeEach(() => {
   sessionStorage.clear()
@@ -149,7 +154,7 @@ describe('AuthProvider', () => {
     render(<MemoryRouter initialEntries={['/']}><AuthProvider><AppRouter/></AuthProvider></MemoryRouter>)
 
     expect(await screen.findByRole('heading', { name: 'Bienvenida, Doctora' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Abrir menú de perfil' }))
+    fireEvent.click(screen.getByRole('button', { name: /abrir menú de perfil/i }))
     fireEvent.click(screen.getByRole('menuitem', { name: 'Cerrar sesión' }))
 
     expect(await screen.findByRole('heading', { name: 'Tu salud dental merece una atención cercana.' })).toBeInTheDocument()

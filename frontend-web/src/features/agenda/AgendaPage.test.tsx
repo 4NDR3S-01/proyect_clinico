@@ -19,7 +19,7 @@ function renderAgenda(role: UserRole = 'doctora', dashboardAction?: string) {
 }
 
 function selectOctober() {
-  fireEvent.click(screen.getByRole('button', { name: 'Seleccionar año y mes' }))
+  fireEvent.click(screen.getByRole('button', { name: /seleccionar año y mes/i }))
   const year = new Date().getFullYear()
   const page = Math.floor(year / 12) * 12
   for (let current = page; current > 2026; current -= 12) fireEvent.click(screen.getByRole('button', { name: 'Años anteriores' }))
@@ -135,7 +135,7 @@ describe('AgendaPage consultation', () => {
     selectOctober()
     const calendar = screen.getByRole('region', { name: 'Calendario de octubre de 2026' })
     expect(within(calendar).getByRole('button', { name: 'Mes anterior' })).toBeInTheDocument()
-    expect(within(calendar).getByRole('button', { name: 'Seleccionar año y mes' })).toHaveTextContent('octubre de 2026')
+    expect(within(calendar).getByRole('button', { name: /seleccionar año y mes/i })).toHaveTextContent('octubre de 2026')
     fireEvent.click(within(calendar).getByRole('button', { name: /Seleccionar 5 de octubre/ }))
     const form = screen.getByRole('form', { name: 'Agendar cita médica' })
     const search = within(form).getByRole('combobox', { name: 'Buscar paciente' })
@@ -187,14 +187,14 @@ describe('AgendaPage consultation', () => {
   it('selects a year, then a month, then shows the day grid without changing the booking flow', async () => {
     renderAgenda()
     selectOctober()
-    fireEvent.click(screen.getByRole('button', { name: 'Seleccionar año y mes' }))
+    fireEvent.click(screen.getByRole('button', { name: /seleccionar año y mes/i }))
     const calendar = screen.getByRole('region', { name: 'Calendario de octubre de 2026' })
     expect(within(calendar).getByLabelText('Seleccionar año')).toBeInTheDocument()
     fireEvent.click(within(calendar).getByRole('button', { name: '2027' }))
     expect(within(calendar).getByLabelText('Seleccionar mes')).toBeInTheDocument()
     fireEvent.click(within(calendar).getByRole('button', { name: 'marzo' }))
     expect(screen.getByRole('button', { name: /Seleccionar 1 de marzo de 2027/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Seleccionar año y mes' })).toHaveTextContent('marzo de 2027')
+    expect(screen.getByRole('button', { name: /seleccionar año y mes/i })).toHaveTextContent('marzo de 2027')
     await waitFor(() => expect(getAgendaMonth).toHaveBeenCalledWith(3, 2027, expect.any(AbortSignal)))
     fireEvent.click(screen.getByRole('button', { name: /Seleccionar 1 de marzo de 2027/ }))
     expect(screen.getByRole('dialog', { name: 'Agendar cita médica' })).toBeInTheDocument()
@@ -216,7 +216,7 @@ describe('AgendaPage consultation', () => {
     expect(within(months).getByRole('button', { name: 'octubre' })).toHaveAttribute('aria-pressed', 'true')
     fireEvent.click(within(months).getByRole('button', { name: 'octubre' }))
     expect(within(calendar).getByRole('button', { name: /Seleccionar 5 de octubre/ })).toBeInTheDocument()
-    fireEvent.click(within(calendar).getByRole('button', { name: 'Seleccionar año y mes' }))
+    fireEvent.click(within(calendar).getByRole('button', { name: /seleccionar año y mes/i }))
     expect(within(calendar).getByLabelText('Seleccionar año')).toBeInTheDocument()
   })
 
@@ -227,7 +227,7 @@ describe('AgendaPage consultation', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Ir a hoy' }))
     const today = new Date()
     const label = new Intl.DateTimeFormat('es-EC', { month: 'long', year: 'numeric' }).format(today)
-    expect(screen.getByRole('button', { name: 'Seleccionar año y mes' })).toHaveTextContent(label)
+    expect(screen.getByRole('button', { name: /seleccionar año y mes/i })).toHaveTextContent(label)
     expect(screen.getByRole('button', { name: new RegExp(`Seleccionar ${today.getDate()} de ${label}`) })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
@@ -443,7 +443,7 @@ describe('AgendaPage consultation', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
     fireEvent.click(screen.getByRole('button', { name: 'Mes siguiente' }))
     expect(screen.getByRole('button', { name: /Seleccionar 1 de noviembre/ })).toHaveAttribute('aria-pressed', 'false')
-    expect(screen.getByRole('button', { name: 'Seleccionar año y mes' })).toHaveTextContent('noviembre de 2026')
+    expect(screen.getByRole('button', { name: /seleccionar año y mes/i })).toHaveTextContent('noviembre de 2026')
     await waitFor(() => expect(getAgendaMonth).toHaveBeenCalledWith(11, 2026, expect.any(AbortSignal)))
   })
 

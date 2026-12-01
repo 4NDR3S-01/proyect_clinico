@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import { AuthContext } from '../auth/authContext'
@@ -50,10 +50,19 @@ describe('ActivitiesPage', () => {
     const dialog = screen.getByRole('dialog', { name: title })
     if (title === 'Eliminar actividad') expect(within(dialog).getByRole('button', { name: 'Cancelar' })).toHaveFocus()
     else expect(within(dialog).getByLabelText('Código de paciente')).toHaveFocus()
-    fireEvent.keyDown(document, { key: 'Escape' })
-    expect(dialog.querySelector('[data-activities-dialog]')).toHaveAttribute('data-closing', 'true')
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: title })).not.toBeInTheDocument())
-    expect(trigger).toHaveFocus()
+    // Reloj controlado: la transición de salida dura 270 ms; con temporizadores reales la prueba dependía de la carga de la máquina.
+    vi.useFakeTimers()
+    try {
+      fireEvent.keyDown(document, { key: 'Escape' })
+      expect(dialog.querySelector('[data-activities-dialog]')).toHaveAttribute('data-closing', 'true')
+      act(() => { vi.advanceTimersByTime(269) })
+      expect(screen.getByRole('dialog', { name: title })).toBeInTheDocument()
+      act(() => { vi.advanceTimersByTime(1) })
+      expect(screen.queryByRole('dialog', { name: title })).not.toBeInTheDocument()
+      expect(trigger).toHaveFocus()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('preserves the list scroll position when a new period is applied', async () => {

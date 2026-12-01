@@ -1,18 +1,23 @@
 import { isAxiosError } from 'axios'
-import { ArrowLeft, FileText } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
-import { Link, Navigate, NavLink, Outlet, useParams } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, Navigate, Outlet, useParams } from 'react-router-dom'
 import { ZodError } from 'zod'
 import { ErrorState } from '../../components/states/ErrorState'
 import { LoadingState } from '../../components/states/LoadingState'
 import { AccessibleDialog } from '../../components/ui/AccessibleDialog'
+import { buttonClassName } from '../../components/ui/buttonStyles'
+import { discardChangesOptions, useConfirmDialog } from '../../components/ui/useConfirmDialog'
+import { Notice } from '../../components/ui/Notice'
 import { useAuth } from '../auth/authContext'
-import { ProtectedPhoto } from '../auth/ProtectedPhoto'
 import { PatientEditForm } from './PatientEditForm'
+import { PatientRecordHeader } from './PatientRecordHeader'
+import './patients.css'
 import { getPatient, updatePatient, type Patient, type UpdatePatientPayload } from './patientService'
 import { patientLoadError } from './patientLoadError'
+import { patientFormFields } from './createPatientSchema'
+import { coversAllFields, FIELD_ERRORS_SUMMARY, serverFieldErrors, type ServerFieldErrors } from '../../utils/serverValidation'
 
-const sections = [['historial', 'Historial clínico'], ['diagnosticos', 'Diagnósticos'], ['radiografias', 'Evidencias clínicas']]
 type PatientState = { kind: 'loading' } | { kind: 'ready'; patient: Patient } | { kind: 'missing' } | { kind: 'error'; message: string }
 
 function PatientDetail({ patientId }: { patientId: string }) {
@@ -20,11 +25,15 @@ function PatientDetail({ patientId }: { patientId: string }) {
   const [state, setState] = useState<PatientState>({ kind: 'loading' })
   const [editing, setEditing] = useState(false)
   const [editError, setEditError] = useState<string | null>(null)
+  const [editFieldErrors, setEditFieldErrors] = useState<ServerFieldErrors | null>(null)
   const [editBusy, setEditBusy] = useState(false)
   const [editDirty, setEditDirty] = useState(false)
+  const { confirm: confirmDiscard, dialog: discardDialog } = useConfirmDialog()
   const [success, setSuccess] = useState<string | null>(null)
   const editPending = useRef(false)
   const editTrigger = useRef<HTMLButtonElement>(null)
+  const readEditDirty = useRef<(() => boolean) | null>(null)
+  const registerEditDirtyReader = useCallback((read: (() => boolean) | null) => { readEditDirty.current = read }, [])
   const load = () => {
     setState({ kind: 'loading' })
     void getPatient(patientId).then(
@@ -42,12 +51,13 @@ function PatientDetail({ patientId }: { patientId: string }) {
     return () => { active = false }
   }, [patientId])
 
-  const closeEdit = () => {
+  const closeEdit = async () => {
     if (editPending.current) return
-    if (editDirty && !window.confirm('Hay cambios sin guardar. ¿Descartar los cambios?')) return
+    if ((readEditDirty.current?.() ?? editDirty) && !(await confirmDiscard(discardChangesOptions('Hay cambios sin guardar en los datos del paciente. Si cierras, se perderán.')))) return
     setEditing(false)
     setEditDirty(false)
     setEditError(null)
+    setEditFieldErrors(null)
     editTrigger.current?.focus()
   }
 
@@ -56,6 +66,7 @@ function PatientDetail({ patientId }: { patientId: string }) {
     editPending.current = true
     setEditBusy(true)
     setEditError(null)
+    setEditFieldErrors(null)
     setSuccess(null)
     try {
       await updatePatient(patientId, values)
@@ -71,7 +82,9 @@ function PatientDetail({ patientId }: { patientId: string }) {
         load()
       } else if (isAxiosError(error) && error.response?.status === 422) {
         const message = (error.response.data as { message?: unknown } | undefined)?.message
-        setEditError(typeof message === 'string' && message.trim() ? message : 'Revisa los datos del paciente.')
+        const fieldErrors = serverFieldErrors(error)
+        setEditFieldErrors(fieldErrors)
+        setEditError(coversAllFields(fieldErrors, patientFormFields) ? FIELD_ERRORS_SUMMARY : typeof message === 'string' && message.trim() ? message : 'Revisa los datos del paciente.')
       } else if (error instanceof ZodError) {
         setEditError('La respuesta del servidor no permite verificar la actualización. Vuelve a consultar el expediente.')
       } else {
@@ -84,28 +97,18 @@ function PatientDetail({ patientId }: { patientId: string }) {
     }
   }
 
-  if (state.kind === 'loading') return <LoadingState/>
+  if (state.kind === 'loading') return <div className="patients-page max-w-[1330px]"><div className="admin-surface patients-record patients-record-loading"><LoadingState label="Cargando información…" rows={3}/></div></div>
   if (state.kind === 'error') return <ErrorState description={state.message} onRetry={load}/>
-  if (state.kind === 'missing') return <section className="admin-surface rounded-xl p-6" role="alert"><h1 className="text-xl font-semibold text-ink-950">Paciente no encontrado</h1><Link className="mt-4 inline-flex min-h-11 items-center text-clinic-700 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clinic-600" to="/pacientes">Volver a Pacientes</Link></section>
+  if (state.kind === 'missing') return <section className="admin-surface patients-missing" role="alert"><h1 className="admin-card-title">Paciente no encontrado</h1><p className="admin-muted mt-2 text-sm">Es posible que el enlace sea antiguo o que el registro ya no exista.</p><Link className={buttonClassName({ variant: 'secondary', className: 'mt-5' })} to="/pacientes"><ArrowLeft aria-hidden="true" size={16}/>Volver a Pacientes</Link></section>
 
   return (
-    <div className="admin-reveal min-w-0 max-w-[1330px]">
-      <Link className="mb-5 inline-flex min-h-9 items-center gap-2 text-sm font-semibold text-clinic-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2" to="/pacientes"><ArrowLeft aria-hidden="true" size={16}/>Pacientes</Link>
-      {success ? <p className="admin-success mb-5 rounded-xl p-4 text-sm" role="status">{success}</p> : null}
-      {editing ? <AccessibleDialog busy={editBusy} onClose={closeEdit} title="Editar datos del paciente" titleId="edit-patient-title"><PatientEditForm error={editError} onCancel={closeEdit} onDirtyChange={setEditDirty} onSave={saveEdit} patient={state.patient}/></AccessibleDialog> : null}
-      <div className="admin-surface-raised overflow-hidden rounded-[22px]">
-        <div className="admin-record-hero p-6 sm:p-8">
-          <div className="flex flex-wrap items-center gap-4 sm:gap-5">
-            <ProtectedPhoto className="admin-record-avatar size-14 rounded-[16px] text-xl font-bold sm:size-[74px] sm:rounded-[18px] sm:text-2xl" name={state.patient.nombres} photoUrl={state.patient.foto_perfil_url}/>
-            <div className="min-w-[170px] flex-1"><p className="admin-kicker">Expediente clínico</p><h1 className="mt-1 break-words text-[22px] font-bold tracking-tight text-white sm:text-[32px]">{state.patient.nombres}</h1></div>
-            <div className="flex flex-wrap items-center gap-2"><span className="admin-record-badge rounded-full px-3 py-1.5 text-xs font-semibold"><FileText aria-hidden="true" className="mr-1 inline" size={14}/>Expediente</span>{user?.role === 'doctora' || user?.role === 'asistente' ? <button className="min-h-11 rounded-[10px] border border-sky-200/50 px-4 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" onClick={() => { setEditError(null); setSuccess(null); setEditing(true) }} ref={editTrigger} type="button">Editar datos</button> : null}</div>
-          </div>
-        </div>
-        <nav aria-label="Secciones del expediente" className="flex min-w-0 gap-1 overflow-x-auto bg-white px-3 sm:px-6">
-          {sections.map(([path, label]) => <NavLink className="admin-tab shrink-0 px-3 py-4 text-[13px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-[-3px]" key={path} to={path}>{label}</NavLink>)}
-        </nav>
-      </div>
-      <div className="mt-6"><Outlet context={state.patient}/></div>
+    <div className="admin-reveal patients-page min-w-0 max-w-[1330px]">
+      <Link className="patients-back" to="/pacientes"><ArrowLeft aria-hidden="true" size={16}/>Pacientes</Link>
+      {success ? <Notice className="admin-reveal mb-4" dismissLabel="Cerrar confirmación" onDismiss={() => setSuccess(null)} tone="success">{success}</Notice> : null}
+      {editing ? <AccessibleDialog busy={editBusy} description="Los cambios se guardan en el registro del paciente." onClose={() => { void closeEdit() }} title="Editar datos del paciente" titleId="edit-patient-title"><PatientEditForm error={editError} fieldErrors={editFieldErrors} onCancel={() => { void closeEdit() }} onDirtyChange={setEditDirty} onSave={saveEdit} registerDirtyReader={registerEditDirtyReader} patient={state.patient}/></AccessibleDialog> : null}
+      {discardDialog}
+      <PatientRecordHeader canEdit={user?.role === 'doctora' || user?.role === 'asistente'} editRef={editTrigger} onEdit={() => { setEditError(null); setEditFieldErrors(null); setSuccess(null); setEditing(true) }} patient={state.patient}/>
+      <div className="mt-5"><Outlet context={state.patient}/></div>
     </div>
   )
 }

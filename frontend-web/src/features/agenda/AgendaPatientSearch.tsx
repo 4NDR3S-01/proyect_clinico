@@ -66,7 +66,12 @@ export function AgendaPatientSearch({ selected, onSelect, disabled }: { selected
       {ready && query.isError ? <p className="p-2 text-sm text-red-700" role="alert">{isAxiosError(query.error) && !query.error.response ? 'No fue posible comunicarse con el servidor.' : 'No fue posible buscar pacientes.'} <button className="dashboard-retry" onClick={() => { void query.refetch() }} type="button">Reintentar</button></p> : null}
       {ready && query.data && patients.length === 0 ? <p className="admin-muted p-2 text-sm">{term ? 'Sin coincidencias. Prueba otro nombre o código.' : 'No hay pacientes registrados.'}</p> : null}
       <ul className="max-h-44 overflow-x-hidden overflow-y-auto overscroll-contain" id={listId} ref={listRef} role="listbox">
-        {patients.map((patient, index) => <li aria-selected={index === active} className={`cursor-pointer rounded-lg p-2 text-left text-sm ${index === active ? 'bg-clinic-50' : 'hover:bg-sky-50'}`} id={`${listId}-option-${index}`} key={patient.id ?? patient.nombre_reserva} onClick={() => choose(patient)} onMouseDown={(event) => event.preventDefault()} role="option"><strong className="block break-words text-ink-950">{patient.nombres ?? patient.nombre_reserva}</strong><span className="admin-muted break-all">{patient.codigo_paciente ? `Código: ${patient.codigo_paciente}` : 'Reserva sin registro'}</span></li>)}
+        {patients.map((patient, index) => {
+          const name = patient.nombres ?? patient.nombre_reserva
+          const detail = patient.codigo_paciente ? `Código: ${patient.codigo_paciente}` : 'Reserva sin registro'
+          // El nombre accesible se calcula del texto visible; el espacio evita leer "MoraCódigo" (WCAG 4.1.2 y 2.5.3).
+          return <li aria-selected={index === active} className={`cursor-pointer rounded-lg p-2 text-left text-sm ${index === active ? 'bg-clinic-50' : 'hover:bg-sky-50'}`} id={`${listId}-option-${index}`} key={patient.id ?? patient.nombre_reserva} onClick={() => choose(patient)} onMouseDown={(event) => event.preventDefault()} role="option"><strong className="block break-words text-ink-950">{name}</strong>{' '}<span className="admin-muted break-all">{detail}</span></li>
+        })}
       </ul>
       {ready && patients.length >= 20 ? <p className="admin-muted border-t border-[#dbe6f2] p-2 text-xs">Refina la búsqueda para encontrar otros pacientes o reservas.</p> : null}
     </div> : null}

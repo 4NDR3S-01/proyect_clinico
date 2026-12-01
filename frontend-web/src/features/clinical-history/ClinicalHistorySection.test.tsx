@@ -144,7 +144,6 @@ describe('ClinicalHistorySection', () => {
   })
 
   it('populates the edit form with real values and cancels without PUT', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     vi.mocked(getClinicalHistoryByPatient).mockResolvedValue(history)
     renderHistory()
     const trigger = await screen.findByRole('button', { name: 'Editar historial' })
@@ -154,7 +153,8 @@ describe('ClinicalHistorySection', () => {
     expect(within(form).getByLabelText('Antecedentes de enfermedades')).toHaveValue('Antecedente recibido')
     fireEvent.change(within(form).getByLabelText('Sexo'), { target: { value: 'Sin guardar' } })
     fireEvent.click(within(form).getByRole('button', { name: 'Cancelar' }))
-    expect(screen.getByText('Texto recibido')).toBeInTheDocument()
+    fireEvent.click(within(await screen.findByRole('alertdialog', { name: '¿Descartar los cambios?' })).getByRole('button', { name: 'Descartar cambios' }))
+    expect(await screen.findByText('Texto recibido')).toBeInTheDocument()
     expect(updateClinicalHistory).not.toHaveBeenCalled()
   })
 
@@ -212,12 +212,17 @@ describe('ClinicalHistorySection', () => {
 
 it('keeps unsaved clinical history when discard is declined', async () => {
  vi.mocked(getClinicalHistoryByPatient).mockResolvedValue(history)
- const confirm = vi.spyOn(window,'confirm').mockReturnValue(false)
+ const nativeConfirm = vi.spyOn(window,'confirm')
  renderHistory()
  fireEvent.click(await screen.findByRole('button',{name:'Editar historial'}))
  fireEvent.change(screen.getByLabelText('Sexo'),{target:{value:'Cambio pendiente'}})
  fireEvent.click(screen.getByRole('button',{name:'Cancelar'}))
+ const confirmation = await screen.findByRole('alertdialog',{name:'¿Descartar los cambios?'})
+ fireEvent.click(within(confirmation).getByRole('button',{name:'Seguir editando'}))
+ await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
  expect(screen.getByLabelText('Sexo')).toHaveValue('Cambio pendiente')
- expect(confirm).toHaveBeenCalled()
- confirm.mockRestore()
+ expect(screen.getByRole('form',{name:'Editar historial clínico'})).toBeInTheDocument()
+ expect(updateClinicalHistory).not.toHaveBeenCalled()
+ expect(nativeConfirm).not.toHaveBeenCalled()
+ nativeConfirm.mockRestore()
 })

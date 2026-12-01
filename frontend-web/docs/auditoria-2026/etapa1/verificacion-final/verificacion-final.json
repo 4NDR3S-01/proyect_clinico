@@ -1,0 +1,432 @@
+{
+  "pid": "01a21020-2e8e-708b-987c-88f482bd7bf6",
+  "axe": {
+    "antes": {
+      "inicio": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 11
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "acceso": [],
+      "dashboard": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 12
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "agenda": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 2
+        }
+      ],
+      "citas-medicas": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "actividades": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "caja": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "pacientes": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "pacientes-P-historial": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 8
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "pacientes-P-diagnosticos-apartado-odontograma": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "pacientes-P-radiografias": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "servicios": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "reportes": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 12
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "usuarios": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "configuracion": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    "despues": {
+      "inicio": [],
+      "acceso": [],
+      "dashboard": [],
+      "agenda": [],
+      "citas-medicas": [],
+      "actividades": [],
+      "caja": [],
+      "pacientes": [],
+      "pacientes-P-historial": [],
+      "pacientes-P-diagnosticos-apartado-odontograma": [],
+      "pacientes-P-radiografias": [],
+      "servicios": [],
+      "reportes": [],
+      "usuarios": [],
+      "configuracion": []
+    }
+  },
+  "visual": [
+    {
+      "route": "inicio",
+      "width": 1440,
+      "pct": 0
+    },
+    {
+      "route": "acceso",
+      "width": 1440,
+      "pct": 0
+    },
+    {
+      "route": "dashboard",
+      "width": 1440,
+      "pct": 0
+    },
+    {
+      "route": "agenda",
+      "width": 1440,
+      "pct": 0
+    },
+    {
+      "route": "citas-medicas",
+      "width": 1440,
+      "pct": 0
+    },
+    {
+      "route": "actividades",
+      "width": 1440,
+      "pct": 0
+    },
+    {
+      "route": "caja",
+      "width": 1440,
+      "pct": 0
+    },
+    {
+      "route": "pacientes",
+      "width": 1440,
+      "pct": 0
+    },
+    {
+      "route": "pacientes-P-historial",
+      "width": 1440,
+      "pct": 0
+    },
+    {
+      "route": "pacientes-P-diagnosticos-apartado-odontograma",
+      "width": 1440,
+      "pct": 0.48
+    },
+    {
+      "route": "pacientes-P-radiografias",
+      "width": 1440,
+      "pct": 0
+    },
+    {
+      "route": "servicios",
+      "width": 1440,
+      "pct": 0
+    },
+    {
+      "route": "reportes",
+      "width": 1440,
+      "pct": 0
+    },
+    {
+      "route": "usuarios",
+      "width": 1440,
+      "pct": 0
+    },
+    {
+      "route": "configuracion",
+      "width": 1440,
+      "pct": 0
+    },
+    {
+      "route": "inicio",
+      "width": 375,
+      "pct": 0
+    },
+    {
+      "route": "acceso",
+      "width": 375,
+      "pct": 0
+    },
+    {
+      "route": "dashboard",
+      "width": 375,
+      "pct": 0
+    },
+    {
+      "route": "agenda",
+      "width": 375,
+      "pct": 0
+    },
+    {
+      "route": "citas-medicas",
+      "width": 375,
+      "pct": 0
+    },
+    {
+      "route": "actividades",
+      "width": 375,
+      "pct": 0
+    },
+    {
+      "route": "caja",
+      "width": 375,
+      "pct": 0
+    },
+    {
+      "route": "pacientes",
+      "width": 375,
+      "pct": 0
+    },
+    {
+      "route": "pacientes-P-historial",
+      "width": 375,
+      "pct": 0
+    },
+    {
+      "route": "pacientes-P-diagnosticos-apartado-odontograma",
+      "width": 375,
+      "pct": 0
+    },
+    {
+      "route": "pacientes-P-radiografias",
+      "width": 375,
+      "pct": 0
+    },
+    {
+      "route": "servicios",
+      "width": 375,
+      "pct": 0
+    },
+    {
+      "route": "reportes",
+      "width": 375,
+      "pct": 0
+    },
+    {
+      "route": "usuarios",
+      "width": 375,
+      "pct": 0
+    },
+    {
+      "route": "configuracion",
+      "width": 375,
+      "pct": 0
+    }
+  ],
+  "odontogram": {
+    "375": {
+      "total": 32,
+      "hidden": [],
+      "min": 30,
+      "mirrored": false,
+      "pageOverflow": false,
+      "panel": 293,
+      "tooth": 28,
+      "pressed": "true",
+      "saved": true
+    },
+    "768": {
+      "total": 32,
+      "hidden": [],
+      "min": 31,
+      "mirrored": true,
+      "pageOverflow": false,
+      "panel": 646,
+      "tooth": 38,
+      "pressed": "true",
+      "saved": true
+    },
+    "1280": {
+      "total": 32,
+      "hidden": [],
+      "min": 47,
+      "mirrored": false,
+      "pageOverflow": false,
+      "panel": 542,
+      "tooth": 18,
+      "pressed": "true",
+      "saved": true
+    },
+    "1440": {
+      "total": 32,
+      "hidden": [],
+      "min": 34,
+      "mirrored": true,
+      "pageOverflow": false,
+      "panel": 702,
+      "tooth": 48,
+      "pressed": "true",
+      "saved": true
+    },
+    "1920": {
+      "total": 32,
+      "hidden": [],
+      "min": 46,
+      "mirrored": true,
+      "pageOverflow": false,
+      "panel": 944,
+      "tooth": 26,
+      "pressed": "true",
+      "saved": true
+    }
+  },
+  "flows": {
+    "auth": {
+      "focusAfterFailure": "password",
+      "afterLogin": "Bienvenida, Doctora",
+      "afterLogout": "/",
+      "publicHeading": "Bienvenida, Doctora"
+    },
+    "agenda": {
+      "status": 409,
+      "message": "Ese horario ya se encuentra ocupado.",
+      "slot": "20:00-20:20"
+    },
+    "patients": {
+      "created": true,
+      "count": "1 paciente encontrado en el sistema.",
+      "edited": true,
+      "field422": {
+        "invalid": "true",
+        "focused": "edit-patient-cedula",
+        "msg": "Ya existe un paciente registrado con esta cédula."
+      }
+    },
+    "evidence": {
+      "upStatus": 201,
+      "listed": 1,
+      "dlStatus": 200,
+      "dlType": "image/png",
+      "downloadLink": 1,
+      "delStatus": 200,
+      "remaining": 0
+    }
+  },
+  "console": [
+    "HEAD /pacientes/01a21020-2e8e-708b-987c-88f482bd7bf6/historial :: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "HEAD /pacientes/01a21020-2e8e-708b-987c-88f482bd7bf6/historial :: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "HEAD /pacientes/01a21020-2e8e-708b-987c-88f482bd7bf6/historial :: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "HEAD /pacientes/01a21020-2e8e-708b-987c-88f482bd7bf6/historial :: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "ACTUAL /pacientes/01a21020-2e8e-708b-987c-88f482bd7bf6/historial :: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "ACTUAL /pacientes/01a21020-2e8e-708b-987c-88f482bd7bf6/historial :: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "ACTUAL /pacientes/01a21020-2e8e-708b-987c-88f482bd7bf6/historial :: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "ACTUAL /pacientes/01a21020-2e8e-708b-987c-88f482bd7bf6/historial :: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "ACTUAL /acceso :: Failed to load resource: the server responded with a status of 422 (Unprocessable Content)",
+    "ACTUAL /agenda :: Failed to load resource: the server responded with a status of 409 (Conflict)",
+    "ACTUAL /pacientes/01a21080-29d4-7241-a61f-6a7ce25e8506/historial :: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "ACTUAL /pacientes/01a21080-29d4-7241-a61f-6a7ce25e8506/historial :: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "ACTUAL /pacientes/01a21080-29d4-7241-a61f-6a7ce25e8506/historial :: Failed to load resource: the server responded with a status of 422 (Unprocessable Content)"
+  ],
+  "serverErrors": [],
+  "odontogramPersisted": {
+    "18": null,
+    "26": null,
+    "28": null,
+    "38": null,
+    "48": null
+  }
+}

@@ -1,0 +1,21 @@
+# Ejecución 1 (PHP sin extensión GD): 177 pruebas, 5 errores 'GD extension is not installed', 23 omitidas
+# Ejecución 2 (php -d extension=gd): resultado final:
+OK, but some tests were skipped!
+Tests: 177, Assertions: 1148, Skipped: 23.
+
+# --- Salida de la ejecución 1 ---
+LogicException: GD extension is not installed.
+
+<backend-temporal>\vendor\laravel\framework\src\Illuminate\Http\Testing\FileFactory.php:77
+<backend-temporal>\vendor\laravel\framework\src\Illuminate\Http\Testing\FileFactory.php:59
+<backend-temporal>\tests\Feature\EvidenciasArchivosTest.php:126
+
+5) Tests\Feature\EvidenciasArchivosTest::test_patient_uploads_and_sees_only_own_files
+LogicException: GD extension is not installed.
+
+<backend-temporal>\vendor\laravel\framework\src\Illuminate\Http\Testing\FileFactory.php:77
+<backend-temporal>\vendor\laravel\framework\src\Illuminate\Http\Testing\FileFactory.php:59
+<backend-temporal>\tests\Feature\EvidenciasArchivosTest.php:149
+
+ERRORS!
+Tests: 177, Assertions: 1117, Errors: 5, Skipped: 23.

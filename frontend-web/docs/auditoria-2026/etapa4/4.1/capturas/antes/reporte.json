@@ -1,0 +1,829 @@
+{
+ "origin": "http://127.0.0.1:5181",
+ "fecha": "2026-11-26T05:10:10.504Z",
+ "axe": {
+  "agenda-375": [],
+  "agenda-375-selector-anios": [],
+  "agenda-375-selector-meses": [],
+  "agenda-375-dialogo-agendar": [],
+  "agenda-375-dialogo-agendar-validacion": [],
+  "agenda-375-menu-registro": [],
+  "agenda-375-dialogo-editar": [],
+  "agenda-375-dialogo-eliminar": [],
+  "citas-375": [
+   {
+    "id": "color-contrast",
+    "nodes": 1,
+    "target": ".bg-white\\/20"
+   }
+  ],
+  "citas-375-detalle-completada": [
+   {
+    "id": "color-contrast",
+    "nodes": 1,
+    "target": ".bg-white\\/20"
+   },
+   {
+    "id": "definition-list",
+    "nodes": 1,
+    "target": ".mt-5"
+   },
+   {
+    "id": "dlitem",
+    "nodes": 4,
+    "target": ".bg-\\[\\#f3f8fe\\].p-3.gap-3:nth-child(1) > div > .admin-muted"
+   }
+  ],
+  "citas-375-detalle-programada": [
+   {
+    "id": "color-contrast",
+    "nodes": 4,
+    "target": ".bg-white\\/20"
+   },
+   {
+    "id": "definition-list",
+    "nodes": 1,
+    "target": ".mt-5"
+   },
+   {
+    "id": "dlitem",
+    "nodes": 4,
+    "target": ".bg-\\[\\#f3f8fe\\].p-3.gap-3:nth-child(1) > div > .admin-muted"
+   }
+  ],
+  "citas-375-dialogo-cancelar": [
+   {
+    "id": "color-contrast",
+    "nodes": 4,
+    "target": ".bg-white\\/20"
+   },
+   {
+    "id": "definition-list",
+    "nodes": 1,
+    "target": ".mt-5"
+   },
+   {
+    "id": "dlitem",
+    "nodes": 4,
+    "target": ".bg-\\[\\#f3f8fe\\].p-3.gap-3:nth-child(1) > div > .admin-muted"
+   }
+  ],
+  "citas-375-dialogo-datos-clinicos": [
+   {
+    "id": "color-contrast",
+    "nodes": 4,
+    "target": ".bg-white\\/20"
+   },
+   {
+    "id": "definition-list",
+    "nodes": 1,
+    "target": "dl:nth-child(2)"
+   },
+   {
+    "id": "dlitem",
+    "nodes": 4,
+    "target": ".bg-\\[\\#f3f8fe\\].p-3.gap-3:nth-child(1) > div > dt"
+   }
+  ],
+  "citas-375-dialogo-reprogramar": [
+   {
+    "id": "color-contrast",
+    "nodes": 1,
+    "target": ".bg-white\\/20"
+   }
+  ],
+  "citas-375-solicitudes": [],
+  "citas-375-dialogo-programar": [],
+  "agenda-768": [],
+  "agenda-768-selector-anios": [],
+  "agenda-768-selector-meses": [],
+  "agenda-768-dialogo-agendar": [],
+  "agenda-768-dialogo-agendar-validacion": [],
+  "agenda-768-menu-registro": [],
+  "agenda-768-dialogo-editar": [],
+  "agenda-768-dialogo-eliminar": [],
+  "citas-768": [
+   {
+    "id": "color-contrast",
+    "nodes": 1,
+    "target": ".bg-white\\/20"
+   }
+  ],
+  "citas-768-detalle-completada": [
+   {
+    "id": "color-contrast",
+    "nodes": 1,
+    "target": ".bg-white\\/20"
+   },
+   {
+    "id": "definition-list",
+    "nodes": 1,
+    "target": ".mt-5"
+   },
+   {
+    "id": "dlitem",
+    "nodes": 4,
+    "target": ".bg-\\[\\#f3f8fe\\].p-3.gap-3:nth-child(1) > div > .admin-muted"
+   }
+  ],
+  "citas-768-detalle-programada": [
+   {
+    "id": "color-contrast",
+    "nodes": 4,
+    "target": ".bg-white\\/20"
+   },
+   {
+    "id": "definition-list",
+    "nodes": 1,
+    "target": ".mt-5"
+   },
+   {
+    "id": "dlitem",
+    "nodes": 4,
+    "target": ".bg-\\[\\#f3f8fe\\].p-3.gap-3:nth-child(1) > div > .admin-muted"
+   }
+  ],
+  "citas-768-dialogo-cancelar": [
+   {
+    "id": "color-contrast",
+    "nodes": 4,
+    "target": ".bg-white\\/20"
+   },
+   {
+    "id": "definition-list",
+    "nodes": 1,
+    "target": ".mt-5"
+   },
+   {
+    "id": "dlitem",
+    "nodes": 4,
+    "target": ".bg-\\[\\#f3f8fe\\].p-3.gap-3:nth-child(1) > div > .admin-muted"
+   }
+  ],
+  "citas-768-dialogo-datos-clinicos": [
+   {
+    "id": "color-contrast",
+    "nodes": 4,
+    "target": ".bg-white\\/20"
+   },
+   {
+    "id": "definition-list",
+    "nodes": 1,
+    "target": "dl:nth-child(2)"
+   },
+   {
+    "id": "dlitem",
+    "nodes": 4,
+    "target": ".bg-\\[\\#f3f8fe\\].p-3.gap-3:nth-child(1) > div > dt"
+   }
+  ],
+  "citas-768-dialogo-reprogramar": [
+   {
+    "id": "color-contrast",
+    "nodes": 1,
+    "target": ".bg-white\\/20"
+   }
+  ],
+  "citas-768-solicitudes": [],
+  "citas-768-dialogo-programar": [],
+  "agenda-1024": [],
+  "citas-1024": [
+   {
+    "id": "color-contrast",
+    "nodes": 1,
+    "target": ".bg-white\\/20"
+   }
+  ],
+  "agenda-1280": [],
+  "citas-1280": [
+   {
+    "id": "color-contrast",
+    "nodes": 1,
+    "target": ".bg-white\\/20"
+   }
+  ],
+  "agenda-1440": [],
+  "agenda-1440-selector-anios": [],
+  "agenda-1440-selector-meses": [],
+  "agenda-1440-dialogo-agendar": [],
+  "agenda-1440-dialogo-agendar-validacion": [],
+  "agenda-1440-menu-registro": [],
+  "agenda-1440-dialogo-editar": [],
+  "agenda-1440-dialogo-eliminar": [],
+  "citas-1440": [
+   {
+    "id": "color-contrast",
+    "nodes": 1,
+    "target": ".bg-white\\/20"
+   }
+  ],
+  "citas-1440-detalle-completada": [
+   {
+    "id": "color-contrast",
+    "nodes": 1,
+    "target": ".bg-white\\/20"
+   },
+   {
+    "id": "definition-list",
+    "nodes": 1,
+    "target": ".mt-5"
+   },
+   {
+    "id": "dlitem",
+    "nodes": 4,
+    "target": ".bg-\\[\\#f3f8fe\\].p-3.gap-3:nth-child(1) > div > .admin-muted"
+   }
+  ],
+  "citas-1440-detalle-programada": [
+   {
+    "id": "color-contrast",
+    "nodes": 4,
+    "target": ".bg-white\\/20"
+   },
+   {
+    "id": "definition-list",
+    "nodes": 1,
+    "target": ".mt-5"
+   },
+   {
+    "id": "dlitem",
+    "nodes": 4,
+    "target": ".bg-\\[\\#f3f8fe\\].p-3.gap-3:nth-child(1) > div > .admin-muted"
+   }
+  ],
+  "citas-1440-dialogo-cancelar": [
+   {
+    "id": "color-contrast",
+    "nodes": 4,
+    "target": ".bg-white\\/20"
+   },
+   {
+    "id": "definition-list",
+    "nodes": 1,
+    "target": ".mt-5"
+   },
+   {
+    "id": "dlitem",
+    "nodes": 4,
+    "target": ".bg-\\[\\#f3f8fe\\].p-3.gap-3:nth-child(1) > div > .admin-muted"
+   }
+  ],
+  "citas-1440-dialogo-datos-clinicos": [
+   {
+    "id": "color-contrast",
+    "nodes": 4,
+    "target": ".bg-white\\/20"
+   },
+   {
+    "id": "definition-list",
+    "nodes": 1,
+    "target": "dl:nth-child(2)"
+   },
+   {
+    "id": "dlitem",
+    "nodes": 4,
+    "target": ".bg-\\[\\#f3f8fe\\].p-3.gap-3:nth-child(1) > div > dt"
+   }
+  ],
+  "citas-1440-dialogo-reprogramar": [
+   {
+    "id": "color-contrast",
+    "nodes": 1,
+    "target": ".bg-white\\/20"
+   }
+  ],
+  "citas-1440-solicitudes": [],
+  "citas-1440-dialogo-programar": [],
+  "citas-1440-vacio": [
+   {
+    "id": "color-contrast",
+    "nodes": 1,
+    "target": ".bg-white\\/20"
+   }
+  ],
+  "agenda-1920": [],
+  "citas-1920": [
+   {
+    "id": "color-contrast",
+    "nodes": 1,
+    "target": ".bg-white\\/20"
+   }
+  ],
+  "agenda-1440-cargando": [],
+  "agenda-1440-error": [],
+  "citas-1440-cargando": [],
+  "citas-1440-error": [],
+  "asistente-375-agenda": [],
+  "asistente-375-citas": [],
+  "asistente-1440-agenda": [],
+  "asistente-1440-citas": []
+ },
+ "layout": {
+  "agenda-375": {
+   "overflow": false,
+   "scrollWidth": 375,
+   "innerWidth": 375,
+   "docHeight": 4084,
+   "mainHeight": 4020,
+   "menor12px": 0
+  },
+  "agenda-375-selector-anios": {
+   "overflow": false,
+   "scrollWidth": 375,
+   "innerWidth": 375,
+   "docHeight": 3973,
+   "mainHeight": 3909,
+   "menor12px": 0
+  },
+  "agenda-375-selector-meses": {
+   "overflow": false,
+   "scrollWidth": 375,
+   "innerWidth": 375,
+   "docHeight": 3921,
+   "mainHeight": 3857,
+   "menor12px": 0
+  },
+  "agenda-375-dialogo-agendar": {
+   "overflow": false,
+   "scrollWidth": 375,
+   "innerWidth": 375,
+   "docHeight": 4084,
+   "mainHeight": 4020,
+   "menor12px": 0
+  },
+  "agenda-375-dialogo-agendar-validacion": {
+   "overflow": false,
+   "scrollWidth": 375,
+   "innerWidth": 375,
+   "docHeight": 4084,
+   "mainHeight": 4020,
+   "menor12px": 0
+  },
+  "agenda-375-menu-registro": {
+   "overflow": false,
+   "scrollWidth": 375,
+   "innerWidth": 375,
+   "docHeight": 4084,
+   "mainHeight": 4020,
+   "menor12px": 0
+  },
+  "agenda-375-dialogo-editar": {
+   "overflow": false,
+   "scrollWidth": 375,
+   "innerWidth": 375,
+   "docHeight": 4084,
+   "mainHeight": 4020,
+   "menor12px": 0
+  },
+  "agenda-375-dialogo-eliminar": {
+   "overflow": false,
+   "scrollWidth": 375,
+   "innerWidth": 375,
+   "docHeight": 4084,
+   "mainHeight": 4020,
+   "menor12px": 0
+  },
+  "citas-375": {
+   "overflow": false,
+   "scrollWidth": 375,
+   "innerWidth": 375,
+   "docHeight": 4471,
+   "mainHeight": 4407,
+   "menor12px": 0
+  },
+  "citas-375-detalle-completada": {
+   "overflow": false,
+   "scrollWidth": 375,
+   "innerWidth": 375,
+   "docHeight": 4471,
+   "mainHeight": 4407,
+   "menor12px": 0
+  },
+  "citas-375-detalle-programada": {
+   "overflow": false,
+   "scrollWidth": 375,
+   "innerWidth": 375,
+   "docHeight": 4471,
+   "mainHeight": 4407,
+   "menor12px": 0
+  },
+  "citas-375-dialogo-cancelar": {
+   "overflow": false,
+   "scrollWidth": 375,
+   "innerWidth": 375,
+   "docHeight": 4471,
+   "mainHeight": 4407,
+   "menor12px": 0
+  },
+  "citas-375-dialogo-datos-clinicos": {
+   "overflow": false,
+   "scrollWidth": 375,
+   "innerWidth": 375,
+   "docHeight": 4471,
+   "mainHeight": 4407,
+   "menor12px": 0
+  },
+  "citas-375-dialogo-reprogramar": {
+   "overflow": false,
+   "scrollWidth": 375,
+   "innerWidth": 375,
+   "docHeight": 4471,
+   "mainHeight": 4407,
+   "menor12px": 0
+  },
+  "citas-375-solicitudes": {
+   "overflow": false,
+   "scrollWidth": 375,
+   "innerWidth": 375,
+   "docHeight": 1194,
+   "mainHeight": 1130,
+   "menor12px": 0
+  },
+  "citas-375-dialogo-programar": {
+   "overflow": false,
+   "scrollWidth": 375,
+   "innerWidth": 375,
+   "docHeight": 1194,
+   "mainHeight": 1130,
+   "menor12px": 0
+  },
+  "agenda-768": {
+   "overflow": false,
+   "scrollWidth": 768,
+   "innerWidth": 768,
+   "docHeight": 2961,
+   "mainHeight": 2897,
+   "menor12px": 0
+  },
+  "agenda-768-selector-anios": {
+   "overflow": false,
+   "scrollWidth": 768,
+   "innerWidth": 768,
+   "docHeight": 2898,
+   "mainHeight": 2834,
+   "menor12px": 0
+  },
+  "agenda-768-selector-meses": {
+   "overflow": false,
+   "scrollWidth": 768,
+   "innerWidth": 768,
+   "docHeight": 2846,
+   "mainHeight": 2782,
+   "menor12px": 0
+  },
+  "agenda-768-dialogo-agendar": {
+   "overflow": false,
+   "scrollWidth": 768,
+   "innerWidth": 768,
+   "docHeight": 2961,
+   "mainHeight": 2897,
+   "menor12px": 0
+  },
+  "agenda-768-dialogo-agendar-validacion": {
+   "overflow": false,
+   "scrollWidth": 768,
+   "innerWidth": 768,
+   "docHeight": 2961,
+   "mainHeight": 2897,
+   "menor12px": 0
+  },
+  "agenda-768-menu-registro": {
+   "overflow": false,
+   "scrollWidth": 768,
+   "innerWidth": 768,
+   "docHeight": 2961,
+   "mainHeight": 2897,
+   "menor12px": 0
+  },
+  "agenda-768-dialogo-editar": {
+   "overflow": false,
+   "scrollWidth": 768,
+   "innerWidth": 768,
+   "docHeight": 2961,
+   "mainHeight": 2897,
+   "menor12px": 0
+  },
+  "agenda-768-dialogo-eliminar": {
+   "overflow": false,
+   "scrollWidth": 768,
+   "innerWidth": 768,
+   "docHeight": 2961,
+   "mainHeight": 2897,
+   "menor12px": 0
+  },
+  "citas-768": {
+   "overflow": false,
+   "scrollWidth": 768,
+   "innerWidth": 768,
+   "docHeight": 1265,
+   "mainHeight": 1201,
+   "menor12px": 0
+  },
+  "citas-768-detalle-completada": {
+   "overflow": false,
+   "scrollWidth": 768,
+   "innerWidth": 768,
+   "docHeight": 1265,
+   "mainHeight": 1201,
+   "menor12px": 0
+  },
+  "citas-768-detalle-programada": {
+   "overflow": false,
+   "scrollWidth": 768,
+   "innerWidth": 768,
+   "docHeight": 1265,
+   "mainHeight": 1201,
+   "menor12px": 0
+  },
+  "citas-768-dialogo-cancelar": {
+   "overflow": false,
+   "scrollWidth": 768,
+   "innerWidth": 768,
+   "docHeight": 1265,
+   "mainHeight": 1201,
+   "menor12px": 0
+  },
+  "citas-768-dialogo-datos-clinicos": {
+   "overflow": false,
+   "scrollWidth": 768,
+   "innerWidth": 768,
+   "docHeight": 1265,
+   "mainHeight": 1201,
+   "menor12px": 0
+  },
+  "citas-768-dialogo-reprogramar": {
+   "overflow": false,
+   "scrollWidth": 768,
+   "innerWidth": 768,
+   "docHeight": 1265,
+   "mainHeight": 1201,
+   "menor12px": 0
+  },
+  "citas-768-solicitudes": {
+   "overflow": false,
+   "scrollWidth": 768,
+   "innerWidth": 768,
+   "docHeight": 1024,
+   "mainHeight": 855,
+   "menor12px": 0
+  },
+  "citas-768-dialogo-programar": {
+   "overflow": false,
+   "scrollWidth": 768,
+   "innerWidth": 768,
+   "docHeight": 1024,
+   "mainHeight": 855,
+   "menor12px": 0
+  },
+  "agenda-1024": {
+   "overflow": false,
+   "scrollWidth": 1024,
+   "innerWidth": 1024,
+   "docHeight": 2973,
+   "mainHeight": 2905,
+   "menor12px": 4
+  },
+  "citas-1024": {
+   "overflow": false,
+   "scrollWidth": 1024,
+   "innerWidth": 1024,
+   "docHeight": 1111,
+   "mainHeight": 1043,
+   "menor12px": 4
+  },
+  "agenda-1280": {
+   "overflow": false,
+   "scrollWidth": 1280,
+   "innerWidth": 1280,
+   "docHeight": 800,
+   "mainHeight": 731,
+   "menor12px": 4
+  },
+  "citas-1280": {
+   "overflow": false,
+   "scrollWidth": 1280,
+   "innerWidth": 1280,
+   "docHeight": 800,
+   "mainHeight": 697,
+   "menor12px": 4
+  },
+  "agenda-1440": {
+   "overflow": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "docHeight": 900,
+   "mainHeight": 831,
+   "menor12px": 4
+  },
+  "agenda-1440-selector-anios": {
+   "overflow": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "docHeight": 900,
+   "mainHeight": 831,
+   "menor12px": 4
+  },
+  "agenda-1440-selector-meses": {
+   "overflow": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "docHeight": 900,
+   "mainHeight": 831,
+   "menor12px": 4
+  },
+  "agenda-1440-dialogo-agendar": {
+   "overflow": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "docHeight": 900,
+   "mainHeight": 831,
+   "menor12px": 4
+  },
+  "agenda-1440-dialogo-agendar-validacion": {
+   "overflow": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "docHeight": 900,
+   "mainHeight": 831,
+   "menor12px": 4
+  },
+  "agenda-1440-menu-registro": {
+   "overflow": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "docHeight": 900,
+   "mainHeight": 831,
+   "menor12px": 4
+  },
+  "agenda-1440-dialogo-editar": {
+   "overflow": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "docHeight": 900,
+   "mainHeight": 831,
+   "menor12px": 4
+  },
+  "agenda-1440-dialogo-eliminar": {
+   "overflow": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "docHeight": 900,
+   "mainHeight": 831,
+   "menor12px": 4
+  },
+  "citas-1440": {
+   "overflow": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "docHeight": 900,
+   "mainHeight": 800,
+   "menor12px": 4
+  },
+  "citas-1440-detalle-completada": {
+   "overflow": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "docHeight": 900,
+   "mainHeight": 800,
+   "menor12px": 4
+  },
+  "citas-1440-detalle-programada": {
+   "overflow": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "docHeight": 900,
+   "mainHeight": 800,
+   "menor12px": 4
+  },
+  "citas-1440-dialogo-cancelar": {
+   "overflow": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "docHeight": 900,
+   "mainHeight": 800,
+   "menor12px": 4
+  },
+  "citas-1440-dialogo-datos-clinicos": {
+   "overflow": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "docHeight": 900,
+   "mainHeight": 800,
+   "menor12px": 4
+  },
+  "citas-1440-dialogo-reprogramar": {
+   "overflow": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "docHeight": 900,
+   "mainHeight": 800,
+   "menor12px": 4
+  },
+  "citas-1440-solicitudes": {
+   "overflow": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "docHeight": 900,
+   "mainHeight": 654,
+   "menor12px": 4
+  },
+  "citas-1440-dialogo-programar": {
+   "overflow": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "docHeight": 900,
+   "mainHeight": 654,
+   "menor12px": 4
+  },
+  "citas-1440-vacio": {
+   "overflow": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "docHeight": 900,
+   "mainHeight": 704,
+   "menor12px": 4
+  },
+  "agenda-1920": {
+   "overflow": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "docHeight": 1080,
+   "mainHeight": 1011,
+   "menor12px": 4
+  },
+  "citas-1920": {
+   "overflow": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "docHeight": 1080,
+   "mainHeight": 988,
+   "menor12px": 4
+  },
+  "agenda-1440-cargando": {
+   "overflow": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "docHeight": 900,
+   "mainHeight": 823,
+   "menor12px": 4
+  },
+  "agenda-1440-error": {
+   "overflow": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "docHeight": 900,
+   "mainHeight": 831,
+   "menor12px": 4
+  },
+  "citas-1440-cargando": {
+   "overflow": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "docHeight": 900,
+   "mainHeight": 359,
+   "menor12px": 4
+  },
+  "citas-1440-error": {
+   "overflow": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "docHeight": 900,
+   "mainHeight": 597,
+   "menor12px": 4
+  },
+  "asistente-375-agenda": {
+   "overflow": false,
+   "scrollWidth": 375,
+   "innerWidth": 375,
+   "docHeight": 812,
+   "mainHeight": 357,
+   "menor12px": 0
+  },
+  "asistente-375-citas": {
+   "overflow": false,
+   "scrollWidth": 375,
+   "innerWidth": 375,
+   "docHeight": 812,
+   "mainHeight": 357,
+   "menor12px": 0
+  },
+  "asistente-1440-agenda": {
+   "overflow": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "docHeight": 900,
+   "mainHeight": 378,
+   "menor12px": 2
+  },
+  "asistente-1440-citas": {
+   "overflow": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "docHeight": 900,
+   "mainHeight": 378,
+   "menor12px": 2
+  }
+ },
+ "errors": [],
+ "http5xx": []
+}

@@ -1,6 +1,7 @@
 .public-home { --public-ink: #102b3d; --public-deep: #062b3a; --public-teal: #087f82; --public-mint: #b9efdf; color: var(--public-ink); background: #f7faf9; overflow: clip; }
 .public-home * { box-sizing: border-box; }
-.public-home :is(a, button):focus-visible { outline: 3px solid #32d6c3; outline-offset: 4px; }
+/* Doble anillo (oscuro + halo blanco): visible tanto en secciones claras como oscuras (WCAG 2.4.7). */
+.public-home :is(a, button):focus-visible { outline: 3px solid #04585b; outline-offset: 4px; box-shadow: 0 0 0 6px #fff; }
 .public-home a { text-decoration: none; }
 .public-container { width: min(100% - 80px, 1320px); margin-inline: auto; }
 .public-skip-link { position: fixed; z-index: 100; top: -80px; left: 20px; padding: 12px 18px; color: #062b3a; background: white; border-radius: 8px; }
@@ -14,7 +15,7 @@
 .public-brand-symbol svg { width: 33px; height: 38px; }
 .public-brand-copy { display: grid; gap: 1px; }
 .public-brand-copy strong { font-size: 17px; font-weight: 800; letter-spacing: -.045em; white-space: nowrap; }
-.public-brand-copy small { color: #6d8490; font-size: 10px; font-weight: 650; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; }
+.public-brand-copy small { color: #5f737d; font-size: 10px; font-weight: 650; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; }
 .public-navigation { display: flex; align-items: center; gap: clamp(18px, 2vw, 34px); }
 .public-navigation > a { position: relative; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; color: #355463; font-size: 13px; font-weight: 650; white-space: nowrap; transition: color .2s ease; }
 .public-navigation > a:not(.public-nav-login)::after { content: ''; position: absolute; right: 0; bottom: 5px; left: 0; height: 2px; background: #11a3a7; border-radius: 2px; transform: scaleX(0); transform-origin: left; transition: transform .2s ease; }
@@ -29,7 +30,7 @@
 .public-hero-image { object-fit: cover; object-position: center 47%; }
 .public-hero-shade { z-index: -1; background: linear-gradient(90deg, rgb(2 32 48 / 97%) 0%, rgb(3 43 57 / 91%) 29%, rgb(3 48 61 / 54%) 52%, rgb(4 36 49 / 7%) 76%), linear-gradient(0deg, rgb(2 29 42 / 22%), transparent 40%); }
 .public-hero-content { position: relative; padding-block: 84px 120px; }
-.public-eyebrow { display: inline-flex; align-items: center; gap: 11px; color: #058c91; font-size: 11px; font-weight: 800; letter-spacing: .2em; line-height: 1.5; text-transform: uppercase; }
+.public-eyebrow { display: inline-flex; align-items: center; gap: 11px; color: #047d81; font-size: 11px; font-weight: 800; letter-spacing: .2em; line-height: 1.5; text-transform: uppercase; }
 .public-eyebrow-light { color: #a4f2de; }
 .public-hero .public-eyebrow > span { width: 24px; height: 1px; background: currentColor; }
 .public-hero h1 { max-width: 670px; margin: 24px 0 20px; font-size: clamp(48px, 5.2vw, 77px); font-weight: 790; letter-spacing: -.065em; line-height: 1.03; text-wrap: balance; }
@@ -56,7 +57,7 @@
 .public-clinic-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 39% center; border-radius: 22px 22px 110px 22px; box-shadow: 0 28px 65px rgb(12 62 70 / 13%); }
 .public-photo-accent { position: absolute; z-index: -1; right: -22px; bottom: -22px; width: 56%; height: 51%; border: 2px solid #a3ddd4; border-radius: 28px 28px 115px 28px; }
 .public-clinic-copy h2, .public-patient-heading h2 { max-width: 650px; margin: 20px 0 23px; font-size: clamp(36px, 3.4vw, 55px); font-weight: 780; letter-spacing: -.06em; line-height: 1.12; text-wrap: balance; }
-.public-clinic-copy p, .public-patient-heading p { max-width: 560px; color: #627986; font-size: 17px; line-height: 1.85; }
+.public-clinic-copy p, .public-patient-heading p { max-width: 560px; color: #5d737f; font-size: 17px; line-height: 1.85; }
 .public-text-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 26px; padding-bottom: 5px; color: #087f82; border-bottom: 1px solid #087f82; font-size: 14px; font-weight: 780; transition: gap .2s ease, color .2s ease; }
 .public-text-link:hover { gap: 13px; color: #05565e; }
 
@@ -77,8 +78,8 @@
 .public-patient-icon { display: grid; place-items: center; width: 58px; height: 58px; flex: none; color: #078f93; background: #e2f5ef; border-radius: 17px; }
 .public-patient-icon svg { width: 26px; height: 26px; stroke-width: 1.7; }
 .public-patient-list h3 { font-size: 19px; font-weight: 750; letter-spacing: -.03em; }
-.public-patient-list p { margin-top: 5px; color: #637a86; font-size: 14px; line-height: 1.5; }
-.public-patient-index { align-self: flex-start; margin-left: auto; color: #9ab8bd; font-size: 12px; font-weight: 750; }
+.public-patient-list p { margin-top: 5px; color: #5d737e; font-size: 14px; line-height: 1.5; }
+.public-patient-index { align-self: flex-start; margin-left: auto; color: #617477; font-size: 12px; font-weight: 750; }
 
 .public-contact { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 40px; padding: 60px clamp(28px, 5vw, 72px); color: white; background: linear-gradient(110deg, #0b6670, #107f80 70%, #159496); border-radius: 28px; box-shadow: 0 28px 60px rgb(9 85 90 / 16%); scroll-margin-top: 115px; }
 .public-contact::after { content: ''; position: absolute; right: 18%; bottom: 0; width: 180px; height: 180px; border: 1px solid rgb(207 255 243 / 14%); border-radius: 50%; pointer-events: none; }

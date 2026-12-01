@@ -25,7 +25,7 @@ beforeEach(() => {
 describe('menú de perfil', () => {
   it('separates account details from the existing photo controls for the doctor', async () => {
     renderStaff(doctor)
-    const trigger = await screen.findByRole('button', { name: 'Abrir menú de perfil' })
+    const trigger = await screen.findByRole('button', { name: /abrir menú de perfil/i })
     fireEvent.click(trigger)
     const menu = screen.getByRole('menu', { name: 'Opciones de usuario' })
     expect(within(menu).getByText('María López')).toBeInTheDocument()
@@ -39,7 +39,7 @@ describe('menú de perfil', () => {
     expect(within(profile).getByText('Personal clínico')).toBeInTheDocument()
     expect(within(profile).queryByLabelText('Seleccionar foto')).not.toBeInTheDocument()
     fireEvent.click(within(profile).getByRole('button', { name: 'Volver' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Abrir menú de perfil' }))
+    fireEvent.click(screen.getByRole('button', { name: /abrir menú de perfil/i }))
     fireEvent.click(within(screen.getByRole('menu', { name: 'Opciones de usuario' })).getByRole('menuitem', { name: /Cambiar fotografía/ }))
     expect(within(screen.getByRole('dialog', { name: 'Fotografía de perfil' })).getByText('Personal clínico')).toBeInTheDocument()
     expect(screen.getByText('Seleccionar foto')).toBeInTheDocument()
@@ -47,7 +47,7 @@ describe('menú de perfil', () => {
 
   it('shows the assistant role and an honest fallback when no email exists', async () => {
     renderStaff({ ...doctor, id: 'assistant-1', name: 'Ana Ruiz', email: null, role: 'asistente' })
-    fireEvent.click(await screen.findByRole('button', { name: 'Abrir menú de perfil' }))
+    fireEvent.click(await screen.findByRole('button', { name: /abrir menú de perfil/i }))
     const menu = screen.getByRole('menu', { name: 'Opciones de usuario' })
     expect(within(menu).getByText('Ana Ruiz')).toBeInTheDocument()
     expect(within(menu).getByText('Personal clínico')).toBeInTheDocument()

@@ -1,0 +1,222 @@
+{
+  "design-system-1440": {
+    "pct": 0.089,
+    "sizeAntes": [
+      1440,
+      2943
+    ],
+    "sizeDespues": [
+      1440,
+      2943
+    ]
+  },
+  "dashboard-1440": {
+    "pct": 0,
+    "sizeAntes": [
+      1440,
+      1186
+    ],
+    "sizeDespues": [
+      1440,
+      1186
+    ]
+  },
+  "agenda-1440": {
+    "pct": 0,
+    "sizeAntes": [
+      1440,
+      1051
+    ],
+    "sizeDespues": [
+      1440,
+      1051
+    ]
+  },
+  "citas-1440": {
+    "pct": 0,
+    "sizeAntes": [
+      1440,
+      1695
+    ],
+    "sizeDespues": [
+      1440,
+      1695
+    ]
+  },
+  "actividades-1440": {
+    "pct": 0,
+    "sizeAntes": [
+      1440,
+      900
+    ],
+    "sizeDespues": [
+      1440,
+      900
+    ]
+  },
+  "caja-1440": {
+    "pct": 0,
+    "sizeAntes": [
+      1440,
+      900
+    ],
+    "sizeDespues": [
+      1440,
+      900
+    ]
+  },
+  "usuarios-1440": {
+    "pct": 0,
+    "sizeAntes": [
+      1440,
+      900
+    ],
+    "sizeDespues": [
+      1440,
+      900
+    ]
+  },
+  "configuracion-1440": {
+    "pct": 0,
+    "sizeAntes": [
+      1440,
+      900
+    ],
+    "sizeDespues": [
+      1440,
+      900
+    ]
+  },
+  "servicios-1440": {
+    "pct": 0,
+    "sizeAntes": [
+      1440,
+      1429
+    ],
+    "sizeDespues": [
+      1440,
+      1429
+    ]
+  },
+  "reportes-1440": {
+    "pct": 0,
+    "sizeAntes": [
+      1440,
+      2244
+    ],
+    "sizeDespues": [
+      1440,
+      2244
+    ]
+  },
+  "design-system-375": {
+    "pct": 2.317,
+    "sizeAntes": [
+      375,
+      4908
+    ],
+    "sizeDespues": [
+      375,
+      4911
+    ]
+  },
+  "dashboard-375": {
+    "pct": 0,
+    "sizeAntes": [
+      375,
+      2033
+    ],
+    "sizeDespues": [
+      375,
+      2033
+    ]
+  },
+  "agenda-375": {
+    "pct": 0,
+    "sizeAntes": [
+      375,
+      4358
+    ],
+    "sizeDespues": [
+      375,
+      4358
+    ]
+  },
+  "citas-375": {
+    "pct": 0,
+    "sizeAntes": [
+      375,
+      3719
+    ],
+    "sizeDespues": [
+      375,
+      3719
+    ]
+  },
+  "actividades-375": {
+    "pct": 0,
+    "sizeAntes": [
+      375,
+      1347
+    ],
+    "sizeDespues": [
+      375,
+      1347
+    ]
+  },
+  "caja-375": {
+    "pct": 0,
+    "sizeAntes": [
+      375,
+      1043
+    ],
+    "sizeDespues": [
+      375,
+      1043
+    ]
+  },
+  "usuarios-375": {
+    "pct": 0,
+    "sizeAntes": [
+      375,
+      900
+    ],
+    "sizeDespues": [
+      375,
+      900
+    ]
+  },
+  "configuracion-375": {
+    "pct": 0,
+    "sizeAntes": [
+      375,
+      900
+    ],
+    "sizeDespues": [
+      375,
+      900
+    ]
+  },
+  "servicios-375": {
+    "pct": 0,
+    "sizeAntes": [
+      375,
+      1693
+    ],
+    "sizeDespues": [
+      375,
+      1693
+    ]
+  },
+  "reportes-375": {
+    "pct": 0,
+    "sizeAntes": [
+      375,
+      2862
+    ],
+    "sizeDespues": [
+      375,
+      2862
+    ]
+  }
+}
