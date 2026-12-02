@@ -19,6 +19,8 @@ const ActivitiesPage = lazy(() => import('../features/activities/ActivitiesPage'
 const CashPage = lazy(() => import('../features/cash/CashPage').then((module) => ({ default: module.CashPage })))
 const PatientsPage = lazy(() => import('../features/patients/PatientsPage').then((module) => ({ default: module.PatientsPage })))
 const PatientWorkspace = lazy(() => import('../features/patients/PatientWorkspace').then((module) => ({ default: module.PatientWorkspace })))
+const PatientSummarySection = lazy(() => import('../features/patients/PatientSummarySection').then((module) => ({ default: module.PatientSummarySection })))
+const PatientPrintView = lazy(() => import('../features/patients/PatientPrintView').then((module) => ({ default: module.PatientPrintView })))
 const PatientDiagnosisSection = lazy(() => import('../features/patients/PatientDiagnosisSection').then((module) => ({ default: module.PatientDiagnosisSection })))
 const ClinicalHistorySection = lazy(() => import('../features/clinical-history/ClinicalHistorySection').then((module) => ({ default: module.ClinicalHistorySection })))
 const PatientEvidenceSection = lazy(() => import('../features/evidence/PatientEvidenceSection').then((module) => ({ default: module.PatientEvidenceSection })))
@@ -72,8 +74,8 @@ function ProtectedArea() {
   )
   return <>
     {forbidden ? (
-      <div className="admin-state border-b border-[#b9d7f4] bg-[#eaf5ff] px-4 py-4 text-[#174b83] sm:px-7" role="alert">
-        <div className="mx-auto flex max-w-[1450px] flex-wrap items-center gap-x-5 gap-y-2"><div className="flex-1"><h2 className="font-semibold">Acceso no autorizado</h2><p className="mt-1 text-sm leading-6">No tienes permiso para completar esta operación.</p></div><button className="min-h-11 rounded-[10px] border border-[#83b7eb] px-4 text-sm font-semibold hover:bg-[#dceeff] focus-visible:outline-2 focus-visible:outline-offset-2" onClick={() => setForbidden(false)} type="button">Cerrar aviso</button></div>
+      <div className="admin-state border-b border-[color:var(--ds-blue-200)] bg-[color:var(--ds-blue-50)] px-4 py-4 text-[#174b83] sm:px-7" role="alert">
+        <div className="mx-auto flex max-w-[1450px] flex-wrap items-center gap-x-5 gap-y-2"><div className="flex-1"><h2 className="font-semibold">Acceso no autorizado</h2><p className="mt-1 text-sm leading-6">No tienes permiso para completar esta operación.</p></div><button className="min-h-11 rounded-[10px] border border-[color:var(--ds-blue-300)] px-4 text-sm font-semibold hover:bg-[color:var(--ds-blue-100)] focus-visible:outline-2 focus-visible:outline-offset-2" onClick={() => setForbidden(false)} type="button">Cerrar aviso</button></div>
       </div>
     ) : null}
     <AppLayout key={`${user?.id}:${user?.role}`}/>
@@ -109,7 +111,8 @@ export function AppRouter() {
           <Route element={<PatientsPage/>} path="pacientes"/>
           <Route element={<PatientWorkspace/>} path="pacientes/:patientId">
             <Route element={<Navigate replace to="historial"/>} index/>
-            <Route element={<Navigate replace to="../historial"/>} path="resumen"/>
+            <Route element={<PatientSummarySection/>} path="resumen"/>
+            <Route element={<PatientPrintView/>} path="imprimir"/>
             <Route element={<ClinicalHistorySection/>} path="historial"/>
             <Route element={<PatientDiagnosisSection/>} path="diagnosticos"/>
             <Route element={<Navigate replace to="../diagnosticos?apartado=tratamientos"/>} path="tratamientos"/>

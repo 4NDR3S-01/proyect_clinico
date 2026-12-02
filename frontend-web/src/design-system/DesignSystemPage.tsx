@@ -55,8 +55,8 @@ export function DesignSystemPage() {
               <p className="admin-meta text-xs">Metadato · 12 px</p>
             </div>
             <div className="grid gap-4">
-              <div className="flex flex-wrap items-end gap-3">{spaces.map((name) => <span className="grid justify-items-center gap-1 text-[11px]" key={name}><span className="block bg-[var(--ds-blue-200)]" style={{ width: `var(${name})`, height: `var(${name})` }}/><code className="admin-meta">{name.replace('--ds-space-', '')}</code></span>)}</div>
-              <div className="flex flex-wrap gap-3">{radii.map((name) => <span className="grid size-16 place-items-center border border-[var(--ds-border-strong)] bg-[var(--ds-surface-tint)] text-[10px]" key={name} style={{ borderRadius: `var(${name})` }}>{name.replace('--ds-radius-', '')}</span>)}</div>
+              <div className="flex flex-wrap items-end gap-3">{spaces.map((name) => <span className="grid justify-items-center gap-1 text-[11px]" key={name}><span className="block bg-[color:var(--ds-blue-200)]" style={{ width: `var(${name})`, height: `var(${name})` }}/><code className="admin-meta">{name.replace('--ds-space-', '')}</code></span>)}</div>
+              <div className="flex flex-wrap gap-3">{radii.map((name) => <span className="grid size-16 place-items-center border border-[color:var(--ds-border-strong)] bg-[color:var(--ds-surface-tint)] text-[10px]" key={name} style={{ borderRadius: `var(${name})` }}>{name.replace('--ds-radius-', '')}</span>)}</div>
               <div className="flex flex-wrap gap-4">{shadows.map((name) => <span className="grid h-14 w-24 place-items-center rounded-[14px] bg-white text-[10px]" key={name} style={{ boxShadow: `var(${name})` }}>{name.replace('--ds-shadow-', '')}</span>)}</div>
             </div>
           </div>

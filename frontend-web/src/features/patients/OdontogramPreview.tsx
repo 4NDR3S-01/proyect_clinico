@@ -11,6 +11,8 @@ import { Notice } from '../../components/ui/Notice'
 import { StatusBadge } from '../../components/ui/StatusBadge'
 import { useAuth } from '../auth/authContext'
 import { chartEditable, toothDrafts, mergeTooth, getOdontogram, saveOdontogram, deleteOdontogram, type JsonObject, type Odontogram } from './odontogramService'
+
+class ChartConflictError extends Error { constructor() { super('Odontograma actualizado por otro usuario') } }
 import { useClinicalUnsavedChanges } from './odontogramUnsavedChanges'
 import { conditions, conditionOf, toothName, type Condition } from './odontogramDisplay'
 import type { Patient } from './patientService'
@@ -142,7 +144,8 @@ export function OdontogramPreview() {
     try {
       const latest = await getOdontogram(patient.id)
       if (generation !== epoch.current) return
-      if (latest?.id !== chart?.id || JSON.stringify(latest?.datos ?? {}) !== baseline) throw new Error('Odontograma actualizado por otro usuario')
+      // El backend reemplaza «datos» completo sin control de versión: se aborta si cambió desde la carga (evita perder piezas ajenas).
+      if (latest?.id !== chart?.id || JSON.stringify(latest?.datos ?? {}) !== baseline) throw new ChartConflictError()
       if (remove) {
         const message = await deleteOdontogram(patient.id)
         if (generation !== epoch.current) return
@@ -153,8 +156,10 @@ export function OdontogramPreview() {
         if (generation !== epoch.current) return
         setChart(record); setData(record.datos); setBaseline(JSON.stringify(record.datos)); setSuccess('Odontograma guardado correctamente.'); setSaved(new Set(changed))
       }
-    } catch {
-      if (generation === epoch.current) setError('No fue posible verificar el cambio. Tus cambios siguen disponibles; consulta nuevamente antes de repetir la operación.')
+    } catch (reason) {
+      if (generation === epoch.current) setError(reason instanceof ChartConflictError
+        ? 'Otra persona modificó este odontograma desde que lo abriste, así que no se guardó nada para no sobrescribir su trabajo. Tus cambios siguen disponibles: anótalos y usa «Consultar nuevamente» para ver la versión actual.'
+        : 'No fue posible verificar el cambio. Tus cambios siguen disponibles; consulta nuevamente antes de repetir la operación.')
     } finally { pending.current = false; if (generation === epoch.current) setBusy(false) }
   }
 

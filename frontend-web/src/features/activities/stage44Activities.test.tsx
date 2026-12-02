@@ -74,6 +74,18 @@ describe('Etapa 4.4 · selector de pacientes por nombre o cédula', () => {
 })
 
 describe('Etapa 4.4 · listado', () => {
+  it('tras una caída de conexión, cualquier «Reintentar» recupera el total y el listado', async () => {
+    vi.mocked(getActivities).mockRejectedValueOnce(new Error('network')).mockResolvedValue([record])
+    vi.mocked(getActivityTotal).mockRejectedValueOnce(new Error('network')).mockResolvedValue({ periodo: 'mes', total: '80.00' })
+    renderPage()
+    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Reintentar' })).toHaveLength(2))
+    fireEvent.click(screen.getAllByRole('button', { name: 'Reintentar' })[0])
+    expect(await screen.findByRole('region', { name: 'Lista de actividades' })).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Reintentar' })).not.toBeInTheDocument())
+    expect(getActivities).toHaveBeenCalledTimes(2)
+    expect(getActivityTotal).toHaveBeenCalledTimes(2)
+  })
+
   it('identifica al paciente con iniciales y diferencia las actividades vinculadas a cita', async () => {
     vi.mocked(getActivities).mockResolvedValue([record, { ...record, id: 'a2', agenda_id: null, actividad: 'Valoración ficticia' }])
     renderPage('asistente')

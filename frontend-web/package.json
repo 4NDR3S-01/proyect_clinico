@@ -18,7 +18,10 @@
     "e2e:capturas-clinico": "node e2e/capturas-clinico.cjs",
     "e2e:clinico": "node e2e/clinico.e2e.cjs",
     "e2e:actividades": "node e2e/actividades.e2e.cjs",
-    "e2e:regresion": "node e2e/regresion-general.cjs"
+    "e2e:regresion": "node e2e/regresion-general.cjs",
+    "e2e:caja-reportes": "node e2e/caja-reportes.e2e.cjs",
+    "e2e:administracion": "node e2e/administracion.e2e.cjs",
+    "e2e:etapa5": "node e2e/etapa5.e2e.cjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

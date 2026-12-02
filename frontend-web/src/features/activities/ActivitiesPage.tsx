@@ -18,6 +18,7 @@ import { activityErrorMessage as errorMessage, activityInitials, activityName, p
 import { markClinicalQueriesStale, useClinicalQuery } from '../../services/clinicalQuery'
 import { useClinicalViewState } from '../../services/clinicalViewState'
 import './activities.css'
+import { PatientRecordLink } from '../patients/PatientRecordLink'
 
 type Dialog = { kind: 'create' | 'edit' | 'delete'; record?: Activity }
 
@@ -134,6 +135,8 @@ export function ActivitiesPage() {
     const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : event.key === 'ArrowDown' ? (current + 1) % items.length : (current - 1 + items.length) % items.length
     items[next]?.focus()
   }
+  // Un mismo fallo de conexión deja en error el total y el listado: cualquier «Reintentar» recupera ambos.
+  const retryFailed = () => { if (totalQuery.isError) void totalQuery.refetch(); if (recordsQuery.isError) void recordsQuery.refetch() }
   const load = async (): Promise<boolean> => {
     await Promise.all([markClinicalQueriesStale(['activities']), markClinicalQueriesStale(['activities-total'])])
     const [records, total] = await Promise.all([recordsQuery.refetch(), totalQuery.refetch()])
@@ -172,7 +175,7 @@ export function ActivitiesPage() {
   const periods = [['dia', 'Día'], ['semana', 'Semana'], ['mes', 'Mes'], ['anio', 'Año']] as const
   return <div className="admin-reveal activities-page">
     <header className="activities-header">
-      <div className="min-w-0"><p className="admin-kicker">Gestión clínica</p><h1 className="admin-page-title mt-2">Actividades</h1><p className="admin-body mt-2">Procedimientos y servicios registrados por paciente, con su valor y la cita vinculada.</p></div>
+      <div className="min-w-0"><p className="admin-kicker">Gestión clínica</p><h1 className="admin-page-title mt-1">Actividades</h1><p className="admin-body mt-1">Procedimientos y servicios registrados por paciente, con su valor y la cita vinculada.</p></div>
       {doctor ? <Button data-activity-create-trigger onClick={(event) => openDialog({ kind: 'create' }, event.currentTarget)}><Plus aria-hidden="true" size={18}/>Registrar actividad</Button> : null}
     </header>
     {success ? <Notice className="admin-reveal" onDismiss={() => setSuccess(null)} tone="success">{success}</Notice> : null}
@@ -195,7 +198,7 @@ export function ActivitiesPage() {
       <span aria-hidden="true" className="activities-total-icon"><Wallet size={20}/></span>
       <div className="min-w-0"><p className="admin-kicker">Total general del período</p><p className="activities-total-note">Incluye todas las actividades del período, aunque filtres por paciente.</p></div>
       <p className="activities-total-amount">{formatCurrency(totalQuery.data.total)}</p>
-    </section> : totalQuery.isError ? <ErrorState description={errorMessage(totalQuery.error)} onRetry={() => { void totalQuery.refetch() }}/> : <LoadingState label="Cargando total del período…"/>}
+    </section> : totalQuery.isError ? <ErrorState description={errorMessage(totalQuery.error)} onRetry={retryFailed}/> : <LoadingState label="Cargando total del período…"/>}
     {records ? records.length === 0 ? <EmptyState action={doctor ? <Button onClick={(event) => openDialog({ kind: 'create' }, event.currentTarget)} variant="secondary"><Plus aria-hidden="true" size={16}/>Registrar una actividad</Button> : undefined} description="Sin registros para los filtros seleccionados." icon={ClipboardList} title="Sin actividades en esta vista."/> : <section aria-label="Actividades registradas" className="admin-surface activities-records" ref={recordsCard} style={recordsMaxHeight === null ? undefined : { maxHeight: recordsMaxHeight }}>
       <div className="activities-records-head">
         <div className="min-w-0"><h2 className="activities-records-title">Registros</h2><p className="activities-records-period">Período consultado: {periodLabel(query.total)}{query.list.codigo_paciente ? ` · Código ${query.list.codigo_paciente}` : ''}</p></div>
@@ -206,7 +209,7 @@ export function ActivitiesPage() {
         <div ref={recordsContent}><IncrementalList className="activities-list" items={records} renderItem={(record) => <li className={`activities-row${doctor ? '' : ' activities-row-readonly'}`} key={record.id}>
           <div className="activities-patient">
             <span aria-hidden="true" className={`activities-avatar${record.paciente ? '' : ' activities-avatar-empty'}`}>{activityInitials(record)}</span>
-            <div className="min-w-0"><p className="activities-patient-name">{activityName(record)}</p><p className="activities-patient-meta">{record.paciente ? `Código: ${record.paciente.codigo_paciente}` : record.agenda?.nombre_reserva ? 'Reserva' : 'Sin paciente registrado'}</p></div>
+            <div className="min-w-0"><p className="activities-patient-name">{activityName(record)}</p><p className="activities-patient-meta">{record.paciente ? `Código: ${record.paciente.codigo_paciente}` : record.agenda?.nombre_reserva ? 'Reserva' : 'Sin paciente registrado'}</p>{record.paciente ? <PatientRecordLink name={activityName(record)} patientId={record.paciente_id}/> : null}</div>
           </div>
           <div className="activities-detail"><p className="activities-name">{record.actividad}</p><StatusBadge className="activities-link" tone={record.agenda_id ? 'ready' : 'pending'}>{record.agenda_id ? 'Vinculada a cita' : 'Sin cita vinculada'}</StatusBadge></div>
           <p className="activities-date">{formatDate(record.fecha)}</p>
@@ -216,7 +219,7 @@ export function ActivitiesPage() {
           </div> : null}
         </li>}/></div>
       </div>
-    </section> : recordsQuery.isError ? <ErrorState description={errorMessage(recordsQuery.error)} onRetry={() => { void recordsQuery.refetch() }}/> : <LoadingState label="Cargando actividades…" rows={5}/>}
+    </section> : recordsQuery.isError ? <ErrorState description={errorMessage(recordsQuery.error)} onRetry={retryFailed}/> : <LoadingState label="Cargando actividades…" rows={5}/>}
     {totalQuery.data && totalQuery.isError ? <p className="text-sm text-red-700" role="alert">No fue posible actualizar el total. <button className="dashboard-retry" onClick={() => { void totalQuery.refetch() }} type="button">Reintentar</button></p> : null}
     {recordsQuery.data && recordsQuery.isError ? <p className="text-sm text-red-700" role="alert">No fue posible actualizar las actividades. <button className="dashboard-retry" onClick={() => { void recordsQuery.refetch() }} type="button">Reintentar</button></p> : null}
     {doctor && selectedMenuRecord ? createPortal(<div className="activities-menu" data-activity-menu-popover onKeyDown={onMenuKeyDown} role="menu" style={menuPosition}>

@@ -119,7 +119,9 @@ function recorder(file) {
       const passed = results.filter((r) => r.ok).length
       fs.writeFileSync(file, JSON.stringify({ fecha: new Date().toISOString(), base: BASE, api: API, total: results.length, aprobadas: passed, results, ...extra }, null, 2))
       console.log(`\n${passed}/${results.length} comprobaciones aprobadas → ${file}`)
-      return passed === results.length
+      // Cualquier comprobación fallida (o ninguna) termina con código 1, aunque el guion no llame a process.exit.
+      if (passed !== results.length || results.length === 0) process.exitCode = 1
+      return passed === results.length && results.length > 0
     },
   }
 }

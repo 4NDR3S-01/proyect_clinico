@@ -1,19 +1,19 @@
 ﻿import { useEffect } from 'react'
 import { useRegisterUnsavedChanges } from '../../services/navigationGuardContext'
-// Protect unload and navigation; use the app router blocker when available.
+
+/**
+ * Protege los cambios sin guardar de un editor clínico.
+ * - Navegación interna: la gestiona `UnsavedNavigationGuard` (montado en `App.tsx` para toda la aplicación)
+ *   con el `ConfirmDialog` compartido. Desde la Etapa 4.7 ya no existe el respaldo con `window.confirm`,
+ *   que solo se alcanzaba al montar el editor fuera de ese proveedor (nunca ocurre en la aplicación).
+ * - Recarga o cierre de la pestaña: aviso nativo `beforeunload`, el único que permite el navegador.
+ */
 export function useClinicalUnsavedChanges(dirty: boolean) {
- const managed = useRegisterUnsavedChanges(dirty)
- useEffect(() => {
-  if (!dirty) return
-  const unload = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = '' }
-  const navigate = (event: MouseEvent) => {
-   if (managed) return
-   const target = event.target instanceof Element ? event.target.closest('a[href],button[data-clinical-navigation]') : null
-   if (!target || (target instanceof HTMLAnchorElement && (target.target === '_blank' || target.hasAttribute('download')))) return
-   if (!window.confirm('Hay cambios sin guardar. ¿Descartar los cambios y salir?')) { event.preventDefault(); event.stopPropagation() }
-  }
-  window.addEventListener('beforeunload', unload)
-  document.addEventListener('click', navigate, true)
-  return () => { window.removeEventListener('beforeunload', unload); document.removeEventListener('click', navigate, true) }
- }, [dirty, managed])
+  useRegisterUnsavedChanges(dirty)
+  useEffect(() => {
+    if (!dirty) return
+    const unload = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = '' }
+    window.addEventListener('beforeunload', unload)
+    return () => window.removeEventListener('beforeunload', unload)
+  }, [dirty])
 }

@@ -1,7 +1,8 @@
-import { ClipboardList, Images, Pencil, Stethoscope } from 'lucide-react'
+import { ClipboardList, Images, LayoutList, Pencil, Printer, Stethoscope } from 'lucide-react'
 import type { Ref } from 'react'
 import { NavLink } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
+import { buttonClassName } from '../../components/ui/buttonStyles'
 import { StatusBadge } from '../../components/ui/StatusBadge'
 import { ProtectedPhoto } from '../auth/ProtectedPhoto'
 import { ageFromBirthDate, missingDataLabel, missingPatientData, patientInitials } from './patientDisplay'
@@ -35,6 +36,9 @@ export function PatientRecordHeader({ patient, canEdit, onEdit, editRef }: Patie
         </div>
         <div className="patients-record-actions">
           {missing.length ? <StatusBadge tone="warning"><span title={missingDataLabel(missing)}>Datos incompletos</span><span className="sr-only"> ({missingDataLabel(missing).toLocaleLowerCase('es')})</span></StatusBadge> : null}
+          {/* Vistas de consulta del expediente (5.3 y 5.5): fuera de las tres secciones principales. */}
+          <NavLink className={({ isActive }) => buttonClassName({ variant: isActive ? 'primary' : 'secondary', className: 'patients-record-view' })} to="resumen"><LayoutList aria-hidden="true" size={16}/>Resumen</NavLink>
+          <NavLink className={({ isActive }) => buttonClassName({ variant: isActive ? 'primary' : 'secondary', className: 'patients-record-view' })} to="imprimir"><Printer aria-hidden="true" size={16}/>Imprimir</NavLink>
           {canEdit ? <Button onClick={onEdit} ref={editRef} variant="secondary"><Pencil aria-hidden="true" size={16}/>Editar datos</Button> : null}
         </div>
       </div>

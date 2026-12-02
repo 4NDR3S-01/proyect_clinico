@@ -1,0 +1,297 @@
+{
+  "fecha": "2026-12-01T16:25:27.511Z",
+  "base": "http://127.0.0.1:5180",
+  "api": "http://127.0.0.1:8010/api",
+  "total": 50,
+  "aprobadas": 50,
+  "results": [
+    {
+      "name": "Servicios: doble clic → una sola categoría",
+      "ok": true
+    },
+    {
+      "name": "Servicios: validación local antes de enviar",
+      "ok": true
+    },
+    {
+      "name": "Servicios: un solo servicio con precio y duración exactos",
+      "ok": true,
+      "detail": "35.50|45|true"
+    },
+    {
+      "name": "Servicios: foco devuelto a «Nuevo servicio»",
+      "ok": true
+    },
+    {
+      "name": "Servicios: la tarjeta muestra precio, duración, categoría y estado",
+      "ok": true
+    },
+    {
+      "name": "Servicios: Escape con cambios pide confirmación",
+      "ok": true
+    },
+    {
+      "name": "Servicios: edición persistida",
+      "ok": true
+    },
+    {
+      "name": "Servicios: desactivar refleja el estado real",
+      "ok": true
+    },
+    {
+      "name": "Servicios: el estado persiste tras recargar",
+      "ok": true
+    },
+    {
+      "name": "Servicios: cancelar no elimina",
+      "ok": true
+    },
+    {
+      "name": "Servicios: eliminación confirmada",
+      "ok": true
+    },
+    {
+      "name": "Usuarios: doble clic → una sola cuenta",
+      "ok": true
+    },
+    {
+      "name": "Usuarios: la contraseña de la cuenta nueva es la registrada (solo falta verificar el correo)",
+      "ok": true
+    },
+    {
+      "name": "Usuarios: fila con rol «Asistente» y estado «Activa»",
+      "ok": true
+    },
+    {
+      "name": "Usuarios: la contraseña nueva es la válida y la anterior ya no",
+      "ok": true
+    },
+    {
+      "name": "Usuarios: una cuenta desactivada no obtiene acceso",
+      "ok": true
+    },
+    {
+      "name": "Usuarios: el estado persiste tras recargar",
+      "ok": true
+    },
+    {
+      "name": "Usuarios: la página no expone contraseñas ni tokens",
+      "ok": true
+    },
+    {
+      "name": "Usuarios: la cuenta ficticia se elimina al terminar",
+      "ok": true
+    },
+    {
+      "name": "Auditoría: las acciones ficticias aparecen y se filtran por texto",
+      "ok": true,
+      "detail": "11:24\n\nusuarios · eliminar_asistente\n\nDoctora\nDoctora\n1 de diciembre de 2026 · 11:24\n\nEliminaste la cuenta del asistente Asistente E2E 219260.\n\nOcultar de la vista\n11:24\n\nusuarios · desactivar_asisten"
+    },
+    {
+      "name": "Auditoría: el filtro local no hace nuevas peticiones",
+      "ok": true
+    },
+    {
+      "name": "Auditoría: sesiones registradas visibles",
+      "ok": true
+    },
+    {
+      "name": "servicios 375px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "usuarios 375px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "configuracion 375px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "servicios 375px: diálogo sin violaciones",
+      "ok": true
+    },
+    {
+      "name": "auditoría 375px: sin violaciones ni desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "servicios 768px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "usuarios 768px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "configuracion 768px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "servicios 1024px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "usuarios 1024px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "configuracion 1024px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "servicios 1280px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "usuarios 1280px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "configuracion 1280px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "servicios 1440px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "usuarios 1440px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "configuracion 1440px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "servicios 1440px: diálogo sin violaciones",
+      "ok": true
+    },
+    {
+      "name": "auditoría 1440px: sin violaciones ni desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "servicios 1920px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "usuarios 1920px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "configuracion 1920px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "Servicios: categoría ficticia desactivada al terminar",
+      "ok": true
+    },
+    {
+      "name": "asistente: /servicios por URL no muestra el módulo",
+      "ok": true
+    },
+    {
+      "name": "asistente: /usuarios por URL no muestra el módulo",
+      "ok": true
+    },
+    {
+      "name": "asistente: /configuracion por URL no muestra el módulo",
+      "ok": true
+    },
+    {
+      "name": "403: el backend rechaza servicios, usuarios y auditoría a la asistente",
+      "ok": true,
+      "detail": [
+        403,
+        403,
+        403
+      ]
+    },
+    {
+      "name": "sin errores JS, sin 5xx y sin diálogos nativos",
+      "ok": true,
+      "detail": []
+    }
+  ]
+}

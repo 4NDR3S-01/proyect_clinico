@@ -29,7 +29,7 @@ async function settle(page) {
 async function login(page, origin) {
   await page.goto(`${origin}/acceso`)
   await page.fill('#username', 'doctora')
-  await page.fill('#password', 'Ficticia2026!')
+  await page.fill('#password', process.env.QA_PASSWORD)
   await page.click('button[type="submit"]')
   await page.waitForURL((url) => !url.pathname.startsWith('/acceso'), { timeout: 20000 })
   await settle(page)

@@ -178,3 +178,8 @@
   .admin-spinner { animation-duration: 1.6s; }
   .admin-tooltip { animation: none; }
 }
+
+/* Etapa 5.4 · acceso directo al expediente desde registros relacionados */
+.patient-record-link { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; margin-top: 2px; color: var(--ds-action-primary); font-size: var(--ds-text-xs); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.patient-record-link:hover { color: var(--ds-action-primary-hover); }
+.patient-record-link:focus-visible { outline: 2px solid var(--ds-blue-600); outline-offset: 2px; border-radius: 4px; }

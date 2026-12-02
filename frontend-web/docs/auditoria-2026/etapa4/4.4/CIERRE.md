@@ -2,14 +2,14 @@
 
 Fecha: 30-11-2026 · Rama `frontend-web` · HEAD `a1e1d12` · Sin commits ni push · Se ejecutó tras validar la 4.3 (autorizada en el mismo bloque)
 
-| Validación final (código definitivo de 4.3 + 4.4) | Resultado |
+| Validación final (código definitivo de 4.3 + 4.4, 01-12-2026) | Resultado |
 |---|---|
-| Vitest | **606/606** en 61 archivos, en 3 ejecuciones seguidas (`resultados/vitest-final-*.txt`). Las **588 de la línea base** se conservan y hay **18 nuevas** (13 de la 4.3 y 5 de la 4.4) |
-| oxlint · `tsc -b` | exit 0 · exit 0 (`resultados/lint.txt`, `tsc.txt`) |
-| Build | OK (`resultados/build.txt`). `ActivitiesPage` pasa a 25,92 kB de JS y 14,45 kB de CSS; CSS global 99,54 kB. Sigue el aviso previo de chunk principal de más de 500 kB |
-| E2E Actividades real (`npm run e2e:actividades`) | **23/23** en dos ejecuciones (`resultados/e2e-actividades-*.json`) |
-| E2E Pacientes (regresión de la 4.2) | ver §5 |
-| Capturas, Axe y desbordamiento (expediente y Actividades, 6 anchos) | ver §5 (`capturas/despues/capturas.json`) |
+| Vitest | **609/609** en 61 archivos, en 2 ejecuciones seguidas (`../verificacion-2026-12-01/vitest-final-*.txt`). Las **588 de la línea base** se conservan y hay **21 nuevas** (15 de la 4.3 y 6 de la 4.4). El 30-11: 606/606 en 3 ejecuciones (`resultados/`) |
+| oxlint · `tsc -b` | exit 0, sin avisos · exit 0 (`../verificacion-2026-12-01/lint-final.txt`, `tsc-final.txt`) |
+| Build | OK (`../verificacion-2026-12-01/build-final.txt`). `ActivitiesPage` pasa a 25,92 kB de JS y 14,45 kB de CSS; CSS global 99,54 kB. Sigue el aviso previo de chunk principal de más de 500 kB |
+| E2E Actividades real (`npm run e2e:actividades`) | **23/23** en dos ejecuciones el 01-12 (`../verificacion-2026-12-01/actividades-final-*.json`), con Dashboard +1 y vuelta al valor inicial, 403 de la asistente y bloqueo de `/caja` |
+| E2E Pacientes (regresión de la 4.2) | **43/43** en dos ejecuciones (`../verificacion-2026-12-01/pacientes-final-*.json`), tras actualizar el guion a `ConfirmDialog` (ver §5) |
+| Capturas, Axe y desbordamiento (expediente y Actividades, 6 anchos) | **84/84**, 0 violaciones (`../verificacion-2026-12-01/capturas-clinico.json`) |
 | Regresión general (`npm run e2e:regresion`): 10 módulos de la doctora y 6 de la asistente, a 375 y 1440 px | **35/36**. La única falla es **preexistente y fuera del alcance**: Reportes a 375 px, `scrollable-region-focusable` (ver §6) |
 | Claude in Chrome | Selector por nombre con teclado: «Carmen» + Enter → código 001 confirmado por el endpoint oficial, sin desbordamiento |
 
@@ -70,12 +70,13 @@ Problemas observados:
 
 ## 4. Pruebas nuevas
 
-**`stage44Activities.test.tsx` (5):**
+**`stage44Activities.test.tsx` (6):**
 - búsqueda por nombre con `GET /pacientes`, confirmación por código y registro con la carga útil exacta (`codigo_paciente`, `fecha`, `actividad`, `precio`);
 - sin consulta con menos de 2 caracteres y elección con el teclado;
 - iniciales e insignias de cita, sin menús para la asistente;
 - aviso de éxito que se puede cerrar;
-- aislamiento de `activities.css`.
+- aislamiento de `activities.css`;
+- **(01-12)** tras una caída de conexión, cualquier «Reintentar» recupera el total y el listado.
 
 **E2E `e2e/actividades.e2e.cjs` (23):**
 - indicador del Dashboard antes;
@@ -98,7 +99,23 @@ Problemas observados:
 
 ## 5. Validación final del conjunto
 
-[RESULTADOS_E2E_FINALES]
+Ejecutado el 01-12-2026 sobre el código definitivo, contra el entorno aislado (PostgreSQL desechable en 55432, copia de `origin/backend` en 8010, Vite en 5180), con las barreras revalidadas por `npm run e2e:preparar`.
+
+| Guion | Resultado |
+|---|---|
+| `e2e:clinico` (4.3) | **34/34** ×2 |
+| `e2e:actividades` (4.4) | **23/23** ×2 |
+| `e2e:pacientes` (regresión 4.2) | **43/43** ×2 |
+| `e2e:capturas-clinico` (Axe + desbordamiento + área táctil, 6 anchos) | **84/84** |
+| `e2e:regresion` (16 vistas de doctora y asistente, 375 y 1440 px) | **35/36**; la falla es la preexistente de Reportes a 375 px (§6) |
+
+**Defecto de la aplicación corregido (01-12):** ante una caída de conexión, el total y el listado muestran cada uno su estado de error con «Reintentar», y el primero solo reintentaba el total: el listado seguía en error. Ahora cualquier «Reintentar» vuelve a pedir **todo lo que falló** (`retryFailed` en `ActivitiesPage.tsx`), con su prueba unitaria.
+
+**Guiones E2E desactualizados o dependientes del tiempo (no eran defectos de la aplicación):**
+- `pacientes.e2e.cjs` seguía esperando un `window.confirm` nativo al descartar cambios, que la 4.3 sustituyó por `ConfirmDialog`. Ahora comprueba el diálogo propio con el foco en «Seguir editando», que rechazar conserva lo escrito y que **no** aparece ningún diálogo nativo.
+- En el mismo guion, la espera del registro (`/registrado/i`) coincidía con otro texto de la página antes de que respondiera el POST. Ahora espera el cierre real del diálogo. Un rastreo confirmó que el foco vuelve a «Registrar paciente» al cerrarse.
+- «Reintentar recupera el listado» (Pacientes y Actividades) usaba esperas fijas. Ahora espera la respuesta real. En Actividades, además, acepta el estado vacío: el 01-12 el mes en curso aún no tiene actividades y la vista vacía también es una recuperación correcta (se verificó con una traza: la petición devuelve 200 y se muestra «Sin actividades en esta vista»).
+- Al ejecutarse varias veces, la base desechable acumula pacientes ficticios y el backend de un solo proceso responde más despacio: por eso fallaban las esperas fijas que el 30-11 sí pasaban.
 
 ## 6. Limitaciones y deuda técnica
 
@@ -113,6 +130,18 @@ Problemas observados:
 
 ## 7. Verificación Git y respaldo
 
-[VERIFICACION_GIT]
+Verificación del 01-12-2026:
+- Rama `frontend-web`, HEAD `f6987fa` (= `origin/frontend-web`). El código de las etapas 4.3 y 4.4 lo incorporó el equipo en ese commit («cambios en el fronted», 30-11-2026). En esta sesión no se hicieron commits, push ni cambios de rama.
+- Cambios pendientes de revisión (solo `frontend-web`: 8 archivos de código y pruebas, +123/−15, más la documentación):
+  - `src/features/patients/OdontogramPreview.tsx` (mensaje de conflicto);
+  - `src/components/ui/AccessibleDialog.tsx` (trampa de foco);
+  - `src/features/activities/ActivitiesPage.tsx` («Reintentar» unificado);
+  - pruebas `stage43Clinical.test.tsx` y `stage44Activities.test.tsx`;
+  - guiones `e2e/clinico.e2e.cjs`, `e2e/actividades.e2e.cjs` y `e2e/pacientes.e2e.cjs`;
+  - documentación de `docs/auditoria-2026/`.
+- `backend-api/`: 0 cambios. La copia desechable no se modificó en esta sesión.
+- Credenciales versionadas: ver [../VERIFICACION_CREDENCIALES.md](../VERIFICACION_CREDENCIALES.md). `frontend-web` está limpio. Se recomienda rotar las contraseñas literales de la guía de eventos del backend (hallazgo C-1).
+- Propuesta de commit (no ejecutada): `fix(frontend-web): cierre 4.3/4.4 — conflicto del odontograma, trampa de foco y reintento unificado en Actividades`.
+- Respaldo: el código previo está íntegro en `f6987fa`; los cambios de esta sesión son los 8 archivos listados más la documentación. Las evidencias pesadas (capturas) siguen fuera de Git por `.gitignore`.
 
 La Etapa 4.5 no se inicia sin autorización.

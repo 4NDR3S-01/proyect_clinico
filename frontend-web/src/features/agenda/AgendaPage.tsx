@@ -10,7 +10,7 @@ import { formatDate } from '../../utils/displayFormat'
 import { useAuth } from '../auth/authContext'
 import { createMedicalAppointment, createPersonalEntry, deleteAgendaEntry, getAgendaMonth, updateAgendaEntry, type AgendaEntry, type MedicalAppointmentPayload, type PersonalEntryPayload } from './agendaService'
 import { markClinicalQueriesStale, useClinicalQuery } from '../../services/clinicalQuery'
-import { useClinicalViewState } from '../../services/clinicalViewState'
+import { takeClinicalViewState, useClinicalViewState } from '../../services/clinicalViewState'
 import type { AgendaPatient as Patient } from './agendaService'
 import { AgendaPatientSearch } from './AgendaPatientSearch'
 import { AppointmentSummary } from './AppointmentSummary'
@@ -18,6 +18,9 @@ import { appointmentStatusTones } from './appointmentStatus'
 import { durationMinutes, entryTone, formatDuration, summarizeEntries, timeRange, weekdayOf } from './agendaDisplay'
 import { BusySlots, ScheduleHint } from './AgendaScheduleHints'
 import { useDaySchedule } from './useDaySchedule'
+import { addDays, periodDays, periodLabel, type AgendaView } from './agendaPeriod'
+import { AgendaEntryDetail, AgendaTimeGrid } from './AgendaTimeGrid'
+import { useAgendaRange, useNowMinutes } from './useAgendaRange'
 import './agenda.css'
 
 type AgendaState = { kind: 'loading' } | { kind: 'ready'; entries: AgendaEntry[] } | { kind: 'error'; message: string }
@@ -68,9 +71,9 @@ function AgendaEntryDialog({ entry, kind, busy, error, onCancel, onSave }: { ent
   </form>
 }
 
-function AgendaForm({ date, busy, error, onCancel, onSave, onKindChange }: { date: string; busy: boolean; error: string | null; onCancel: () => void; onSave: (choice: EntryChoice) => void; onKindChange: (kind: 'medical' | 'personal') => void }) {
+function AgendaForm({ date, busy, error, onCancel, onSave, onKindChange, initialPatient = null }: { date: string; busy: boolean; error: string | null; onCancel: () => void; onSave: (choice: EntryChoice) => void; onKindChange: (kind: 'medical' | 'personal') => void; initialPatient?: Patient | null }) {
   const [kind, setKind] = useState<'medical' | 'personal'>('medical')
-  const [patient, setPatient] = useState<Patient | null>(null)
+  const [patient, setPatient] = useState<Patient | null>(initialPatient)
   const [reservationMode, setReservationMode] = useState(false)
   const [reservationName, setReservationName] = useState('')
   const [start, setStart] = useState('')
@@ -107,7 +110,7 @@ function AgendaForm({ date, busy, error, onCancel, onSave, onKindChange }: { dat
       <label className="text-sm font-medium text-ink-950 col-span-2">{kind === 'medical' ? 'Descripción (opcional)' : 'Descripción'}<textarea className="admin-input mt-1 w-full text-sm" onChange={(event) => setDescription(event.target.value)} placeholder={kind === 'medical' ? 'Motivo de la consulta' : 'Ej. reunión, capacitación'} required={kind === 'personal'} rows={2} value={description}/></label>
     </div>
     {validation || error ? <p className="admin-notice admin-notice-error mt-4" role="alert">{validation ?? error}</p> : null}
-    <div className="agenda-form-actions sticky bottom-0 z-30 mt-5 border-t border-[var(--ds-border)] bg-white pt-4"><button className={buttonClassName({ className: 'min-h-11 px-5' })} disabled={busy} type="submit">{busy ? 'Guardando…' : kind === 'medical' ? 'Guardar cita' : 'Guardar actividad'}</button><button className={buttonClassName({ variant: 'secondary', className: 'min-h-11 px-5' })} disabled={busy} onClick={onCancel} type="button">Cancelar</button></div>
+    <div className="agenda-form-actions sticky bottom-0 z-30 mt-5 border-t border-[color:var(--ds-border)] bg-white pt-4"><button className={buttonClassName({ className: 'min-h-11 px-5' })} disabled={busy} type="submit">{busy ? 'Guardando…' : kind === 'medical' ? 'Guardar cita' : 'Guardar actividad'}</button><button className={buttonClassName({ variant: 'secondary', className: 'min-h-11 px-5' })} disabled={busy} onClick={onCancel} type="button">Cancelar</button></div>
   </form>
 }
 
@@ -125,10 +128,15 @@ export function AgendaPage() {
   const [appointmentBusy, setAppointmentBusy] = useState(false)
   const [appointmentError, setAppointmentError] = useState<string | null>(null)
   const [appointmentSuccess, setAppointmentSuccess] = useState<string | null>(null)
+  const [prefillPatient, setPrefillPatient] = useState<Patient | null>(null)
   const [entryDialog, setEntryDialog] = useState<{ kind: 'edit' | 'delete'; entry: AgendaEntry } | null>(null)
   const [entryBusy, setEntryBusy] = useState(false)
   const [entryError, setEntryError] = useState<string | null>(null)
   const [summaryId, setSummaryId] = useState<string | null>(null)
+  const [view, setView] = useClinicalViewState<AgendaView>('agenda.view', () => 'month')
+  const [detail, setDetail] = useState<AgendaEntry | null>(null)
+  const detailTrigger = useRef<HTMLButtonElement | null>(null)
+  const clock = useNowMinutes()
   const [openMenuId, setOpenMenuId] = useState<string | null>(null)
   const [menuAbove, setMenuAbove] = useState(false)
   const [pickerStep, setPickerStep] = useState<'years' | 'months' | 'days'>('days')
@@ -152,6 +160,8 @@ export function AgendaPage() {
       setDaySelected(true)
       setAppointmentKind('medical')
       setAppointmentError(null)
+      // Desde el expediente: el paciente llega solo en memoria y se usa una vez.
+      setPrefillPatient(takeClinicalViewState<Patient>('agenda.prefillPatient') ?? null)
       setAppointmentOpen(true)
       navigate(location.pathname, { replace: true, state: null })
     }, 0)
@@ -193,7 +203,9 @@ export function AgendaPage() {
   }, [openMenuId])
   const load = async (): Promise<boolean> => {
     await markClinicalQueriesStale(['agenda'])
-    return (await query.refetch()).isSuccess
+    // En semana o día se refrescan también los meses visibles (una semana puede abarcar dos meses).
+    const [main, visible] = await Promise.all([query.refetch(), timeView ? range.retry() : Promise.resolve(true)])
+    return main.isSuccess && visible
   }
 
   const selectMonth = (year: number, value: number) => {
@@ -231,6 +243,26 @@ export function AgendaPage() {
   const nextToday = todayEntries.find((entry) => entry.tipo === 'cita_medica' && entry.estado === 'programada' && (entry.hora_inicio?.slice(0, 5) ?? '') >= currentTime)
   const viewingCurrentMonth = month.year === now.getFullYear() && month.value === now.getMonth() + 1
   const monthChip = new Intl.DateTimeFormat('es-EC', { month: 'short', year: 'numeric' }).format(new Date(month.year, month.value - 1, 1))
+  // Vistas por franjas: el día seleccionado es el ancla; sin selección, hoy (mes actual) o el día 1 del mes visto.
+  const anchor = daySelected ? selectedDate : viewingCurrentMonth ? todayKey : selectedDate
+  const timeView = view === 'month' ? null : view
+  const visibleDays = timeView ? periodDays(timeView, anchor) : []
+  const range = useAgendaRange(visibleDays.length ? visibleDays : [anchor], timeView !== null)
+  const goToDate = (key: string) => {
+    setMonth({ year: Number(key.slice(0, 4)), value: Number(key.slice(5, 7)) })
+    setSelectedDate(key)
+    setDaySelected(true)
+    setPickerStep('days')
+    setAppointmentSuccess(null)
+  }
+  const changeView = (next: AgendaView) => {
+    if (next === view) return
+    if (next !== 'month') goToDate(anchor)
+    setView(next)
+  }
+  const shiftPeriod = (direction: number) => goToDate(addDays(anchor, direction * (view === 'week' ? 7 : 1)))
+  const openDetail = (entry: AgendaEntry, trigger: HTMLButtonElement) => { detailTrigger.current = trigger; setDetail(entry) }
+  const closeDetail = () => { setDetail(null); detailTrigger.current?.focus() }
   const openDatePicker = () => { setPickerYear(month.year); setYearPage(Math.floor(month.year / 12) * 12); setPickerStep('years') }
   const goToToday = () => {
     const today = new Date()
@@ -242,7 +274,7 @@ export function AgendaPage() {
   }
   const openAppointment = (date: string, trigger: HTMLButtonElement) => {
     setSelectedDate(date); setDaySelected(true); setAppointmentSuccess(null)
-    appointmentTrigger.current = trigger; setAppointmentError(null); setAppointmentKind('medical'); setAppointmentOpen(true)
+    appointmentTrigger.current = trigger; setAppointmentError(null); setAppointmentKind('medical'); setPrefillPatient(null); setAppointmentOpen(true)
   }
   const openScheduler = (event: MouseEvent<HTMLButtonElement>) => {
     const target = daySelected && selectedDate.startsWith(`${month.year}-${two(month.value)}`) ? selectedDate : viewingCurrentMonth ? todayKey : dateKey(month.year, month.value, 1)
@@ -295,22 +327,27 @@ export function AgendaPage() {
   ] as const
 
   return <div className="agenda-page agenda-tones admin-reveal space-y-5">
-    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3"><div className="min-w-0"><p className="admin-kicker">Organización clínica</p><h1 className="admin-page-title mt-2">Agenda</h1><p className="admin-body mt-1">Consulta las citas y actividades del mes{isDoctor ? ' y selecciona un día para agendar.' : '.'}</p></div>{isDoctor ? <button className={buttonClassName({ className: 'min-h-11 px-5' })} onClick={openScheduler} type="button"><CalendarPlus aria-hidden="true" size={17}/>Programar cita</button> : null}</header>
+    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3"><div className="min-w-0"><p className="admin-kicker">Organización clínica</p><h1 className="admin-page-title mt-1">Agenda</h1><p className="admin-body mt-1">Consulta las citas y actividades del mes{isDoctor ? ' y selecciona un día para agendar.' : '.'}</p></div>{isDoctor ? <button className={buttonClassName({ className: 'min-h-11 px-5' })} onClick={openScheduler} type="button"><CalendarPlus aria-hidden="true" size={17}/>Programar cita</button> : null}</header>
+    <div className="agenda-toolbar">
+      <div aria-label="Vista de la agenda" className="agenda-segmented" role="group">{([['day', 'Día'], ['week', 'Semana'], ['month', 'Mes']] as const).map(([value, label]) => <button aria-pressed={view === value} key={value} onClick={() => changeView(value)} type="button">{label}</button>)}</div>
+      {timeView ? <div className="agenda-period-nav"><button aria-label={timeView === 'week' ? 'Semana anterior' : 'Día anterior'} className="admin-secondary grid size-10 place-items-center rounded-xl" onClick={() => shiftPeriod(-1)} type="button"><ChevronLeft aria-hidden="true" size={19}/></button><button className={buttonClassName({ variant: 'secondary', className: 'min-h-10 px-4' })} onClick={() => goToDate(todayKey)} type="button">{timeView === 'week' ? 'Esta semana' : 'Hoy'}</button><button aria-label={timeView === 'week' ? 'Semana siguiente' : 'Día siguiente'} className="admin-secondary grid size-10 place-items-center rounded-xl" onClick={() => shiftPeriod(1)} type="button"><ChevronRight aria-hidden="true" size={19}/></button><p aria-live="polite" className="agenda-period-label">{periodLabel(visibleDays)}</p></div> : null}
+    </div>
     {state.kind === 'ready' && query.isFetching ? <p className="agenda-sync admin-muted text-sm" role="status"><span aria-hidden="true" className="admin-spinner"/>Actualizando agenda…</p> : null}
     {state.kind === 'ready' && query.isError ? <p className="admin-notice admin-notice-error" role="alert">No fue posible actualizar la agenda. <button className="dashboard-retry" onClick={() => { void load() }} type="button">Reintentar</button></p> : null}
     {appointmentSuccess ? <p className="admin-success agenda-success rounded-xl p-4 text-sm" role="status"><CalendarCheck2 aria-hidden="true" className="shrink-0" size={18}/>{appointmentSuccess}</p> : null}
-    {appointmentOpen ? <AccessibleDialog busy={appointmentBusy} description="Los cruces de horario se validan al guardar." onClose={closeAppointment} title={appointmentKind === 'medical' ? 'Agendar cita médica' : 'Agendar actividad personal'} titleId="agenda-appointment-title"><AgendaForm busy={appointmentBusy} date={selectedDate} error={appointmentError} onCancel={closeAppointment} onKindChange={(next) => { setAppointmentKind(next); setAppointmentError(null) }} onSave={(choice) => { void saveAppointment(choice) }}/></AccessibleDialog> : null}
+    {appointmentOpen ? <AccessibleDialog busy={appointmentBusy} description="Los cruces de horario se validan al guardar." onClose={closeAppointment} title={appointmentKind === 'medical' ? 'Agendar cita médica' : 'Agendar actividad personal'} titleId="agenda-appointment-title"><AgendaForm busy={appointmentBusy} date={selectedDate} initialPatient={prefillPatient} error={appointmentError} onCancel={closeAppointment} onKindChange={(next) => { setAppointmentKind(next); setAppointmentError(null) }} onSave={(choice) => { void saveAppointment(choice) }}/></AccessibleDialog> : null}
     {entryDialog ? <AccessibleDialog busy={entryBusy} compact={entryDialog.kind === 'delete'} onClose={() => { if (!entryBusy) { setEntryDialog(null); setEntryError(null) } }} title={entryDialog.kind === 'edit' ? 'Editar registro de agenda' : 'Eliminar registro'} titleId="agenda-entry-dialog-title"><AgendaEntryDialog busy={entryBusy} entry={entryDialog.entry} error={entryError} kind={entryDialog.kind} onCancel={() => { setEntryDialog(null); setEntryError(null) }} onSave={(values) => { void saveEntryAction(values) }}/></AccessibleDialog> : null}
+    {detail ? <AccessibleDialog onClose={closeDetail} title="Detalle del registro" titleId="agenda-detail-title"><AgendaEntryDetail canManage={isDoctor} entry={detail} onDelete={() => { setDetail(null); setEntryError(null); setEntryDialog({ kind: 'delete', entry: detail }) }} onEdit={() => { setDetail(null); setEntryError(null); setEntryDialog({ kind: 'edit', entry: detail }) }}/></AccessibleDialog> : null}
     {summaryId ? <AccessibleDialog onClose={() => { setSummaryId(null); summaryTrigger.current?.focus() }} title="Resumen de cita" titleId="agenda-summary-title"><AppointmentSummary id={summaryId}/></AccessibleDialog> : null}
     <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
       <div className="grid min-w-0 items-start gap-5 md:grid-cols-[minmax(0,400px)_minmax(0,1fr)] xl:sticky xl:top-6 xl:grid-cols-1" ref={sideColumn}>
       <section aria-label={`Calendario de ${monthLabel}`} className="agenda-card admin-surface w-full min-w-0 p-4 sm:p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-3"><button aria-label="Abrir selector de año, mes y día" className="agenda-icon-button shrink-0" onClick={openDatePicker} type="button"><CalendarDays aria-hidden="true" size={21}/></button><div className="min-w-0"><h2 className="text-lg font-bold capitalize text-ink-950"><button aria-label={`${pickerTitle}: seleccionar año y mes`} className="inline-flex items-center gap-1 rounded-lg text-left hover:text-clinic-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clinic-600" onClick={openDatePicker} type="button">{pickerTitle}<ChevronDown aria-hidden="true" className="shrink-0 text-clinic-600" size={16}/></button></h2><p className="text-xs font-medium text-[var(--ds-text-meta)]">Año → Mes → Días</p></div></div>
+          <div className="flex min-w-0 items-center gap-3"><button aria-label="Abrir selector de año, mes y día" className="agenda-icon-button shrink-0" onClick={openDatePicker} type="button"><CalendarDays aria-hidden="true" size={21}/></button><div className="min-w-0"><h2 className="text-lg font-bold capitalize text-ink-950"><button aria-label={`${pickerTitle}: seleccionar año y mes`} className="inline-flex items-center gap-1 rounded-lg text-left hover:text-clinic-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clinic-600" onClick={openDatePicker} type="button">{pickerTitle}<ChevronDown aria-hidden="true" className="shrink-0 text-clinic-600" size={16}/></button></h2><p className="text-xs font-medium text-[color:var(--ds-text-meta)]">Año → Mes → Días</p></div></div>
           <div className="flex shrink-0 items-center gap-1.5"><button aria-label="Mes anterior" className="admin-secondary grid size-10 place-items-center rounded-xl" onClick={() => shiftMonth(-1)} type="button"><ChevronLeft aria-hidden="true" size={19}/></button><button aria-label="Mes siguiente" className="admin-secondary grid size-10 place-items-center rounded-xl" onClick={() => shiftMonth(1)} type="button"><ChevronRight aria-hidden="true" size={19}/></button></div>
         </div>
         {pickerStep === 'years' ? <div aria-label="Seleccionar año" className="agenda-view-enter space-y-4">
-          <div className="flex items-center justify-between text-sm font-semibold text-[var(--ds-text-secondary)]"><button aria-label="Años anteriores" className="admin-secondary grid size-9 place-items-center rounded-lg" onClick={() => setYearPage((year) => year - 12)} type="button"><ChevronLeft aria-hidden="true" size={17}/></button><span>{yearPage}–{yearPage + 11}</span><button aria-label="Años siguientes" className="admin-secondary grid size-9 place-items-center rounded-lg" onClick={() => setYearPage((year) => year + 12)} type="button"><ChevronRight aria-hidden="true" size={17}/></button></div>
+          <div className="flex items-center justify-between text-sm font-semibold text-[color:var(--ds-text-secondary)]"><button aria-label="Años anteriores" className="admin-secondary grid size-9 place-items-center rounded-lg" onClick={() => setYearPage((year) => year - 12)} type="button"><ChevronLeft aria-hidden="true" size={17}/></button><span>{yearPage}–{yearPage + 11}</span><button aria-label="Años siguientes" className="admin-secondary grid size-9 place-items-center rounded-lg" onClick={() => setYearPage((year) => year + 12)} type="button"><ChevronRight aria-hidden="true" size={17}/></button></div>
           <div className="grid grid-cols-4 gap-x-1 gap-y-3 py-1">{Array.from({ length: 12 }, (_, index) => yearPage + index).map((year) => <button aria-pressed={year === pickerYear} className="agenda-picker-choice grid min-h-16 place-items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clinic-600" key={year} onClick={() => { setPickerYear(year); setPickerStep('months') }} type="button"><span className={`grid size-16 place-items-center rounded-full text-sm font-semibold transition-colors ${year === pickerYear ? 'bg-clinic-600 text-white' : year === now.getFullYear() ? 'text-clinic-700 ring-1 ring-clinic-200 hover:bg-clinic-50' : 'text-ink-950 hover:bg-clinic-50'}`}>{year}</span></button>)}</div>
           <button className="text-sm font-semibold text-clinic-700 hover:underline" onClick={() => setPickerStep('days')} type="button">Volver al calendario</button>
         </div> : pickerStep === 'months' ? <div aria-label="Seleccionar mes" className="agenda-view-enter space-y-4" key={`months-${pickerYear}`}>
@@ -330,10 +367,10 @@ export function AgendaPage() {
             const records = state.kind === 'ready' ? state.entries.filter((entry) => entry.fecha?.slice(0, 10) === key) : []
             const active = daySelected && selectedDate === key
             const today = key === todayKey
-            return <button aria-label={`Seleccionar ${day} de ${monthLabel}${records.length ? `, ${records.length} ${records.length === 1 ? 'registro' : 'registros'}` : ''}`} aria-current={today ? 'date' : undefined} aria-pressed={active} className={`agenda-day relative min-h-[46px] rounded-xl border p-1 text-center${active ? ' is-active' : today ? ' is-today' : ''}${records.length ? ' has-records' : ''}`} key={key} onClick={(event) => { setSelectedDate(key); setDaySelected(true); setAppointmentSuccess(null); if (isDoctor) openAppointment(key, event.currentTarget) }} type="button"><span className="agenda-day-number">{day}</span>{records.length ? <span aria-hidden="true" className="agenda-day-dots">{records.slice(0, 3).map((record) => <i data-agenda-tone={entryTone(record)} key={record.id}/>)}{records.length > 3 ? <b>+</b> : null}</span> : null}</button>
+            return <button aria-label={`Seleccionar ${day} de ${monthLabel}${records.length ? `, ${records.length} ${records.length === 1 ? 'registro' : 'registros'}` : ''}`} aria-current={today ? 'date' : undefined} aria-pressed={active} className={`agenda-day relative min-h-[46px] rounded-xl border p-1 text-center${active ? ' is-active' : today ? ' is-today' : ''}${records.length ? ' has-records' : ''}`} key={key} onClick={(event) => { if (timeView) { goToDate(key); return } setSelectedDate(key); setDaySelected(true); setAppointmentSuccess(null); if (isDoctor) openAppointment(key, event.currentTarget) }} type="button"><span className="agenda-day-number">{day}</span>{records.length ? <span aria-hidden="true" className="agenda-day-dots">{records.slice(0, 3).map((record) => <i data-agenda-tone={entryTone(record)} key={record.id}/>)}{records.length > 3 ? <b>+</b> : null}</span> : null}</button>
           })}
         </div>}
-        {pickerStep === 'days' ? <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ds-border)] pt-3 text-xs text-[var(--ds-text-secondary)]"><span className="flex flex-wrap items-center gap-x-3 gap-y-1"><span className="flex items-center gap-1.5"><span aria-hidden="true" className="agenda-legend-dot"/>Día con registros</span><span className="flex items-center gap-1.5"><span aria-hidden="true" className="agenda-legend-today"/>Hoy</span></span><button className="rounded-lg px-2 py-1 font-semibold text-clinic-700 hover:bg-clinic-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clinic-600" onClick={goToToday} type="button">Ir a hoy</button></div> : null}
+        {pickerStep === 'days' ? <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[color:var(--ds-border)] pt-3 text-xs text-[color:var(--ds-text-secondary)]"><span className="flex flex-wrap items-center gap-x-3 gap-y-1"><span className="flex items-center gap-1.5"><span aria-hidden="true" className="agenda-legend-dot"/>Día con registros</span><span className="flex items-center gap-1.5"><span aria-hidden="true" className="agenda-legend-today"/>Hoy</span></span><button className="rounded-lg px-2 py-1 font-semibold text-clinic-700 hover:bg-clinic-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clinic-600" onClick={goToToday} type="button">Ir a hoy</button></div> : null}
       </section>
       <section aria-labelledby="agenda-summary-heading" className="agenda-card admin-surface min-w-0 p-4 sm:p-5">
         <div className="flex items-center justify-between gap-2"><h2 className="text-base font-bold text-ink-950" id="agenda-summary-heading">Resumen del mes</h2><span className="agenda-chip capitalize">{monthChip}</span></div>
@@ -341,11 +378,14 @@ export function AgendaPage() {
         {viewingCurrentMonth && state.kind === 'ready' ? <p className="agenda-today-line"><Clock3 aria-hidden="true" className="shrink-0 text-clinic-600" size={16}/><span>Hoy: <strong>{todayEntries.length} {todayEntries.length === 1 ? 'registro' : 'registros'} en agenda</strong>{nextToday ? <> · próxima cita a las <strong>{nextToday.hora_inicio?.slice(0, 5)}</strong></> : todayEntries.length ? ' · sin citas pendientes por atender' : ''}</span></p> : null}
       </section>
       </div>
-      <section aria-label="Registros agendados" className="agenda-card admin-surface flex min-w-0 flex-col p-4 sm:p-5 xl:h-[var(--agenda-panel-height)] xl:overflow-hidden" ref={recordsCard} style={panelHeight === null ? undefined : { '--agenda-panel-height': `${panelHeight}px` } as CSSProperties}>
+      {timeView ? <section aria-label={timeView === 'week' ? 'Agenda semanal' : 'Agenda diaria'} className="agenda-card admin-surface max-md:order-first flex min-w-0 flex-col gap-3 p-4 sm:p-5 xl:h-[var(--agenda-panel-height)] xl:overflow-hidden" ref={recordsCard} style={panelHeight === null ? undefined : { '--agenda-panel-height': `${panelHeight}px` } as CSSProperties}>
+        <div className="flex shrink-0 flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h2 className="text-xl font-bold text-ink-950 sm:text-2xl">{timeView === 'week' ? 'Semana' : 'Día'}</h2><p className="admin-muted mt-1 text-sm first-letter:uppercase">{periodLabel(visibleDays)}{visibleDays.every((day) => range.status[day] === 'ready') ? ` · ${range.entries.length} ${range.entries.length === 1 ? 'registro' : 'registros'}` : ''}</p></div>{range.fetching ? <p className="agenda-sync admin-muted text-sm" role="status"><span aria-hidden="true" className="admin-spinner"/>Actualizando…</p> : null}</div>
+        <div className="agenda-view-enter flex min-h-0 flex-1 flex-col" key={`${timeView}-${visibleDays[0]}`}><AgendaTimeGrid canSchedule={isDoctor} days={visibleDays} entries={range.entries} nowMinutes={clock.minutes} onOpenEntry={openDetail} onRetry={() => { void range.retry() }} onSchedule={(date, trigger) => openAppointment(date, trigger)} status={range.status} todayKey={todayKey} view={timeView}/></div>
+      </section> : <section aria-label="Registros agendados" className="agenda-card admin-surface flex min-w-0 flex-col p-4 sm:p-5 xl:h-[var(--agenda-panel-height)] xl:overflow-hidden" ref={recordsCard} style={panelHeight === null ? undefined : { '--agenda-panel-height': `${panelHeight}px` } as CSSProperties}>
         <div className="flex shrink-0 flex-wrap items-start justify-between gap-3"><div><h2 className="text-xl font-bold text-ink-950 sm:text-2xl">Registros del mes</h2>{state.kind === 'ready' ? <p className="admin-muted mt-1 text-sm">{monthEntries.length} {monthEntries.length === 1 ? 'registro agendado' : 'registros agendados'}</p> : null}</div><span className="agenda-chip agenda-chip-lg capitalize">{monthChip}</span></div>
         <div aria-label="Lista de registros del mes" className="agenda-records min-h-0 xl:mt-3 xl:flex-1 xl:overflow-y-auto xl:overscroll-contain xl:pr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clinic-600" ref={recordsList} role="region" tabIndex={groupedEntries.length ? 0 : -1}>
         {state.kind === 'loading' ? <LoadingState label="Cargando agenda…" rows={5}/> : state.kind === 'error' ? <div className="mt-5"><ErrorState description={state.message} onRetry={() => { void load() }}/></div> : <div ref={recordsContent}>
-          {groupedEntries.length === 0 ? <div className="agenda-empty mt-5"><span className="admin-module-icon size-12 rounded-[14px]"><CalendarDays aria-hidden="true" size={22}/></span><div><p className="admin-muted text-sm">No hay registros agendados para este mes.</p>{isDoctor ? <p className="mt-1 text-sm text-[var(--ds-text-meta)]">Selecciona un día del calendario o usa «Programar cita».</p> : null}</div></div> : <div className="mt-4 space-y-4">{groupedEntries.map((group) => <div className="agenda-group" data-today={group.date === todayKey} key={group.date}>
+          {groupedEntries.length === 0 ? <div className="agenda-empty mt-5"><span className="admin-module-icon size-12 rounded-[14px]"><CalendarDays aria-hidden="true" size={22}/></span><div><p className="admin-muted text-sm">No hay registros agendados para este mes.</p>{isDoctor ? <p className="mt-1 text-sm text-[color:var(--ds-text-meta)]">Selecciona un día del calendario o usa «Programar cita».</p> : null}</div></div> : <div className="mt-4 space-y-4">{groupedEntries.map((group) => <div className="agenda-group" data-today={group.date === todayKey} key={group.date}>
             <div className="agenda-group-head"><div className="flex min-w-0 items-center gap-3"><span aria-hidden="true" className="agenda-group-day">{Number(group.date.slice(8, 10))}</span><div className="min-w-0"><p className="agenda-group-weekday">{weekdayOf(group.date)}{group.date === todayKey ? <span className="agenda-today-badge">Hoy</span> : null}</p><h3 className="text-sm font-bold text-ink-950">{formatDate(group.date)}</h3></div></div><span className="admin-muted text-sm">{group.entries.length} {group.entries.length === 1 ? 'registro' : 'registros'}</span></div>
             <ul className="agenda-entries">{group.entries.map((entry) => {
               const tone = entryTone(entry)
@@ -355,12 +395,12 @@ export function AgendaPage() {
               <time className="agenda-entry-time">{entry.hora_inicio?.slice(0, 5) ?? 'Hora no disponible'}{entry.hora_fin ? <><span className="agenda-entry-sep"> – </span><span className="agenda-entry-end">{entry.hora_fin.slice(0, 5)}</span></> : null}</time>
               <div className="agenda-entry-body"><p className="agenda-entry-type"><TypeIcon aria-hidden="true" size={13}/>{typeLabel(entry)}{minutes ? <span className="agenda-entry-duration"> · {formatDuration(minutes)}</span> : null}</p><p className="mt-0.5 break-words text-sm font-semibold text-ink-950">{entry.descripcion || (entry.tipo === 'cita_medica' ? entry.paciente?.nombres ?? entry.nombre_reserva ?? 'Cita médica' : 'Actividad personal')}</p>{entry.paciente || entry.nombre_reserva ? <p className="admin-muted mt-0.5 break-words text-sm">{entry.paciente?.nombres ?? entry.nombre_reserva}{entry.paciente?.codigo_paciente ? <span className="agenda-entry-code"> · {entry.paciente.codigo_paciente}</span> : null}{!entry.paciente_id ? ' · Reserva sin registro' : ''}</p> : null}</div>
               {entry.estado || (academicEnabled && entry.tipo === 'cita_medica' && entry.paciente_id) ? <div className="agenda-entry-status">{entry.estado ? <span aria-label={`Estado: ${entry.estado}`} className={`admin-pill admin-pill-dot admin-pill-${appointmentStatusTones[entry.estado]} capitalize`}>{entry.estado}</span> : null}{academicEnabled && entry.tipo === 'cita_medica' && entry.paciente_id ? <button className="admin-secondary min-h-10 rounded-lg px-3 text-sm font-semibold" onClick={(event) => { summaryTrigger.current = event.currentTarget; setSummaryId(entry.id) }} type="button">Consultar resumen de cita</button> : null}</div> : null}
-              {isDoctor ? <div className="agenda-entry-menu relative" data-entry-menu><button aria-expanded={openMenuId === entry.id} aria-label={`Más opciones para ${entry.descripcion || entry.paciente?.nombres || entry.nombre_reserva || 'registro'}`} className="admin-ghost grid size-10 place-items-center rounded-xl" onClick={(event) => { if (openMenuId === entry.id) { setOpenMenuId(null); return } const bottom = Math.min(recordsList.current?.getBoundingClientRect().bottom ?? window.innerHeight, window.innerHeight); setMenuAbove(bottom - event.currentTarget.getBoundingClientRect().bottom < 110); setOpenMenuId(entry.id) }} type="button"><MoreVertical aria-hidden="true" size={18}/></button>{openMenuId === entry.id ? <div className={`agenda-menu absolute right-0 z-10 min-w-40 rounded-xl border border-[var(--ds-border)] bg-white p-1 shadow-lg ${menuAbove ? 'bottom-full mb-1' : 'top-full mt-1'}`}><button className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-ink-950 hover:bg-sky-50" onClick={() => { setOpenMenuId(null); setEntryError(null); setEntryDialog({ kind: 'edit', entry }) }} type="button"><Pencil aria-hidden="true" className="text-clinic-600" size={15}/>Editar</button><button className="admin-danger-ghost flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium" onClick={() => { setOpenMenuId(null); setEntryError(null); setEntryDialog({ kind: 'delete', entry }) }} type="button"><Trash2 aria-hidden="true" size={15}/>Eliminar</button></div> : null}</div> : null}
+              {isDoctor ? <div className="agenda-entry-menu relative" data-entry-menu><button aria-expanded={openMenuId === entry.id} aria-label={`Más opciones para ${entry.descripcion || entry.paciente?.nombres || entry.nombre_reserva || 'registro'}`} className="admin-ghost grid size-10 place-items-center rounded-xl" onClick={(event) => { if (openMenuId === entry.id) { setOpenMenuId(null); return } const bottom = Math.min(recordsList.current?.getBoundingClientRect().bottom ?? window.innerHeight, window.innerHeight); setMenuAbove(bottom - event.currentTarget.getBoundingClientRect().bottom < 110); setOpenMenuId(entry.id) }} type="button"><MoreVertical aria-hidden="true" size={18}/></button>{openMenuId === entry.id ? <div className={`agenda-menu absolute right-0 z-10 min-w-40 rounded-xl border border-[color:var(--ds-border)] bg-white p-1 shadow-lg ${menuAbove ? 'bottom-full mb-1' : 'top-full mt-1'}`}><button className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-ink-950 hover:bg-sky-50" onClick={() => { setOpenMenuId(null); setEntryError(null); setEntryDialog({ kind: 'edit', entry }) }} type="button"><Pencil aria-hidden="true" className="text-clinic-600" size={15}/>Editar</button><button className="admin-danger-ghost flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium" onClick={() => { setOpenMenuId(null); setEntryError(null); setEntryDialog({ kind: 'delete', entry }) }} type="button"><Trash2 aria-hidden="true" size={15}/>Eliminar</button></div> : null}</div> : null}
             </li>})}</ul>
           </div>)}</div>}
         </div>}
         </div>
-      </section>
+      </section>}
     </div>
   </div>
 }

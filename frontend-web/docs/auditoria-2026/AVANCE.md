@@ -79,4 +79,128 @@ Cierre: [etapa4/4.2/CIERRE.md](etapa4/4.2/CIERRE.md). **Etapa 4.2 CERRADA.** La 
   - regresión general 35/36 (la falla es preexistente: Reportes a 375 px).
 - **Limitaciones del backend:** sin superficies dentales (no se simulan), diagnósticos solo desde las citas, actividades filtrables solo por código.
 
-Cierres: [etapa4/4.3/CIERRE.md](etapa4/4.3/CIERRE.md) · [etapa4/4.4/CIERRE.md](etapa4/4.4/CIERRE.md). La Etapa 4.5 no se inicia sin autorización.
+Cierres: [etapa4/4.3/CIERRE.md](etapa4/4.3/CIERRE.md) · [etapa4/4.4/CIERRE.md](etapa4/4.4/CIERRE.md).
+
+### Verificación final y cierre definitivo del Bloque A (01-12-2026)
+
+La sesión anterior se cortó con el código terminado (ya incorporado en `f6987fa`) y dos marcadores sin rellenar en el cierre 4.4. Se reanudó comprobando el estado real del repositorio y de los procesos, y se reactivó el entorno aislado.
+
+- **Odontograma:**
+  - una pieza guardada sin observación (`null` en Laravel) sigue editable tras recargar; verificado en Vitest, en E2E y en Chrome real;
+  - **modificaciones simultáneas:** el backend aplica «última escritura gana», sin versión. El frontend ya abortaba si el odontograma cambió desde la carga; ahora lo explica con un mensaje propio y conserva los cambios locales. Se probó con una segunda sesión real. El riesgo residual de milisegundos corresponde al backend (se recomienda 409 con `updated_at` o un `PATCH` por pieza).
+- **Diálogos:**
+  - corregido: Tab ya no se escapa del modal cuando el foco quedó fuera del panel, y `tabindex="0"` cuenta en el ciclo;
+  - en Chrome real se verificaron la superposición, Escape capa a capa, Tab y Mayús+Tab, el retorno del foco y la protección de cambios sin guardar.
+- **Actividades:** corregido que, tras una caída de red, «Reintentar» del total dejara el listado en error. Ahora cualquier «Reintentar» recupera todo lo que falló.
+- **Guiones E2E actualizados** (no eran defectos de la aplicación):
+  - `pacientes.e2e.cjs` seguía esperando `window.confirm`, que se sustituyó en la 4.3;
+  - se reemplazaron esperas fijas y dependientes de la fecha;
+  - la nueva comprobación del odontograma es idempotente.
+- **Resultados:**
+  - Vitest **609/609** ×2 (588 de la línea base + 21);
+  - lint y tsc 0, build OK;
+  - E2E: clínico **34/34** ×2, Actividades **23/23** ×2, Pacientes **43/43** ×2;
+  - Axe **84/84**;
+  - regresión 35/36 (preexistente: Reportes a 375 px).
+
+  Evidencias en [etapa4/verificacion-2026-12-01/](etapa4/verificacion-2026-12-01/).
+- **Seguridad:** barreras E2E de PostgreSQL, FTP y Brevo conservadas y revalidadas. La revisión de credenciales versionadas, hecha en solo lectura y sin imprimir valores, deja `frontend-web` limpio. Hay contraseñas literales en una guía del backend (`practica-eventos-cita-medica.md`) que deben **rotarse**, además de hallazgos menores: [etapa4/VERIFICACION_CREDENCIALES.md](etapa4/VERIFICACION_CREDENCIALES.md).
+- **Ámbito:** backend original sin cambios. Sin commits, push ni cambios de rama. Hay 8 archivos de código y pruebas pendientes de revisión, más la documentación.
+
+**Etapas 4.3 y 4.4 CERRADAS** (aprobadas en el Bloque B).
+
+## Bloque B — Etapas 4.5, 4.6 y 4.7: COMPLETADAS (01-12-2026) · Etapa 4 terminada
+
+- **Fase previa (4.3/4.4):**
+  - la falla de Actividades se explicó por su causa real (el mes en curso sin datos y un guion dependiente de la fecha);
+  - el concurrente del odontograma queda documentado como **preventivo, no atómico**;
+  - `f6987fa` se verificó (226 archivos, todos dentro de `frontend-web`, sin secretos);
+  - los guiones E2E ahora terminan con **código 1 ante cualquier fallo**.
+- **4.5 · Caja y Reportes** ([cierre](etapa4/4.5/CIERRE.md)):
+  - **Caja:** filtros por tipo y buscador sobre el período completo, subtotal de la vista separado de los totales del servidor, recuentos, distribución, CSV y avisos que se pueden cerrar. Se corrigió un contraste de 4,28:1.
+  - **Reportes:** alcance global o anual, columnas mensuales SVG propias (sin dependencias) con detalle por teclado, comparación con el año anterior, citas por estado, barras por actividad, CSV con protección contra fórmulas e impresión.
+  - Corrige la falla preexistente de Axe a 375 px.
+  - E2E 46/46 ×2.
+- **4.6 · Servicios, Usuarios y Configuración** ([cierre](etapa4/4.6/CIERRE.md)):
+  - **Servicios:** catálogo en tarjetas con filtros y alta o edición en un diálogo con validación y protección de cambios.
+  - **Usuarios:** tabla de personas con rol y estado diferenciados.
+  - **Auditoría:** búsqueda y filtro por módulo.
+  - E2E 50/50 ×2: incluye la contraseña verificada por la respuesta del backend y 403 reales a la asistente.
+- **4.7 · Consistencia** ([cierre](etapa4/4.7/CIERRE.md)):
+  - último `window.confirm` eliminado (se conserva `beforeunload`);
+  - 38 colores sueltos sustituidos por tokens;
+  - encabezados unificados y pruebas de protección.
+- **Resultados finales:**
+  - Vitest **642/642** ×2 con el código definitivo (588 de la línea base + 54 nuevas; antes de la ronda final, 639/639 ×3);
+  - lint y tsc 0, build OK (CSS global 98,89 kB);
+  - E2E: clínico 34/34, Actividades 23/23, Pacientes 43/43, Caja y Reportes **51/51 ×2**, Administración 50/50 ×2;
+  - capturas 84/84 + 38/38, regresión **36/36**.
+- **Pendientes:**
+  - **rotar** las credenciales literales de la guía del backend (C-1);
+  - `react-router-dom`: 2 avisos altos evaluados; no son explotables en esta SPA (sin SSR ni modo *framework*) y hay un parche compatible (7.18.5 o posterior), así que se deja para la **Etapa 6**;
+  - dependencias del backend documentadas;
+  - Claude in Chrome no estuvo disponible (página de error con el servidor local y, después, extensión no conectada); se usó Playwright sobre Chrome.
+- **Ronda de cierre (01-12-2026, tarde):**
+  - comparación anual emparejada por **número de mes** (tabla y CSV) y meses ordenados;
+  - 3 pruebas de casos límite: negativos, año vacío y error del año anterior;
+  - **PDF real** de impresión verificado (4 páginas, sin navegación ni recortes);
+  - CSV anual igual a la API mes a mes;
+  - panel de distribución de Caja con leyenda e indicadores compactos en móvil;
+  - corregida la lentitud de Servicios (tarjeta memoizada) que hacía fallar de forma intermitente una prueba original.
+  - Evidencias: [etapa4/verificacion-cierre-bloque-b/](etapa4/verificacion-cierre-bloque-b/).
+- **Ronda final de la 4.5 (01-12-2026)** ([§7 del cierre](etapa4/4.5/CIERRE.md)):
+  - el reporte anual solo se presenta como completo con los 12 meses sin repetir; si no, avisa de los meses que faltan, marca los totales como «(parcial)» y no calcula la variación;
+  - «Imprimir» espera a todas las consultas visibles y, si hay reportes fallidos o incompletos, lo avisa antes con un diálogo accesible; el aviso también sale en papel;
+  - +3 pruebas Vitest y +3 comprobaciones E2E;
+  - resultados: lint y tsc 0, build OK, Vitest **642/642** ×2, Caja y Reportes **51/51** ×2, regresión **36/36**;
+  - 4.6 y 4.7 siguen vigentes (ningún archivo suyo cambió); constan en el §7 de cada cierre;
+  - evidencias: [etapa4/verificacion-cierre-bloque-b/ronda-final/](etapa4/verificacion-cierre-bloque-b/ronda-final/).
+- **Respaldo:** `respaldos-frontend-web/2026-12-01-post-etapa4.7` (SHA-256), fuera del repositorio. Es anterior a la ronda de cierre y a la ronda final; los cambios de ambas están en el árbol de trabajo.
+
+Sin commits, push ni cambios de rama.
+
+## Etapa 5 — Funcionalidades avanzadas y productividad clínica: COMPLETADA (01-12-2026)
+
+Autorizada tras aprobar el cierre de la Etapa 4. Cierre completo: [etapa5/CIERRE_ETAPA_5.md](etapa5/CIERRE_ETAPA_5.md). Propuestas de backend: [etapa5/PROPUESTAS_5.6.md](etapa5/PROPUESTAS_5.6.md).
+
+- **Respaldo previo:** `respaldos-frontend-web/2026-12-01-pre-etapa5`, verificado con SHA-256.
+  - Se retiró la contraseña literal de QA de `etapa2/resultados/verify.cjs`.
+  - El valor sigue en el historial de Git: conviene rotarla.
+- **5.1 Agenda:**
+  - vistas Día y Semana por franjas horarias junto a la mensual original;
+  - una semana entre meses o años consulta cada mes una sola vez (caché compartida) y refresca ambos tras escribir;
+  - los días sin consultar nunca se muestran libres;
+  - indicador de hora actual, detalle accesible y «+» por día;
+  - sin horarios inventados ni arrastrar y soltar.
+- **5.2 Buscador global (Ctrl + K):**
+  - módulos, acciones y pacientes, con espera y cancelación;
+  - permisos por rol;
+  - nada en el almacenamiento del navegador;
+  - las acciones solo abren formularios existentes.
+- **5.3 Resumen del paciente:**
+  - estado del expediente, citas, diagnósticos, actividades y línea de tiempo;
+  - dos fases de carga;
+  - distingue no registrado, no disponible y error.
+- **5.4 Productividad:**
+  - programar cita desde el expediente con el paciente ya seleccionado (en memoria);
+  - «Ver en agenda»;
+  - accesos al expediente desde la Agenda, Citas médicas, Actividades y el Dashboard.
+- **5.5 Impresión:**
+  - vista previa A4 con selección de secciones; solo consulta lo que se marca;
+  - contacto y evidencias desmarcados por defecto, y sin imágenes;
+  - aviso impreso si hay secciones incompletas;
+  - sin firma ni sello;
+  - PDF real verificado.
+- **5.6:** mejoras pequeñas implementadas y 8 propuestas que requieren backend, documentadas aparte.
+- **Resultados (código definitivo):**
+  - lint y tsc 0, build OK (sin dependencias nuevas; JS principal 459,5 kB, +12,7 kB);
+  - Vitest **676/676** ×2 (642 de la línea base intactas + 34 nuevas);
+  - E2E: clínico 34/34, Actividades 23/23, Pacientes 43/43, Caja y Reportes 51/51, Administración 50/50, regresión 36/36, **Etapa 5 50/50 ×2**;
+  - Axe 0 y sin desbordamiento en 6 anchos.
+- **Transparencia:**
+  - dos ejecuciones de Vitest con fallos intermitentes por carga externa del equipo (pruebas de la línea base que pasan aisladas);
+  - un primer intento E2E de 48/49 por una espera del guion.
+  - Las dos situaciones se documentan con sus evidencias.
+- **Respaldo posterior:** `respaldos-frontend-web/2026-12-01-post-etapa5` (SHA-256).
+
+Sin commits, push ni cambios de rama. **La Etapa 6 no se inicia sin autorización.**

@@ -61,6 +61,33 @@ describe('Etapa 4.3 · confirmación compartida', () => {
     fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Eliminar' }))
     await waitFor(() => expect(onResult).toHaveBeenCalledWith(true))
   })
+
+  it('atrapa Tab en el diálogo superior (también con el foco fuera del panel) y devuelve el foco al cerrar cada capa', async () => {
+    // jsdom no calcula el diseño: se simula que los controles son visibles.
+    vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([{}] as unknown as DOMRectList)
+    render(<Harness onResult={vi.fn()}/>)
+    const opener = screen.getByRole('button', { name: 'Abrir formulario' })
+    opener.focus(); fireEvent.click(opener)
+    const form = screen.getByRole('dialog', { name: 'Formulario' })
+    const trigger = within(form).getByRole('button', { name: 'Eliminar' })
+    trigger.focus(); fireEvent.click(trigger)
+    const confirmation = screen.getByRole('alertdialog', { name: '¿Eliminar registro?' })
+    const [first, ...rest] = within(confirmation).getAllByRole('button')
+    const last = rest[rest.length - 1]
+    last.focus(); fireEvent.keyDown(document, { key: 'Tab' })
+    expect(first).toHaveFocus()
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true })
+    expect(last).toHaveFocus()
+    ;(document.activeElement as HTMLElement).blur()
+    fireEvent.keyDown(document, { key: 'Tab' })
+    expect(confirmation).toContainElement(document.activeElement as HTMLElement)
+    fireEvent.keyDown(document, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(trigger).toHaveFocus()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(opener).toHaveFocus()
+  })
 })
 
 describe('Etapa 4.3 · odontograma', () => {
@@ -75,6 +102,22 @@ describe('Etapa 4.3 · odontograma', () => {
     expect(screen.getByRole('radio', { name: 'Caries' })).toBeChecked()
     expect(screen.getByRole('radio', { name: 'Caries' })).toBeEnabled()
     expect(screen.getByRole('button', { name: 'Pieza 16' })).toHaveAccessibleDescription('Caries')
+  })
+  it('no sobrescribe una pieza guardada por otra persona: avisa del conflicto y conserva los cambios locales', async () => {
+    const loaded = { frontend_web_v1: { teeth: { '16': { condition: 'caries', note: null } } } }
+    const remote = { frontend_web_v1: { teeth: { '16': { condition: 'caries', note: null }, '21': { condition: 'ausente', note: 'Otra profesional' } } } }
+    vi.mocked(getOdontogram).mockResolvedValueOnce({ id: 'o', paciente_id: patientId, datos: loaded }).mockResolvedValueOnce({ id: 'o', paciente_id: patientId, datos: remote })
+    withRole(<OdontogramPreview/>)
+    expect(await screen.findByText('1 pieza marcada')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Pieza 11' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Restauración' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar odontograma' }))
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Otra persona modificó este odontograma')
+    expect(alert).toHaveTextContent('Tus cambios siguen disponibles')
+    expect(saveOdontogram).not.toHaveBeenCalled()
+    expect(screen.getByRole('radio', { name: 'Restauración' })).toBeChecked()
+    expect(screen.getByRole('button', { name: 'Guardar odontograma' })).toBeEnabled()
   })
 
   it('nombra la pieza según la numeración FDI y permite recorrerla con el teclado', async () => {

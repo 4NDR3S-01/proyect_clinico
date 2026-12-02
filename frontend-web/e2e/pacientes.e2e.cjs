@@ -91,10 +91,11 @@ async function main() {
   page.on('request', (r) => { if (r.method() === 'POST' && r.url().endsWith('/api/pacientes')) posts += 1 })
   const save = dialog.getByRole('button', { name: 'Guardar paciente' })
   await save.dblclick()
-  await page.getByText('Paciente registrado correctamente.').or(page.getByText(/registrado/i)).first().waitFor()
+  // Se espera el cierre real del diálogo (fin del POST): /registrado/i coincidía antes con otros textos de la página.
+  await dialog.waitFor({ state: 'hidden', timeout: 20000 })
   await settle(page)
   check('doble clic: un solo POST /pacientes', posts === 1, { posts })
-  check('registro exitoso: aviso, diálogo cerrado y foco en el disparador', !(await dialog.isVisible()) && await trigger.evaluate((el) => el === document.activeElement))
+  check('registro exitoso: aviso, diálogo cerrado y foco en el disparador', (await page.getByRole('status').filter({ hasText: /registrado/i }).count()) + (await page.getByText('Paciente registrado correctamente.').count()) > 0 && !(await dialog.isVisible()) && await trigger.evaluate((el) => el === document.activeElement))
   const firstRow = page.locator('.patients-row').first()
   const appearedFirst = await firstRow.filter({ hasText: `Paciente E2E Ficticio ${sfx}` }).waitFor({ timeout: 10000 }).then(() => true, () => false)
   check('el nuevo paciente aparece primero y resaltado en el listado', appearedFirst && /patients-row-new/.test(await firstRow.getAttribute('class')))
@@ -118,10 +119,18 @@ async function main() {
   check('Cancelar devuelve el foco a «Editar datos»', await editButton.evaluate((el) => el === document.activeElement))
   await editButton.click()
   await editDialog.getByLabel('Dirección').fill(`Av. Ficticia ${sfx}`)
-  let confirmed = 0
-  page.once('dialog', (d) => { confirmed += 1; void d.dismiss() })
-  await page.keyboard.press('Escape'); await settle(page, 300)
-  check('cambios sin guardar: se pide confirmación y se conservan al rechazar', confirmed === 1 && await editDialog.isVisible() && (await editDialog.getByLabel('Dirección').inputValue()) === `Av. Ficticia ${sfx}`)
+  // Desde la Etapa 4.3 la confirmación es el diálogo propio (ConfirmDialog), no window.confirm.
+  let nativeDialogs = 0
+  const onNative = (d) => { nativeDialogs += 1; void d.dismiss() }
+  page.on('dialog', onNative)
+  await page.keyboard.press('Escape')
+  const discard = page.getByRole('alertdialog', { name: '¿Descartar los cambios?' })
+  const asked = await discard.waitFor({ timeout: 5000 }).then(() => true, () => false)
+  const safeFocus = asked && await discard.getByRole('button', { name: 'Seguir editando' }).evaluate((el) => el === document.activeElement)
+  if (asked) await discard.getByRole('button', { name: 'Seguir editando' }).click()
+  await settle(page, 300)
+  page.off('dialog', onNative)
+  check('cambios sin guardar: se pide confirmación y se conservan al rechazar', asked && safeFocus && nativeDialogs === 0 && !(await discard.isVisible()) && await editDialog.isVisible() && (await editDialog.getByLabel('Dirección').inputValue()) === `Av. Ficticia ${sfx}`, { asked, safeFocus, nativeDialogs })
   // Guardado lento (retraso de red simulado): escribir durante la solicitud no debe alterar lo enviado ni lo mostrado.
   let putBody = null
   await page.route('**/api/pacientes/*', async (route) => { if (route.request().method() === 'PUT') { putBody = route.request().postDataJSON(); await new Promise((r) => setTimeout(r, 1500)) } await route.continue() })
@@ -145,7 +154,7 @@ async function main() {
   check('sin conexión: estado de error con «Reintentar»', await page.getByRole('button', { name: 'Reintentar' }).isVisible())
   await page.unrouteAll({ behavior: 'ignoreErrors' })
   await page.getByRole('button', { name: 'Reintentar' }).click(); await settle(page, 800)
-  check('«Reintentar» recupera el listado', await page.locator('.patients-row').count() > 0)
+  check('«Reintentar» recupera el listado', await page.locator('.patients-row').first().waitFor({ timeout: 10000 }).then(() => true, () => false))
   await page.route('**/api/pacientes', (route) => route.request().method() === 'POST' ? route.abort() : route.continue())
   await trigger.click()
   await dialog.getByRole('button', { name: 'Empezar de nuevo' }).click().catch(() => {})

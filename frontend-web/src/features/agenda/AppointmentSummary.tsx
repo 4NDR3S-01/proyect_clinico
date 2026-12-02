@@ -48,7 +48,7 @@ export function AppointmentSummary({ id }: { id: string }) {
 
   const { cita, paciente } = state.summary
   return <div className="space-y-5 text-sm">
-    <section aria-label="Datos de la cita" className="rounded-xl border border-[#dbe6f2] p-4">
+    <section aria-label="Datos de la cita" className="rounded-xl border border-[color:var(--ds-border)] p-4">
       <h3 className="mb-3 font-bold text-ink-950">Cita</h3>
       <dl className="grid gap-3 sm:grid-cols-2">
         <div><dt className="admin-muted">Fecha</dt><dd>{formatDate(cita.fecha)}</dd></div>
@@ -57,7 +57,7 @@ export function AppointmentSummary({ id }: { id: string }) {
         {cita.descripcion ? <div><dt className="admin-muted">Descripción</dt><dd className="break-words">{cita.descripcion}</dd></div> : null}
       </dl>
     </section>
-    <section aria-label="Datos del paciente" className="rounded-xl border border-[#dbe6f2] p-4">
+    <section aria-label="Datos del paciente" className="rounded-xl border border-[color:var(--ds-border)] p-4">
       <h3 className="mb-3 font-bold text-ink-950">Paciente</h3>
       <dl className="grid gap-3 sm:grid-cols-2">
         <div><dt className="admin-muted">Nombres</dt><dd className="break-words">{paciente.nombres}</dd></div>

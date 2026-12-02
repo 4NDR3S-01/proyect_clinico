@@ -6,6 +6,7 @@ import { useClinicalQuery } from '../../services/clinicalQuery'
 import { formatCurrency, formatDate } from '../../utils/displayFormat'
 import { getActivities } from '../activities/activityService'
 import { StatusBadge } from '../../components/ui/StatusBadge'
+import { PatientRecordLink } from '../patients/PatientRecordLink'
 import { appointmentStatusLabels, appointmentStatusTones } from '../agenda/appointmentStatus'
 import { getAgendaMonth, getPendingRequests } from '../agenda/agendaService'
 import { useAuth } from '../auth/authContext'
@@ -181,7 +182,7 @@ export function DashboardPage() {
       const name = entry.paciente?.nombres ?? entry.nombre_reserva ?? 'Paciente no disponible'
       return <li className={`dashboard-agenda-row${entry.id === nextId ? ' is-next' : ''}`} key={entry.id}>
         <div className="dashboard-agenda-time"><time>{entry.hora_inicio?.slice(0, 5) ?? 'Sin hora'}</time>{entry.hora_fin ? <small>{entry.hora_fin.slice(0, 5)}</small> : null}</div>
-        <div className="dashboard-agenda-patient"><span aria-hidden="true" className="dashboard-patient-avatar">{patientInitials(entry.paciente?.nombres ?? entry.nombre_reserva ?? undefined)}</span><span className="min-w-0"><strong>{name}</strong>{entry.paciente?.codigo_paciente || entry.id === nextId ? <small>{entry.paciente?.codigo_paciente ? `Código ${entry.paciente.codigo_paciente}` : null}{entry.id === nextId ? <span className="dashboard-next-tag">Próxima</span> : null}</small> : null}</span></div>
+        <div className="dashboard-agenda-patient"><span aria-hidden="true" className="dashboard-patient-avatar">{patientInitials(entry.paciente?.nombres ?? entry.nombre_reserva ?? undefined)}</span><span className="min-w-0"><strong>{name}</strong>{entry.paciente?.codigo_paciente || entry.id === nextId ? <small>{entry.paciente?.codigo_paciente ? `Código ${entry.paciente.codigo_paciente}` : null}{entry.id === nextId ? <span className="dashboard-next-tag">Próxima</span> : null}</small> : null}<PatientRecordLink name={name} patientId={entry.paciente_id}/></span></div>
         <p className="dashboard-agenda-description">{entry.descripcion ?? 'Sin descripción'}</p>
         <span className="dashboard-agenda-status">{entry.estado ? <StatusBadge tone={appointmentStatusTones[entry.estado]}>{appointmentStatusLabels[entry.estado]}</StatusBadge> : 'Sin estado'}</span>
         <Link aria-label={`Ver cita de ${name}`} className="dashboard-row-action" to="/citas-medicas"><ChevronRight aria-hidden="true" size={18}/></Link>

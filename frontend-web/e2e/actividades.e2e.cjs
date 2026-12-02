@@ -96,7 +96,9 @@ async function main() {
   check('conexión: error con «Reintentar»', await page.getByRole('button', { name: 'Reintentar' }).first().isVisible())
   await page.unroute('**/api/actividades?**')
   await page.getByRole('button', { name: 'Reintentar' }).first().click(); await settle(page)
-  check('conexión: «Reintentar» recupera el listado', await page.getByRole('region', { name: 'Lista de actividades' }).isVisible())
+  // Independiente de la fecha: el período actual puede no tener actividades (estado vacío) y eso también es una recuperación.
+  const recovered = await page.getByRole('region', { name: 'Lista de actividades' }).or(page.getByText('Sin actividades en esta vista.')).first().waitFor({ timeout: 10000 }).then(() => true, () => false)
+  check('conexión: «Reintentar» recupera el listado (o su estado vacío)', recovered && (await page.getByRole('button', { name: 'Reintentar' }).count()) === 0)
   await context.close()
 
   // 6. Asistente: lectura, sin acciones; 403 del backend; URL directa de Caja bloqueada.

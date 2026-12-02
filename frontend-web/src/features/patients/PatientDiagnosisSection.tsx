@@ -1,36 +1,19 @@
 import { CalendarClock, ClipboardPlus, MessageSquareText, Stethoscope, Syringe } from 'lucide-react'
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
-import { z } from 'zod'
 import { EmptyState } from '../../components/states/EmptyState'
 import { ErrorState } from '../../components/states/ErrorState'
 import { LoadingState } from '../../components/states/LoadingState'
 import { buttonClassName } from '../../components/ui/buttonStyles'
 import { Notice } from '../../components/ui/Notice'
-import { apiClient } from '../../services/apiClient'
 import { useClinicalQuery } from '../../services/clinicalQuery'
 import { formatDate } from '../../utils/displayFormat'
 import { useAuth } from '../auth/authContext'
 import { OdontogramPreview } from './OdontogramPreview'
 import type { Patient } from './patientService'
 import './clinical.css'
+import { getPatientClinicalAppointments, patientAppointmentsKey, type ClinicalAppointment } from './patientAppointments'
 
 const topics = [{ id: 'odontograma', label: 'Odontograma' }, { id: 'diagnostico', label: 'Diagnóstico' }, { id: 'tratamientos', label: 'Tratamientos' }] as const
-const clinicalAppointmentSchema = z.object({
-  id: z.string().min(1), paciente_id: z.string().nullable(), tipo: z.enum(['personal', 'cita_medica']),
-  fecha: z.string().nullable(), diagnostico: z.string().nullable(), tratamiento: z.string().nullable(), observacion: z.string().nullable(),
-  hora_inicio: z.string().nullable().optional(),
-})
-type ClinicalAppointment = z.infer<typeof clinicalAppointmentSchema>
-
-async function getPatientClinicalAppointments(patientId: string, signal: AbortSignal) {
-  z.uuid().parse(patientId)
-  if (!apiClient.defaults.baseURL) throw new Error('API no configurada')
-  const { data } = await apiClient.get<unknown>('/agenda', { params: { tipo: 'cita_medica' }, signal })
-  return z.object({ data: z.array(clinicalAppointmentSchema) }).parse(data).data
-    .filter((record) => record.tipo === 'cita_medica' && record.paciente_id === patientId)
-    .sort((a, b) => `${b.fecha ?? ''} ${b.hora_inicio ?? ''}`.localeCompare(`${a.fecha ?? ''} ${a.hora_inicio ?? ''}`))
-}
-
 const monthFormat = new Intl.DateTimeFormat('es-EC', { month: 'short', timeZone: 'UTC' })
 function DateMark({ value }: { value: string | null }) {
   const date = value && /^\d{4}-\d{2}-\d{2}/.test(value) ? new Date(`${value.slice(0, 10)}T00:00:00Z`) : null
@@ -41,7 +24,7 @@ function DateMark({ value }: { value: string | null }) {
 function ClinicalAppointments({ patientId, treatment }: { patientId: string; treatment: boolean }) {
   const { user } = useAuth()
   const doctor = user?.role === 'doctora'
-  const query = useClinicalQuery(['agenda', 'patient-clinical-appointments', patientId], (signal) => getPatientClinicalAppointments(patientId, signal), { enabled: doctor })
+  const query = useClinicalQuery(patientAppointmentsKey(patientId), (signal) => getPatientClinicalAppointments(patientId, signal), { enabled: doctor })
   const kind = treatment ? 'tratamientos' : 'diagnósticos'
   if (!doctor) return <Notice className="mt-4">La consulta de diagnósticos y tratamientos está disponible para la doctora desde las citas médicas.</Notice>
   if (query.isError) return <div className="mt-4"><ErrorState description="No fue posible consultar los datos clínicos de las citas médicas." onRetry={() => { void query.refetch() }}/></div>

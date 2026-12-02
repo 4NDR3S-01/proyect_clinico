@@ -77,6 +77,39 @@ async function main() {
   await settle(page, 200)
   check('odontograma: descartar recupera lo guardado', await page.getByRole('radio', { name: condition }).isChecked())
 
+  // Pieza sin observación (Laravel la guarda como null): tras recargar debe seguir editable.
+  const bare = 36
+  // Idempotente: alterna el estado según lo guardado, para que siempre haya un cambio que guardar.
+  const previousBare = (await api('GET', `/odontogramas/paciente/${patientId}`, null, token)).data.odontograma?.datos?.frontend_web_v1?.teeth?.[String(bare)]
+  const [bareLabel, bareValue] = previousBare?.condition === 'restauracion' ? ['Caries', 'caries'] : ['Restauración', 'restauracion']
+  await page.getByRole('button', { name: `Pieza ${bare}`, exact: true }).click()
+  const bareDetail = page.getByRole('complementary', { name: `Detalle de la pieza ${bare}` })
+  await bareDetail.locator('label', { has: page.getByRole('radio', { name: bareLabel }) }).click()
+  await bareDetail.getByLabel('Observación').fill('')
+  await page.getByRole('button', { name: 'Guardar odontograma' }).click()
+  await page.getByText('Odontograma guardado correctamente.').waitFor()
+  const persistedBare = (await api('GET', `/odontogramas/paciente/${patientId}`, null, token)).data.odontograma.datos.frontend_web_v1.teeth[String(bare)]
+  await page.reload(); await page.getByRole('button', { name: `Pieza ${bare}`, exact: true }).click()
+  check('odontograma: pieza sin observación guardada (null en el backend) y editable tras recargar', persistedBare?.condition === bareValue && !persistedBare?.note && (await page.getByRole('radio', { name: bareLabel }).isChecked()) && (await page.getByRole('radio', { name: 'Ausente' }).isEnabled()) && (await page.getByText(/formato anterior|Solo lectura/).count()) === 0, persistedBare)
+
+  // Modificación simultánea: otra sesión guarda una pieza mientras esta página tiene el odontograma abierto.
+  const otherToken = await apiToken('doctora')
+  const current = (await api('GET', `/odontogramas/paciente/${patientId}`, null, otherToken)).data.odontograma.datos
+  const otherNote = `Otra sesión ${sfx}`
+  const otherTeeth = { ...current.frontend_web_v1.teeth, 48: { condition: 'ausente', note: otherNote } }
+  const otherSave = await api('PUT', `/odontogramas/paciente/${patientId}`, { datos: { ...current, frontend_web_v1: { ...current.frontend_web_v1, teeth: otherTeeth } } }, otherToken)
+  await page.getByRole('button', { name: 'Pieza 46', exact: true }).click()
+  await page.getByRole('complementary', { name: 'Detalle de la pieza 46' }).locator('label', { has: page.getByRole('radio', { name: 'Caries' }) }).click()
+  await page.getByRole('button', { name: 'Guardar odontograma' }).click()
+  await page.getByText(/Otra persona modificó este odontograma/).waitFor()
+  const afterConflict = (await api('GET', `/odontogramas/paciente/${patientId}`, null, token)).data.odontograma.datos.frontend_web_v1.teeth
+  check('concurrencia: el guardado se aborta sin sobrescribir la pieza de la otra sesión', otherSave.status === 200 && afterConflict['48']?.note === otherNote && afterConflict['46']?.condition !== 'caries', { status: otherSave.status, t48: afterConflict['48'], t46: afterConflict['46'] })
+  check('concurrencia: los cambios locales siguen en pantalla', await page.getByRole('radio', { name: 'Caries' }).isChecked())
+  await page.getByRole('button', { name: 'Consultar nuevamente' }).click()
+  await confirmation().getByRole('button', { name: 'Descartar y consultar' }).click()
+  await page.getByRole('button', { name: 'Pieza 48', exact: true }).click()
+  check('concurrencia: «Consultar nuevamente» muestra la versión de la otra sesión y sigue editable', (await page.getByRole('radio', { name: 'Ausente' }).isChecked()) && (await page.getByRole('complementary', { name: 'Detalle de la pieza 48' }).getByLabel('Observación').inputValue()) === otherNote && (await page.getByRole('radio', { name: 'Caries' }).isEnabled()))
+
   // 3. Evaluación clínica: línea de tiempo real.
   await page.goto(`${record}/diagnosticos?apartado=diagnostico`); await settle(page)
   check('diagnósticos: línea de tiempo con registros reales', (await page.getByRole('list', { name: 'Historial de diagnósticos' }).getByRole('listitem').count()) >= 1)

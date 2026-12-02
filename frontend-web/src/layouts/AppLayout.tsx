@@ -9,6 +9,7 @@ import { ProfilePhotoControl } from '../features/auth/ProfilePhotoControl'
 import { AccessibleDialog } from '../components/ui/AccessibleDialog'
 import { discardChangesOptions, useConfirmDialog } from '../components/ui/useConfirmDialog'
 import { UnsavedEditorsContext } from '../services/navigationGuardContext'
+import { CommandPaletteTrigger } from '../features/command-palette/CommandPalette'
 
 function ToothNavIcon({ size = 18, strokeWidth = 1.8, ...props }: SVGProps<SVGSVGElement> & { size?: number; strokeWidth?: number }) {
   return <svg {...props} fill="none" height={size} viewBox="0 0 64 72" width={size}><path d="M32 10C24 10 19 5 12 8 4 11 5 23 8 33c3 11 8 30 13 31 5 1 6-18 11-18s6 19 11 18c5-1 10-20 13-31 3-10 4-22-4-25-7-3-12 2-20 2Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={strokeWidth * 2.3}/></svg>
@@ -122,6 +123,8 @@ export function AppLayout() {
   const [today] = useState(() => new Date())
   const sidebarCompact = sidebarCollapsed && (!sidebarHovered || sidebarHoverSuppressed) && !sidebarFocused
   const dashboard = location.pathname === '/'
+  // Módulos del buscador global: los mismos del menú, filtrados con los mismos permisos por rol.
+  const paletteModules = navItems.filter(({ access }) => !access || canAccessArea(user?.role, access)).map(({ to, label, group, icon }) => ({ to, label, group, icon }))
 
   useEffect(() => {
     const onPhoto = (event: Event) => { setPhotoUrl((event as CustomEvent<string | null>).detail); setPhotoRevision((value) => value + 1) }
@@ -207,6 +210,7 @@ export function AppLayout() {
             <p className="admin-header-title">{title}</p>
           </div>
           <div className="admin-header-actions">
+            {user ? <CommandPaletteTrigger modules={paletteModules} role={user.role}/> : null}
             <p className="admin-header-date"><CalendarDays aria-hidden="true" size={15}/><span className="first-letter:uppercase">{headerDate.format(today)}</span></p>
             {user ? <div className="relative" onKeyDown={(event) => {
               if (event.key === 'Escape' && headerMenuOpen) { event.stopPropagation(); setHeaderMenuOpen(false); headerProfileTrigger.current?.focus() }
@@ -223,21 +227,21 @@ export function AppLayout() {
                   <ProtectedPhoto className="size-12 shrink-0 rounded-full text-base font-semibold" key={`${user.id}-${photoRevision}-menu`} name={user.name} photoUrl={photoUrl}/>
                   <div className="min-w-0 flex-1 leading-tight">
                     <p className="truncate text-[15px] font-semibold" title={user.name}>{user.name}</p>
-                    <p className="mt-1 text-sm text-[var(--ds-text-secondary)]">Personal clínico</p>
-                    <p className="mt-1 break-all text-xs text-[var(--ds-text-meta)]">{user.email || 'Correo no registrado'}</p>
+                    <p className="mt-1 text-sm text-[color:var(--ds-text-secondary)]">Personal clínico</p>
+                    <p className="mt-1 break-all text-xs text-[color:var(--ds-text-meta)]">{user.email || 'Correo no registrado'}</p>
                   </div>
                 </div>
                 <div className="grid gap-1 p-2">
-                  <button aria-label="Mi perfil" className="admin-profile-item" onClick={() => { setHeaderMenuOpen(false); openProfile('details') }} ref={headerMenuFirst} role="menuitem" type="button"><span aria-hidden="true" className="admin-profile-item-icon"><UserRound size={18}/></span><span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Mi perfil</span><span className="mt-0.5 block text-xs text-[var(--ds-text-meta)]">Consultar información de mi cuenta</span></span><ChevronRight aria-hidden="true" className="shrink-0 text-[var(--ds-text-meta)]" size={16}/></button>
-                  <button aria-label="Cambiar fotografía" className="admin-profile-item" onClick={() => { setHeaderMenuOpen(false); openProfile('photo') }} ref={headerMenuPhoto} role="menuitem" type="button"><span aria-hidden="true" className="admin-profile-item-icon"><Camera size={18}/></span><span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Cambiar fotografía</span><span className="mt-0.5 block text-xs text-[var(--ds-text-meta)]">Actualizar o eliminar imagen</span></span><ChevronRight aria-hidden="true" className="shrink-0 text-[var(--ds-text-meta)]" size={16}/></button>
+                  <button aria-label="Mi perfil" className="admin-profile-item" onClick={() => { setHeaderMenuOpen(false); openProfile('details') }} ref={headerMenuFirst} role="menuitem" type="button"><span aria-hidden="true" className="admin-profile-item-icon"><UserRound size={18}/></span><span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Mi perfil</span><span className="mt-0.5 block text-xs text-[color:var(--ds-text-meta)]">Consultar información de mi cuenta</span></span><ChevronRight aria-hidden="true" className="shrink-0 text-[color:var(--ds-text-meta)]" size={16}/></button>
+                  <button aria-label="Cambiar fotografía" className="admin-profile-item" onClick={() => { setHeaderMenuOpen(false); openProfile('photo') }} ref={headerMenuPhoto} role="menuitem" type="button"><span aria-hidden="true" className="admin-profile-item-icon"><Camera size={18}/></span><span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Cambiar fotografía</span><span className="mt-0.5 block text-xs text-[color:var(--ds-text-meta)]">Actualizar o eliminar imagen</span></span><ChevronRight aria-hidden="true" className="shrink-0 text-[color:var(--ds-text-meta)]" size={16}/></button>
                 </div>
-                <div className="border-t border-[var(--ds-border)] p-2" role="separator"/>
+                <div className="border-t border-[color:var(--ds-border)] p-2" role="separator"/>
                 <div className="px-2 pb-2"><button className="admin-danger-ghost flex min-h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left text-sm font-semibold disabled:opacity-60" disabled={logoutBusy} onClick={() => { void signOut() }} ref={headerMenuLast} role="menuitem" type="button"><LogOut aria-hidden="true" size={18}/>{logoutBusy ? 'Cerrando sesión…' : 'Cerrar sesión'}</button></div>
               </div> : null}
               {profileOpen ? <AccessibleDialog busy={photoBusy || logoutBusy} closeLabel="Cerrar" compact onClose={closeProfile} title={profileView === 'details' ? 'Mi perfil' : 'Fotografía de perfil'} titleId="profile-photo-title">
-                {profileView === 'photo' ? <ProfilePhotoControl initialPhotoUrl={photoUrl} onBusyChange={setPhotoBusy}/> : <div className="flex items-center gap-4 rounded-xl bg-[#f1f7fd] p-4"><ProtectedPhoto className="size-14 rounded-full text-base font-semibold" key={`${user.id}-${photoRevision}-details`} name={user.name} photoUrl={photoUrl}/><div className="min-w-0"><p className="truncate font-semibold text-ink-950" title={user.name}>{user.name}</p><p className="text-sm text-slate-600">Personal clínico</p></div></div>}
-                {profileView === 'details' ? <dl className="mt-4 rounded-xl border border-[#e6edf6] px-4 py-3 text-left text-sm"><div><dt className="text-xs font-medium text-slate-500">Correo</dt><dd className="mt-0.5 break-all font-medium text-ink-950">{user.email || 'Correo no registrado'}</dd></div><div className="mt-3"><dt className="text-xs font-medium text-slate-500">Usuario</dt><dd className="mt-0.5 break-all font-medium text-ink-950">{user.username}</dd></div></dl> : null}
-                <div className="mt-6 border-t border-[#e6edf6] pt-4"><button className="admin-secondary min-h-11 w-full rounded-lg text-sm font-semibold disabled:opacity-60" disabled={photoBusy} onClick={closeProfile} type="button">Volver</button></div>
+                {profileView === 'photo' ? <ProfilePhotoControl initialPhotoUrl={photoUrl} onBusyChange={setPhotoBusy}/> : <div className="flex items-center gap-4 rounded-xl bg-[color:var(--ds-slate-100)] p-4"><ProtectedPhoto className="size-14 rounded-full text-base font-semibold" key={`${user.id}-${photoRevision}-details`} name={user.name} photoUrl={photoUrl}/><div className="min-w-0"><p className="truncate font-semibold text-ink-950" title={user.name}>{user.name}</p><p className="text-sm text-slate-600">Personal clínico</p></div></div>}
+                {profileView === 'details' ? <dl className="mt-4 rounded-xl border border-[color:var(--ds-border)] px-4 py-3 text-left text-sm"><div><dt className="text-xs font-medium text-slate-500">Correo</dt><dd className="mt-0.5 break-all font-medium text-ink-950">{user.email || 'Correo no registrado'}</dd></div><div className="mt-3"><dt className="text-xs font-medium text-slate-500">Usuario</dt><dd className="mt-0.5 break-all font-medium text-ink-950">{user.username}</dd></div></dl> : null}
+                <div className="mt-6 border-t border-[color:var(--ds-border)] pt-4"><button className="admin-secondary min-h-11 w-full rounded-lg text-sm font-semibold disabled:opacity-60" disabled={photoBusy} onClick={closeProfile} type="button">Volver</button></div>
               </AccessibleDialog> : null}
             </div> : null}
           </div>

@@ -40,12 +40,14 @@ export function AccessibleDialog({ title, titleId, onClose, children, busy = fal
       if (panel && openDialogs[openDialogs.length - 1] !== panel) return
       if (event.key === 'Escape' && !busyRef.current) { event.preventDefault(); onCloseRef.current() }
       if (event.key !== 'Tab' || !panelRef.current) return
-      const controls = [...panelRef.current.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled)')]
+      const controls = [...panelRef.current.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])')]
         .filter((control) => control.tabIndex >= 0 && control.getClientRects().length > 0)
       const firstControl = controls[0]
       const lastControl = controls[controls.length - 1]
       if (!firstControl || !lastControl) return
-      if (event.shiftKey && document.activeElement === firstControl) { event.preventDefault(); lastControl.focus() }
+      // Si el foco quedó fuera del panel (p. ej., tras pulsar el fondo), Tab lo devuelve al diálogo en lugar de salir a la página.
+      if (!panelRef.current.contains(document.activeElement)) { event.preventDefault(); (event.shiftKey ? lastControl : firstControl).focus() }
+      else if (event.shiftKey && document.activeElement === firstControl) { event.preventDefault(); lastControl.focus() }
       else if (!event.shiftKey && document.activeElement === lastControl) { event.preventDefault(); firstControl.focus() }
     }
     document.addEventListener('keydown', onKeyDown)

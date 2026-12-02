@@ -2,13 +2,13 @@
 
 Fecha: 30-11-2026 · Rama `frontend-web` · HEAD `a1e1d12` · Sin commits ni push · Línea base: cierre de la 4.2 (588 pruebas)
 
-| Validación (código definitivo, tras la 4.4) | Resultado |
+| Validación (código definitivo, verificación final del 01-12-2026) | Resultado |
 |---|---|
-| Vitest | **606/606** en 61 archivos, en 3 ejecuciones seguidas. Incluye las **588 de la línea base** y **13 nuevas de la 4.3** (5 más en la 4.4). Ninguna prueba eliminada |
+| Vitest | **609/609** en 61 archivos, en 2 ejecuciones seguidas (`../verificacion-2026-12-01/vitest-final-*.txt`). Incluye las **588 de la línea base** y **15 nuevas de la 4.3** (13 del 30-11 + 2 del 01-12) y 6 de la 4.4. Ninguna prueba eliminada (el 30-11: 606/606 en 3 ejecuciones) |
 | oxlint · `tsc -b` | 0 errores · 0 avisos · 0 errores de tipos |
 | Build | OK. El CSS global baja de 105,11 kB a **99,54 kB**: el odontograma sale de `index.css` y `clinical.css` (26,11 kB) se carga con el expediente |
-| E2E clínico real (`npm run e2e:clinico`) | **30/30** en dos ejecuciones consecutivas (`resultados/e2e-clinico-*.json`) |
-| Capturas, Axe y desbordamiento (`npm run e2e:capturas-clinico`) | **80/80** en 375, 768, 1024, 1280, 1440 y 1920 px. 0 violaciones WCAG 2.2 AA y sin scroll horizontal (`capturas/despues/capturas.json`) |
+| E2E clínico real (`npm run e2e:clinico`) | **34/34** en dos ejecuciones consecutivas el 01-12 (`../verificacion-2026-12-01/clinico-final-*.json`): las 30 anteriores + 4 de concurrencia y pieza sin observación (§7). El 30-11: 30/30 ×2 |
+| Capturas, Axe y desbordamiento (`npm run e2e:capturas-clinico`) | **84/84** el 01-12 en 375, 768, 1024, 1280, 1440 y 1920 px (`../verificacion-2026-12-01/capturas-clinico.json`; el 30-11: 80/80). 0 violaciones WCAG 2.2 AA y sin scroll horizontal |
 | Área táctil del odontograma | 32 piezas de al menos **33×66 px** a 375; **65×66** a 768 y 1024; 63×66 a 1280; 37×70 a 1440; 48×70 a 1920 |
 | Claude in Chrome | Odontograma: selección, estado, observación, guardado y recarga persistente. Evidencias: vista previa con blob en memoria, foco dentro del diálogo y Escape que lo cierra y devuelve el foco |
 
@@ -163,3 +163,34 @@ Medidas tomadas:
 - Las imágenes quedan fuera de Git por `.gitignore` y se conservan en el respaldo.
 
 La Etapa 4.4 se ejecutó a continuación, con autorización.
+
+## 7. Verificación final y cierre (01-12-2026)
+
+La sesión anterior se interrumpió con el código ya terminado (incorporado por el equipo en `f6987fa`) y solo faltaban marcadores del informe. Se reanudó comprobando el estado real: árbol limpio, entorno aislado detenido. Se reactivaron PostgreSQL desechable (55432), la copia del backend (8010) y Vite (5180); `npm run e2e:preparar` volvió a validar todas las barreras.
+
+**Odontograma: guardado sin observación.** Verificado tres veces: Vitest (`note: null`), E2E nuevo (pieza guardada sin observación → el backend la persiste con `note` vacío/`null` → tras recargar está marcada y es editable, sin «Solo lectura» ni «formato anterior») y Claude in Chrome (pieza 14 «Sano» sin observación → 9 piezas marcadas tras recargar, radios y observación habilitados, «Guardar odontograma» presente).
+
+**Modificaciones simultáneas (riesgo de sobrescritura).** El backend reemplaza `datos` completo con `updateOrCreate`, sin versión, `updated_at` en el contrato, `ETag` ni respuesta 409: la última escritura gana. Dentro de esas capacidades, el frontend ya volvía a consultar el odontograma justo antes de cada `PUT`/`DELETE` y abortaba si difería de lo cargado. Cambios del 01-12:
+- `OdontogramPreview.tsx`: el conflicto se distingue de un error genérico. Mensaje: «Otra persona modificó este odontograma desde que lo abriste, así que no se guardó nada…». Los cambios locales se conservan y se indica «Consultar nuevamente».
+- Prueba unitaria nueva y 3 comprobaciones E2E reales: otra sesión guarda la pieza 48 por la API mientras la página tiene el odontograma abierto. Resultado: el guardado se aborta, la pieza ajena sigue en la base, la local no se escribe y lo editado sigue en pantalla. «Consultar nuevamente» (con confirmación propia) muestra la versión ajena y sigue siendo editable.
+- **Alcance de la garantía:** el control de concurrencia del frontend es **preventivo** y **no garantiza atomicidad**. Detecta los cambios ajenos ocurridos entre la carga y el guardado, pero dos `PUT` casi simultáneos aún pueden pisarse, porque la comprobación y la escritura son dos peticiones distintas y el servidor no las vincula.
+- **Riesgo residual (backend):** queda una ventana de milisegundos entre la consulta de verificación y el `PUT` que solo puede cerrarse en el servidor, con un control optimista (`updated_at` o versión → 409) o un `PATCH` por pieza. Se recomienda al responsable del backend. No se simula en el cliente.
+
+**Diálogos (`AccessibleDialog` / `ConfirmDialog`).**
+- **Corregido:** si el foco quedaba fuera del panel (por ejemplo, en `body` tras pulsar el fondo o al desaparecer un control), Tab salía a la página de detrás. Ahora vuelve al primer control (o al último con Mayús+Tab). Además, los elementos con `tabindex="0"` cuentan como extremos del ciclo.
+- Prueba unitaria nueva: Tab y Mayús+Tab ciclan en la capa superior, Tab con el foco en `body` vuelve a la confirmación, y Escape cierra capa por capa devolviendo el foco al disparador de cada una.
+- **Claude in Chrome**, con el formulario de evidencias y su confirmación superpuesta:
+  - Escape con cambios abre «¿Descartar los cambios?» con el foco en «Seguir editando»;
+  - Tab cicla Descartar → X → Descartar, y Tab con el foco en `body` vuelve a la confirmación;
+  - Escape cierra solo la confirmación, conserva el texto y devuelve el foco al campo;
+  - «Descartar cambios» cierra todo y devuelve el foco a «Registrar evidencia», con el scroll restaurado y sin registro creado.
+  - Historial: navegar con cambios abre la confirmación; Escape conserva la ruta y el texto; «Descartar y salir» navega sin persistir.
+
+**Correcciones de los guiones E2E (no de la aplicación):** la comprobación nueva de la pieza sin observación no era idempotente (en la 2.ª ejecución no había cambios y «Guardar» seguía deshabilitado). Ahora alterna el estado según lo guardado.
+
+**Seguridad:** barreras E2E de PostgreSQL, FTP y Brevo conservadas y revalidadas. Verificación de credenciales versionadas: [VERIFICACION_CREDENCIALES.md](../VERIFICACION_CREDENCIALES.md). `frontend-web` está limpio; hay hallazgos en documentación del backend que deben rotarse.
+
+**Backend original:** sin cambios. Solo se usó la copia desechable, sin modificarla en esta sesión.
+
+**Commit `f6987fa` (verificado en solo lectura):** autor del equipo, 30-11-2026 19:32, «cambios en el fronted». Incluye 226 archivos, **todos dentro de `frontend-web/`**: 119 de código, pruebas y E2E, 103 de documentación y 4 de configuración y diseño (`.gitignore`, `package.json`, `package-lock.json` y `design-system.html`). No contiene `.env`, claves ni certificados. Es el HEAD de `frontend-web` y coincide con `origin/frontend-web`: no hay commits posteriores. Los cambios del 01-12 están sin confirmar en el árbol de trabajo, y no se alteró el historial.
+
