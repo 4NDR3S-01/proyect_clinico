@@ -11,26 +11,30 @@ import { LoadingState } from '../components/states/LoadingState'
 import { AppLayout } from '../layouts/AppLayout'
 import { PublicLayout } from '../layouts/PublicLayout'
 import { PublicHomePage } from '../features/public-home/PublicHomePage'
+import { RouteErrorBoundary } from './RouteErrorBoundary'
+import { routeModules } from './routeModules'
 
-const DashboardPage = lazy(() => import('../features/dashboard/DashboardPage').then((module) => ({ default: module.DashboardPage })))
-const AgendaPage = lazy(() => import('../features/agenda/AgendaPage').then((module) => ({ default: module.AgendaPage })))
-const MedicalAppointmentsPage = lazy(() => import('../features/medical-appointments/MedicalAppointmentsPage').then((module) => ({ default: module.MedicalAppointmentsPage })))
-const ActivitiesPage = lazy(() => import('../features/activities/ActivitiesPage').then((module) => ({ default: module.ActivitiesPage })))
-const CashPage = lazy(() => import('../features/cash/CashPage').then((module) => ({ default: module.CashPage })))
-const PatientsPage = lazy(() => import('../features/patients/PatientsPage').then((module) => ({ default: module.PatientsPage })))
-const PatientWorkspace = lazy(() => import('../features/patients/PatientWorkspace').then((module) => ({ default: module.PatientWorkspace })))
-const PatientSummarySection = lazy(() => import('../features/patients/PatientSummarySection').then((module) => ({ default: module.PatientSummarySection })))
-const PatientPrintView = lazy(() => import('../features/patients/PatientPrintView').then((module) => ({ default: module.PatientPrintView })))
-const PatientDiagnosisSection = lazy(() => import('../features/patients/PatientDiagnosisSection').then((module) => ({ default: module.PatientDiagnosisSection })))
-const ClinicalHistorySection = lazy(() => import('../features/clinical-history/ClinicalHistorySection').then((module) => ({ default: module.ClinicalHistorySection })))
-const PatientEvidenceSection = lazy(() => import('../features/evidence/PatientEvidenceSection').then((module) => ({ default: module.PatientEvidenceSection })))
-const UsersPage = lazy(() => import('../features/assistant/UsersPage').then((module) => ({ default: module.UsersPage })))
-const SystemActivityPage = lazy(() => import('../features/audit/SystemActivityPage').then((module) => ({ default: module.SystemActivityPage })))
-const ReportsPage = lazy(() => import('../features/reports/ReportsPage').then((module) => ({ default: module.ReportsPage })))
-const CatalogPage = lazy(() => import('../features/catalog/CatalogPage').then((module) => ({ default: module.CatalogPage })))
+const DashboardPage = lazy(() => routeModules.dashboard().then((module) => ({ default: module.DashboardPage })))
+const AgendaPage = lazy(() => routeModules.agenda().then((module) => ({ default: module.AgendaPage })))
+const MedicalAppointmentsPage = lazy(() => routeModules.medicalAppointments().then((module) => ({ default: module.MedicalAppointmentsPage })))
+const ActivitiesPage = lazy(() => routeModules.activities().then((module) => ({ default: module.ActivitiesPage })))
+const CashPage = lazy(() => routeModules.cash().then((module) => ({ default: module.CashPage })))
+const PatientsPage = lazy(() => routeModules.patients().then((module) => ({ default: module.PatientsPage })))
+const PatientWorkspace = lazy(() => routeModules.patientWorkspace().then((module) => ({ default: module.PatientWorkspace })))
+const PatientSummarySection = lazy(() => routeModules.patientSummary().then((module) => ({ default: module.PatientSummarySection })))
+const PatientPrintView = lazy(() => routeModules.patientPrint().then((module) => ({ default: module.PatientPrintView })))
+const PatientDiagnosisSection = lazy(() => routeModules.patientDiagnosis().then((module) => ({ default: module.PatientDiagnosisSection })))
+const ClinicalHistorySection = lazy(() => routeModules.clinicalHistory().then((module) => ({ default: module.ClinicalHistorySection })))
+const PatientEvidenceSection = lazy(() => routeModules.patientEvidence().then((module) => ({ default: module.PatientEvidenceSection })))
+const UsersPage = lazy(() => routeModules.users().then((module) => ({ default: module.UsersPage })))
+const SystemActivityPage = lazy(() => routeModules.systemActivity().then((module) => ({ default: module.SystemActivityPage })))
+const ReportsPage = lazy(() => routeModules.reports().then((module) => ({ default: module.ReportsPage })))
+const CatalogPage = lazy(() => routeModules.catalog().then((module) => ({ default: module.CatalogPage })))
 
 function ProtectedRouteContent() {
-  return <Suspense fallback={<LoadingState/>}><Outlet/></Suspense>
+  // Un fallo al cargar o mostrar una sección (p. ej., sin conexión) queda dentro del layout y se descarta al navegar.
+  const { pathname } = useLocation()
+  return <RouteErrorBoundary resetKey={pathname}><Suspense fallback={<LoadingState/>}><Outlet/></Suspense></RouteErrorBoundary>
 }
 
 function LoadingSession() {

@@ -236,7 +236,7 @@ describe('patient views', () => {
     renderDetail('/pacientes/patient-id/historial')
     expect(screen.getByRole('status')).toHaveTextContent('Cargando información')
     expect(await screen.findByRole('heading', { name: 'Nombre recibido' })).toBeInTheDocument()
-    expect(getPatient).toHaveBeenCalledWith('patient-id')
+    expect(getPatient).toHaveBeenCalledWith('patient-id', expect.any(AbortSignal))
     const tabs = screen.getByRole('navigation', { name: 'Secciones del expediente' })
     expect(within(tabs).getAllByRole('link')).toHaveLength(3)
     expect(within(tabs).getByRole('link', { name: 'Historial clínico' })).toBeInTheDocument()

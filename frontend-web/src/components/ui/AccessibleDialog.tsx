@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
 type AccessibleDialogProps = {
@@ -29,13 +29,19 @@ export function AccessibleDialog({ title, titleId, onClose, children, busy = fal
   const [opener] = useState(() => document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null)
   useEffect(() => { onCloseRef.current = onClose; busyRef.current = busy }, [onClose, busy])
 
+  // Foco inicial en el mismo commit en que aparece el diálogo (también si se monta tras una carga diferida):
+  // sin un instante en que el foco siga detrás. La pila, el teclado y la devolución del foco van en useEffect,
+  // cuya limpieza se ejecuta cuando el panel ya salió del documento.
+  useLayoutEffect(() => {
+    const first = panelRef.current?.querySelector<HTMLElement>('[data-dialog-initial]') ?? panelRef.current?.querySelector<HTMLElement>('button')
+    first?.focus()
+  }, [])
+
   useEffect(() => {
     const panel = panelRef.current
     if (panel) openDialogs.push(panel)
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    const first = panelRef.current?.querySelector<HTMLElement>('[data-dialog-initial]') ?? panelRef.current?.querySelector<HTMLElement>('button')
-    first?.focus()
     const onKeyDown = (event: KeyboardEvent) => {
       if (panel && openDialogs[openDialogs.length - 1] !== panel) return
       if (event.key === 'Escape' && !busyRef.current) { event.preventDefault(); onCloseRef.current() }

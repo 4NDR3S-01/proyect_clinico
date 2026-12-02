@@ -53,7 +53,7 @@ export function PublicHomePage() {
 
     <main id="contenido">
       <section aria-labelledby="public-hero-title" className="public-hero">
-        <img alt="Doctora en un consultorio odontológico" className="public-hero-image" fetchPriority="high" src="/images/public-home/doctora-hero.png"/>
+        <img alt="Doctora en un consultorio odontológico" className="public-hero-image" fetchPriority="high" src="/images/public-home/doctora-hero.webp"/>
         <div className="public-hero-shade"/>
         <div className="public-hero-content public-container">
           <span className="public-eyebrow public-eyebrow-light"><span aria-hidden="true"/> Un espacio para cuidar tu sonrisa</span>
@@ -76,7 +76,7 @@ export function PublicHomePage() {
       </div>
 
       <section aria-labelledby="public-clinic-title" className="public-clinic public-section public-container" id="clinica">
-        <div className="public-clinic-photo-wrap"><img alt="Doctora explicando un modelo dental durante una consulta" className="public-clinic-photo" loading="lazy" src="/images/public-home/doctora-consulta.png"/><span className="public-photo-accent" aria-hidden="true"/></div>
+        <div className="public-clinic-photo-wrap"><img alt="Doctora explicando un modelo dental durante una consulta" className="public-clinic-photo" loading="lazy" src="/images/public-home/doctora-consulta.webp"/><span className="public-photo-accent" aria-hidden="true"/></div>
         <div className="public-clinic-copy">
           <span className="public-eyebrow">LA CLÍNICA</span>
           <h2 id="public-clinic-title">Cuidar de ti es también tomarnos el tiempo de escucharte.</h2>

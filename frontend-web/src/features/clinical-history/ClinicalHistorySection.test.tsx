@@ -44,7 +44,7 @@ describe('ClinicalHistorySection', () => {
     expect(await screen.findByText('Antecedente recibido')).toBeInTheDocument()
     expect(screen.getByText('Texto recibido')).toBeInTheDocument()
     expect(screen.getAllByText('No registrado').length).toBeGreaterThanOrEqual(3)
-    expect(getClinicalHistoryByPatient).toHaveBeenCalledExactlyOnceWith('patient-id')
+    expect(getClinicalHistoryByPatient).toHaveBeenCalledExactlyOnceWith('patient-id', expect.any(AbortSignal))
   })
 
   it('treats GET 404 as an empty history and gives the doctor an empty form without editable patient id', async () => {

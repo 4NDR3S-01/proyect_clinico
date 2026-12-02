@@ -36,29 +36,6 @@ function quickActions(role: UserRole | undefined, go: (to: string, action?: stri
   return commands
 }
 
-/** Disparador del encabezado y atajo global Ctrl + K (⌘ K en macOS). */
-export function CommandPaletteTrigger({ role, modules }: { role: UserRole | undefined; modules: PaletteModule[] }) {
-  const [open, setOpen] = useState(false)
-  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 'k') return
-      event.preventDefault()
-      // No se abre encima de otro diálogo (formularios con cambios, confirmaciones): el foco y el contexto se respetan.
-      if (document.querySelector('[aria-modal="true"]')) return
-      setOpen(true)
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [])
-  return <>
-    <button aria-haspopup="dialog" aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'} aria-label="Buscar en el sistema" className="command-trigger" onClick={() => setOpen(true)} type="button">
-      <Search aria-hidden="true" size={16}/><span className="command-trigger-text">Buscar pacientes, módulos…</span><kbd aria-hidden="true" className="command-trigger-kbd">{isMac ? '⌘' : 'Ctrl'} K</kbd>
-    </button>
-    {open ? <CommandPalette modules={modules} onClose={() => setOpen(false)} role={role}/> : null}
-  </>
-}
-
 export function CommandPalette({ role, modules, onClose }: { role: UserRole | undefined; modules: PaletteModule[]; onClose: () => void }) {
   const navigate = useNavigate()
   const listId = useId()

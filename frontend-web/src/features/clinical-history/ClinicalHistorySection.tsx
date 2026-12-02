@@ -49,11 +49,11 @@ export function ClinicalHistorySection() {
   const editTrigger = useRef<HTMLButtonElement>(null)
   const restoreEditFocus = useRef(false)
 
-  const load = useCallback(async (): Promise<HistoryState> => {
+  const load = useCallback(async (signal?: AbortSignal): Promise<HistoryState> => {
     const id = ++requestId.current
     let next: HistoryState
     try {
-      const history = await getClinicalHistoryByPatient(patient.id)
+      const history = await getClinicalHistoryByPatient(patient.id, signal)
       if (history.paciente_id !== patient.id) throw new Error('Invalid clinical history patient')
       next = { kind: 'ready', history }
     } catch (error) {
@@ -67,8 +67,10 @@ export function ClinicalHistorySection() {
 
   useEffect(() => {
     const activeRequest = requestId
-    void load()
-    return () => { activeRequest.current++ }
+    // Al salir o cambiar de paciente se cancela la petición (la guarda de requestId sigue evitando respuestas tardías).
+    const controller = new AbortController()
+    void load(controller.signal)
+    return () => { activeRequest.current++; controller.abort() }
   }, [load])
 
   useEffect(() => {

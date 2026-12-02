@@ -7,7 +7,8 @@ import { LayoutDashboard, UserRound, Wallet } from 'lucide-react'
 import { useClinicalViewState } from '../../services/clinicalViewState'
 import type { UserRole } from '../auth/authService'
 import { getPatients, type Patient } from '../patients/patientService'
-import { CommandPaletteTrigger, type PaletteModule } from './CommandPalette'
+import type { PaletteModule } from './CommandPalette'
+import { CommandPaletteTrigger } from './CommandPaletteTrigger'
 
 // Etapa 5.2: buscador global con Ctrl + K, permisos por rol y sin persistencia de datos sensibles.
 vi.mock('../patients/patientService', () => ({ getPatients: vi.fn() }))

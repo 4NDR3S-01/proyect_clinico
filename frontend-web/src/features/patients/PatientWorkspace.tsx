@@ -44,11 +44,13 @@ function PatientDetail({ patientId }: { patientId: string }) {
 
   useEffect(() => {
     let active = true
-    void getPatient(patientId).then(
+    // Al salir o cambiar de expediente se cancela la petición (no solo se ignora su respuesta).
+    const controller = new AbortController()
+    void getPatient(patientId, controller.signal).then(
       (patient) => { if (active) setState({ kind: 'ready', patient }) },
       (error: unknown) => { if (active) setState(isAxiosError(error) && error.response?.status === 404 ? { kind: 'missing' } : { kind: 'error', message: patientLoadError(error) }) },
     )
-    return () => { active = false }
+    return () => { active = false; controller.abort() }
   }, [patientId])
 
   const closeEdit = async () => {

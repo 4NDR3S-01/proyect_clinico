@@ -3,7 +3,8 @@ import { isAxiosError } from 'axios'
 import { ArrowRight, Eye, EyeOff, IdCard, LockKeyhole } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import { prefetchRoute } from '../../app/routeModules'
 import { useAuth } from './authContext'
 import { loginSchema, type LoginValues } from './loginSchema'
 import { connectionErrorMessage } from '../../utils/requestError'
@@ -11,11 +12,15 @@ import { LoginBrand } from './LoginVisual'
 
 export function LoginPage() {
   const { login, sessionError } = useAuth()
+  const location = useLocation()
   const [loginError, setLoginError] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
   const { register, handleSubmit, setFocus, formState: { errors, isSubmitting } } = useForm<LoginValues>({ resolver: zodResolver(loginSchema), defaultValues: { username: '', password: '' } })
   const onSubmit = async (values: LoginValues) => {
     setLoginError(null)
+    // Solo código, nunca datos: la ruta de destino se descarga mientras el servidor valida las credenciales.
+    const returnTo = (location.state as { from?: unknown } | null)?.from
+    prefetchRoute(typeof returnTo === 'string' ? returnTo : '/')
     try {
       await login(values)
     } catch (error) {

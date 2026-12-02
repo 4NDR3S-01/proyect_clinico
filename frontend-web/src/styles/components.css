@@ -37,6 +37,11 @@
 }
 .admin-shell :is(button, a, input, textarea, select) { transition: color var(--ds-duration-base) var(--ds-ease-standard), background-color var(--ds-duration-base) var(--ds-ease-standard), border-color var(--ds-duration-base) var(--ds-ease-standard), box-shadow var(--ds-duration-base) var(--ds-ease-standard), transform var(--ds-duration-base) var(--ds-ease-standard); }
 .admin-shell :is(button, a, input, textarea, select):focus-visible { outline-color: var(--primary-bright); }
+/* Etapa 7 · enlace de salto al contenido (visible solo con el foco del teclado). */
+.admin-skip-link { position: fixed; z-index: 100; top: 12px; left: 12px; padding: 10px 16px; border-radius: 10px; color: #fff; background: var(--ds-blue-700, #174b83); font-size: var(--ds-text-sm, 0.875rem); font-weight: 600; box-shadow: var(--ds-shadow-md, 0 8px 24px rgb(0 0 0 / 18%)); transform: translateY(-160%); }
+.admin-skip-link:focus { transform: none; outline: 2px solid #fff; outline-offset: -4px; }
+.admin-shell .admin-skip-link { transition: none; } /* aparece al instante: sin transición heredada de .admin-shell a */
+.admin-main:focus { outline: none; }
 
 /* ── Superficies y tarjetas ─────────────────────────────────────────────── */
 .admin-surface { background: var(--ds-surface-raised); border: 1px solid var(--ds-border); box-shadow: var(--ds-shadow-surface); }

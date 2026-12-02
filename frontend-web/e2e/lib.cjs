@@ -104,10 +104,21 @@ async function authenticate(context, username) {
 
 const settle = async (page, ms = 400) => { await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(ms) }
 
+/**
+ * E2E_BROWSER_CHANNEL: chrome (por defecto), msedge, chromium (Chromium de Playwright), firefox o webkit
+ * (motor de Safari en Playwright; no equivale a Safari real).
+ */
 function launch() {
-  const { chromium } = require('playwright')
-  return chromium.launch(CHANNEL === 'chromium' ? {} : { channel: CHANNEL })
+  const playwright = require('playwright')
+  // E2E_BROWSER_WS: servidor de Playwright remoto (p. ej., WebKit de Linux en el contenedor oficial cuando el
+  // sistema anfitrión no permite ejecutar el binario de Windows).
+  if (process.env.E2E_BROWSER_WS) return playwright[ENGINE].connect(process.env.E2E_BROWSER_WS)
+  if (CHANNEL === 'firefox' || CHANNEL === 'webkit') return playwright[CHANNEL].launch()
+  return playwright.chromium.launch(CHANNEL === 'chromium' ? {} : { channel: CHANNEL })
 }
+
+/** Motor en uso: algunas comprobaciones (PDF de page.pdf, CDP) solo existen en Chromium. */
+const ENGINE = CHANNEL === 'firefox' || CHANNEL === 'webkit' ? CHANNEL : 'chromium'
 
 function recorder(file) {
   const results = []
@@ -134,4 +145,4 @@ async function runAxe(page) {
 
 const outputPath = (name) => path.resolve(process.env.E2E_OUTPUT_DIR ?? path.join(__dirname, '..', 'e2e-resultados'), name)
 
-module.exports = { BASE, API, MARKER_FILE, MARKER_TABLE, inspectBackend, psql, assertDisposableEnvironment, api, apiToken, authenticate, login, settle, launch, recorder, runAxe, outputPath }
+module.exports = { BASE, API, CHANNEL, ENGINE, MARKER_FILE, MARKER_TABLE, inspectBackend, psql, assertDisposableEnvironment, api, apiToken, authenticate, login, settle, launch, recorder, runAxe, outputPath }

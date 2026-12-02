@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { routeModules } from './routeModules'
 import { AppRouter } from './AppRouter'
 import { AUTH_FORBIDDEN_EVENT } from '../services/apiClient'
 import { AuthContext, type AuthStatus } from '../features/auth/authContext'
@@ -36,6 +37,11 @@ vi.mock('../features/evidence/evidenceService', () => ({ getPatientEvidence: vi.
   vi.mock('../features/cash/cashService', () => ({ getCashSummary: vi.fn(() => Promise.resolve({ periodo: 'mes', ingresos: '0.00', egresos: '0.00', saldo: '0.00', movimientos: [] })) }))
 vi.mock('../features/audit/auditService', () => ({ getRecordedActions: vi.fn(() => Promise.resolve([])), getRecordedSessions: vi.fn(() => Promise.resolve([])) }))
 vi.mock('../features/auth/profilePhotoService', () => ({ getProfilePhoto: vi.fn(), uploadProfilePhoto: vi.fn(), deleteProfilePhoto: vi.fn() }))
+
+// Las secciones son rutas lazy(): su primera importación transforma en frío todo su grafo de módulos (Vite), lo que
+// con la máquina cargada superaba el plazo de findBy (Etapa 6.5, reproducido con carga de CPU controlada). Es
+// preparación, no comportamiento: se precargan aquí, con su propio plazo, y las pruebas miden solo la navegación.
+beforeAll(async () => { await Promise.all(Object.values(routeModules).map((load) => load())) }, 60_000)
 
 function renderRouter(status: AuthStatus, path = '/', login: (values: LoginValues) => Promise<void> = async () => {}, user: AuthUser | null = authenticatedUser('doctora')) {
   const logout = vi.fn(async () => {})
@@ -75,7 +81,7 @@ describe('AppRouter', () => {
     vi.mocked(getClinicalHistoryByPatient).mockResolvedValueOnce({ id: 'history-id', paciente_id: 'patient-id', sexo: null, lugar_nacimiento: null, antecedentes_enfermedades: null, cirugias: null, medicacion_actual: 'Dato recibido' })
     renderRouter('authenticated', '/pacientes/patient-id/historial', undefined, authenticatedUser('doctora'))
     expect(await screen.findByText('Dato recibido')).toBeInTheDocument()
-    expect(getClinicalHistoryByPatient).toHaveBeenCalledWith('patient-id')
+    expect(getClinicalHistoryByPatient).toHaveBeenCalledWith('patient-id', expect.any(AbortSignal))
     expect(screen.queryByText('Integración pendiente')).not.toBeInTheDocument()
   })
   it('allows the assistant to consult patient evidence without write actions', async () => {

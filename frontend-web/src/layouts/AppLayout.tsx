@@ -9,7 +9,7 @@ import { ProfilePhotoControl } from '../features/auth/ProfilePhotoControl'
 import { AccessibleDialog } from '../components/ui/AccessibleDialog'
 import { discardChangesOptions, useConfirmDialog } from '../components/ui/useConfirmDialog'
 import { UnsavedEditorsContext } from '../services/navigationGuardContext'
-import { CommandPaletteTrigger } from '../features/command-palette/CommandPalette'
+import { CommandPaletteTrigger } from '../features/command-palette/CommandPaletteTrigger'
 
 function ToothNavIcon({ size = 18, strokeWidth = 1.8, ...props }: SVGProps<SVGSVGElement> & { size?: number; strokeWidth?: number }) {
   return <svg {...props} fill="none" height={size} viewBox="0 0 64 72" width={size}><path d="M32 10C24 10 19 5 12 8 4 11 5 23 8 33c3 11 8 30 13 31 5 1 6-18 11-18s6 19 11 18c5-1 10-20 13-31 3-10 4-22-4-25-7-3-12 2-20 2Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={strokeWidth * 2.3}/></svg>
@@ -193,6 +193,8 @@ export function AppLayout() {
 
   return (
     <div className={`admin-shell min-h-screen lg:grid ${sidebarCollapsed ? 'lg:grid-cols-[72px_minmax(0,1fr)]' : 'lg:grid-cols-[264px_minmax(0,1fr)]'} ${dashboard ? 'dashboard-shell' : ''} ${sidebarCollapsed ? 'admin-sidebar-collapsed' : ''}`}>
+      {/* WCAG 2.4.1: evita recorrer todo el menú lateral con el teclado en cada página. */}
+      <a className="admin-skip-link" href="#contenido-principal" onClick={(event) => { event.preventDefault(); document.getElementById('contenido-principal')?.focus() }}>Saltar al contenido</a>
       <aside className={`fixed inset-y-0 left-0 z-30 hidden lg:block ${sidebarCompact ? 'admin-sidebar-compact-width w-[72px]' : 'w-[264px]'} motion-safe:transition-[width] motion-safe:duration-200 ${sidebarCollapsed && !sidebarCompact ? 'shadow-2xl' : ''}`} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSidebarFocused(false) }} onFocus={(event) => { if (!(event.target instanceof HTMLElement) || event.target.dataset.sidebarToggle !== 'true') setSidebarFocused(true) }} onMouseEnter={() => setSidebarHovered(true)} onMouseLeave={() => { setSidebarHovered(false); setSidebarHoverSuppressed(false) }} onMouseMove={() => setSidebarHoverSuppressed(false)}><Sidebar collapsed={sidebarCollapsed} compact={sidebarCompact} toggleCollapse={() => { setSidebarCollapsed((value) => !value); setSidebarFocused(false); setSidebarHoverSuppressed(true) }}/></aside>
       {open ? (
         <div aria-label="Menú de navegación" aria-modal="true" className="fixed inset-0 z-40 lg:hidden" ref={drawerRef} role="dialog">
@@ -211,7 +213,7 @@ export function AppLayout() {
           </div>
           <div className="admin-header-actions">
             {user ? <CommandPaletteTrigger modules={paletteModules} role={user.role}/> : null}
-            <p className="admin-header-date"><CalendarDays aria-hidden="true" size={15}/><span className="first-letter:uppercase">{headerDate.format(today)}</span></p>
+            <p className="admin-header-date" title={headerDate.format(today).replace(/^./, (letter) => letter.toLocaleUpperCase('es'))}><CalendarDays aria-hidden="true" size={15}/><span className="first-letter:uppercase">{headerDate.format(today)}</span></p>
             {user ? <div className="relative" onKeyDown={(event) => {
               if (event.key === 'Escape' && headerMenuOpen) { event.stopPropagation(); setHeaderMenuOpen(false); headerProfileTrigger.current?.focus() }
               const menuItems = [headerMenuFirst.current, headerMenuPhoto.current, headerMenuLast.current]
@@ -246,7 +248,7 @@ export function AppLayout() {
             </div> : null}
           </div>
         </header>
-        <main className="mx-auto w-full max-w-[1600px] p-4 sm:p-6 lg:px-8 lg:py-7"><Outlet/></main>
+        <main className="admin-main mx-auto w-full max-w-[1600px] p-4 sm:p-6 lg:px-8 lg:py-7" id="contenido-principal" tabIndex={-1}><Outlet/></main>
       </div>
       {discardDialog}
     </div>
