@@ -37,6 +37,8 @@ use App\Http\Controllers\Api\Servicio\ServicioConsultorioController;
 
 use App\Http\Controllers\Api\Sistema\SaludController;
 
+use App\Http\Controllers\Api\Notificacion\NotificacionClinicaController;
+
 
 
 
@@ -199,21 +201,8 @@ Route::prefix('odontogramas')->group(function () {
 
 
 // Fotografías y Radiografías
+// (Las del paciente están en /paciente/mis-evidencias)
 Route::prefix('evidencias-clinicas')->group(function () {
-
-    // Paciente
-    Route::middleware('auth:sanctum', 'role:paciente')->group(function () {
-
-        Route::get('/mis', [EvidenciaClinicaController::class, 'mis']);
-
-        Route::post('/mis', [EvidenciaClinicaController::class, 'storePaciente']);
-
-        Route::get('/mis/{id}', [EvidenciaClinicaController::class, 'verPropia']);
-
-        Route::get('/mis/{id}/archivo', [EvidenciaClinicaController::class, 'archivo']);
-
-    });
-
 
     // Doctora y asistente pueden consultar
     Route::middleware('auth:sanctum', 'role:doctora,asistente')->group(function () {
@@ -225,8 +214,6 @@ Route::prefix('evidencias-clinicas')->group(function () {
         Route::get('/{id}/archivo', [EvidenciaClinicaController::class, 'archivo']);
 
         Route::get('/{id}', [EvidenciaClinicaController::class, 'show']);
-
-        Route::get('/{id}/archivo', [EvidenciaClinicaController::class, 'archivo']);
 
     });
 
@@ -243,8 +230,6 @@ Route::prefix('evidencias-clinicas')->group(function () {
     });
 
 });
-
-
 
 // Reportes
 Route::middleware('auth:sanctum', 'role:doctora')->prefix('reportes')->group(function () {
@@ -432,6 +417,16 @@ Route::middleware('auth:sanctum', 'role:doctora')->prefix('configuracion')->grou
 
     // Historial de cambios con valor anterior y nuevo (trazabilidad)
     Route::get('/cambios', [AuditoriaController::class, 'cambios']);
+
+});
+
+
+// Notificaciones de la doctora (solicitudes de cita de los pacientes)
+Route::middleware('auth:sanctum', 'role:doctora')->prefix('notificaciones')->group(function () {
+
+    Route::get('/', [NotificacionClinicaController::class, 'index']);
+
+    Route::put('/{id}/leida', [NotificacionClinicaController::class, 'marcarLeida']);
 
 });
 
