@@ -11,6 +11,23 @@ import { clearClinicalViewState } from '../services/clinicalViewState'
 // VITEST_ASYNC_UTIL_TIMEOUT solo lo usa scripts/vitest-carga.cjs para reproducir la medición con el plazo original (1000).
 configure({ asyncUtilTimeout: Number(process.env.VITEST_ASYNC_UTIL_TIMEOUT) || 5000 })
 
+// Etapa 7.1 · barrera de red: jsdom ejecuta XMLHttpRequest y fetch reales. Cualquier destino fuera del bucle local se
+// rechaza antes de abrir la conexión (y la prueba falla de forma visible) para que ninguna prueba contacte servicios remotos.
+const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]'])
+function assertLocalTarget(target: string | URL) {
+  const url = new URL(String(target), 'http://localhost/')
+  if (!LOOPBACK.has(url.hostname)) throw new Error(`Barrera de red de Vitest: destino no local bloqueado (${url.protocol}//${url.hostname})`)
+}
+const originalOpen = XMLHttpRequest.prototype.open
+XMLHttpRequest.prototype.open = function (this: XMLHttpRequest, method: string, url: string | URL, ...rest: unknown[]) {
+  assertLocalTarget(url)
+  return (originalOpen as (...args: unknown[]) => void).call(this, method, url, ...rest)
+} as typeof XMLHttpRequest.prototype.open
+if (typeof globalThis.fetch === 'function') {
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => { assertLocalTarget(input instanceof Request ? input.url : input); return originalFetch(input, init) }) as typeof fetch
+}
+
 vi.stubGlobal('ResizeObserver', class {
   observe() {}
   unobserve() {}

@@ -14,6 +14,7 @@
 .audit-count { align-self: center; color: var(--ds-text-secondary); font-size: var(--ds-text-xs); }
 .audit-panel { border-radius: var(--ds-radius-panel); padding: var(--ds-space-2) var(--ds-space-4); }
 @media (min-width: 640px) { .audit-panel { padding: var(--ds-space-2) var(--ds-space-5); } }
+.audit-pagination { padding: var(--ds-space-3) 0 var(--ds-space-2); border-top: 1px solid var(--ds-border); } /* Etapa 7.1 · paginación real del servidor */
 .audit-list { display: grid; }
 .audit-row { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: var(--ds-space-2) var(--ds-space-3); border-top: 1px solid var(--ds-border); padding: var(--ds-space-4) 0; }
 .audit-row:first-child { border-top: 0; }

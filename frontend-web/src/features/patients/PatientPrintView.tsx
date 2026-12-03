@@ -7,7 +7,7 @@ import { Notice } from '../../components/ui/Notice'
 import { useConfirmDialog } from '../../components/ui/useConfirmDialog'
 import { useClinicalQuery } from '../../services/clinicalQuery'
 import { formatDate, formatFileSize } from '../../utils/displayFormat'
-import { getActivities } from '../activities/activityService'
+import { getAllActivities } from '../activities/activityService'
 import { appointmentStatusLabels } from '../agenda/appointmentStatus'
 import { useAuth } from '../auth/authContext'
 import { getClinicalHistoryByPatient } from '../clinical-history/clinicalHistoryService'
@@ -71,12 +71,15 @@ export function PatientPrintView() {
   const history = useClinicalQuery(['clinical-history', patient.id], () => historyOrNull(patient.id), { enabled: on('historia') })
   const odontogram = useClinicalQuery(['odontogram', patient.id], (signal) => getOdontogram(patient.id, signal), { enabled: on('odontograma') })
   const appointments = useClinicalQuery(patientAppointmentsKey(patient.id), (signal) => getPatientClinicalAppointments(patient.id, signal), { enabled: doctor && (on('diagnosticos') || on('citas')) })
-  const activities = useClinicalQuery(['activities', 'patient', patient.codigo_paciente], (signal) => getActivities({ codigo_paciente: patient.codigo_paciente }, signal), { enabled: on('actividades') })
+  const activities = useClinicalQuery(['activities', 'patient', patient.codigo_paciente], (signal) => getAllActivities({ codigo_paciente: patient.codigo_paciente }, signal), { enabled: on('actividades') })
   const evidence = useClinicalQuery(['evidence', patient.id], (signal) => getPatientEvidence(patient.id, signal), { enabled: on('evidencias') })
   const queries: [SectionId, Query<unknown>][] = [['historia', history], ['odontograma', odontogram], ['diagnosticos', appointments], ['citas', appointments], ['actividades', activities], ['evidencias', evidence]]
   const active = queries.filter(([id]) => on(id))
   const waiting = active.some(([, query]) => stateOf(query) === 'loading')
   const failed = active.filter(([, query]) => stateOf(query) === 'error').map(([id]) => SECTIONS.find((section) => section.id === id)!.label)
+  // Etapa 7.1 · actividades paginadas: una descarga parcial (tope de páginas) se declara incompleta, igual que un error.
+  const partial = on('actividades') && activities.data && !activities.data.complete ? [`Actividades (parcial: ${activities.data.items.length} de ${activities.data.total})`] : []
+  const incomplete = [...failed, ...partial]
 
   useEffect(() => {
     const restore = document.title
@@ -88,10 +91,10 @@ export function PatientPrintView() {
   const print = async () => {
     if (waiting) return
     let notes: string[] | null = null
-    if (failed.length) {
-      const accepted = await confirm({ title: 'Hay secciones incompletas', message: <>No se pudo consultar:<ul className="record-print-issues">{failed.map((label) => <li key={label}>{label}</li>)}</ul>El documento indicará que está incompleto.</>, confirmLabel: 'Imprimir igualmente', cancelLabel: 'Cancelar', tone: 'primary' })
+    if (incomplete.length) {
+      const accepted = await confirm({ title: 'Hay secciones incompletas', message: <>No se pudo consultar:<ul className="record-print-issues">{incomplete.map((label) => <li key={label}>{label}</li>)}</ul>El documento indicará que está incompleto.</>, confirmLabel: 'Imprimir igualmente', cancelLabel: 'Cancelar', tone: 'primary' })
       if (!accepted) return
-      notes = failed
+      notes = incomplete
     }
     setWarning(notes)
     setGeneratedAt(new Date())
@@ -151,7 +154,7 @@ export function PatientPrintView() {
 
       {on('citas') ? <DocSection query={appointments} title="Historial de citas">{(records) => records.length ? <table className="record-print-table"><thead><tr><th scope="col">Fecha</th><th scope="col">Hora</th><th scope="col">Estado</th></tr></thead><tbody>{records.map((record) => <tr key={record.id}><td>{record.fecha ? formatDate(record.fecha) : 'Sin fecha'}</td><td>{record.hora_inicio?.slice(0, 5) ?? '—'}{record.hora_fin ? `–${record.hora_fin.slice(0, 5)}` : ''}</td><td>{record.estado ? appointmentStatusLabels[record.estado] : 'Sin estado'}</td></tr>)}</tbody></table> : <p className="record-print-missing" data-missing="absent">Sin citas médicas registradas.</p>}</DocSection> : null}
 
-      {on('actividades') ? <DocSection query={activities} title="Actividades">{(records) => records.length ? <table className="record-print-table"><thead><tr><th scope="col">Fecha</th><th scope="col">Actividad</th></tr></thead><tbody>{[...records].sort((a, b) => b.fecha.localeCompare(a.fecha)).map((activity) => <tr key={activity.id}><td>{formatDate(activity.fecha)}</td><td>{activity.actividad}</td></tr>)}</tbody></table> : <p className="record-print-missing" data-missing="absent">Sin actividades registradas.</p>}</DocSection> : null}
+      {on('actividades') ? <DocSection query={activities} title="Actividades">{({ items: records, complete, total }) => <>{complete ? null : <p className="record-print-missing" data-missing="partial">Información parcial: se incluyen {records.length} de {total} actividades.</p>}{records.length ? <table className="record-print-table"><thead><tr><th scope="col">Fecha</th><th scope="col">Actividad</th></tr></thead><tbody>{[...records].sort((a, b) => b.fecha.localeCompare(a.fecha)).map((activity) => <tr key={activity.id}><td>{formatDate(activity.fecha)}</td><td>{activity.actividad}</td></tr>)}</tbody></table> : <p className="record-print-missing" data-missing="absent">Sin actividades registradas.</p>}</>}</DocSection> : null}
 
       {on('evidencias') ? <DocSection query={evidence} title="Listado de evidencias">{(records) => records.length ? <table className="record-print-table"><thead><tr><th scope="col">Fecha</th><th scope="col">Tipo</th><th scope="col">Archivo</th><th scope="col">Descripción</th></tr></thead><tbody>{records.map((record) => <tr key={record.id}><td>{formatDate(record.fecha)}</td><td>{record.tipo === 'rx' ? 'Radiografía' : record.tipo === 'caso_clinico' ? 'Caso clínico' : 'Documento'}</td><td>{record.nombre_archivo} ({formatFileSize(record.tamano)})</td><td>{record.descripcion?.trim() || '—'}</td></tr>)}</tbody></table> : <p className="record-print-missing" data-missing="absent">Sin evidencias registradas.</p>}</DocSection> : null}
 

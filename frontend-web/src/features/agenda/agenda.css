@@ -221,6 +221,12 @@
 .agenda-timegrid-gutter > span:first-child { transform: none; }
 .agenda-timegrid-column { position: relative; min-width: 0; border-right: 1px solid var(--ds-border); background-image: repeating-linear-gradient(to bottom, var(--ds-border) 0 1px, transparent 1px var(--agenda-hour)); }
 .agenda-timegrid-column:last-child { border-right: 0; }
+/* Etapa 7.1 · horario de atención (lun–vie 08:00–18:00): rayado informativo, sin bloquear la consulta de registros */
+.agenda-offhours { position: absolute; left: 0; right: 0; z-index: 0; pointer-events: none; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ds-text-meta) 9%, transparent) 0 5px, transparent 5px 11px); }
+.agenda-timegrid-closed { margin-top: 2px; color: var(--ds-text-meta); font-size: var(--ds-text-xs); font-weight: var(--ds-weight-semibold); }
+.agenda-timegrid-legend { display: flex; align-items: center; gap: var(--ds-space-2); margin-bottom: var(--ds-space-2); color: var(--ds-text-meta); font-size: var(--ds-text-xs); }
+.agenda-offhours-swatch { flex: none; width: 18px; height: 12px; border: 1px solid var(--ds-border); border-radius: 3px; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ds-text-meta) 18%, transparent) 0 3px, transparent 3px 6px); }
+.agenda-day.is-closed .agenda-day-number { color: var(--ds-text-meta); }
 .agenda-timegrid-column[data-today="true"] { background-color: color-mix(in srgb, var(--ds-blue-50) 55%, transparent); }
 .agenda-timegrid-column[data-status="error"], .agenda-timegrid-column[data-status="loading"] { background-image: repeating-linear-gradient(135deg, var(--ds-surface-sunken) 0 8px, transparent 8px 16px); }
 .agenda-timegrid-unavailable { position: sticky; top: 64px; display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 6px; padding: 6px; border-radius: 8px; color: var(--ds-text-secondary); background: var(--ds-surface-raised); font-size: var(--ds-text-xs); font-weight: 600; text-align: center; }

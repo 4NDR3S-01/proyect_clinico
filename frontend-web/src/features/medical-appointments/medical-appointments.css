@@ -112,6 +112,7 @@
 /* Solicitudes */
 .medical-pending-list { display: grid; gap: 8px; }
 .medical-pending { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-lg); background: var(--ds-surface-raised); box-shadow: var(--ds-shadow-xs); }
+.medical-pending.is-highlighted { border-color: var(--ds-blue-300); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-blue-200) 70%, transparent); } /* Etapa 7.1 · solicitud abierta desde una notificación */
 .medical-pending > div { flex: 1 1 200px; }
 .medical-pending-tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: var(--ds-radius-pill); color: var(--ds-warning-700); background: var(--ds-warning-50); border: 1px solid var(--ds-warning-200); font-size: var(--ds-text-xs); font-weight: 700; }
 @media (max-width: 639px) { .medical-pending > button { flex: 1 1 100%; } }

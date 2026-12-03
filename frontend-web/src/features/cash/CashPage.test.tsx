@@ -6,7 +6,10 @@ import { clearClinicalQueries } from '../../services/clinicalQuery'
 import { clearClinicalViewState } from '../../services/clinicalViewState'
 import { createExpense, deleteExpense, getCashSummary, updateExpense, type CashMovement, type CashSummary } from './cashService'
 
+import { getCashClosures } from './cashClosureService'
 vi.mock('./cashService', () => ({ getCashSummary: vi.fn(), createExpense: vi.fn(), updateExpense: vi.fn(), deleteExpense: vi.fn() }))
+// Etapa 7.1 · la página incluye el historial de cierres (GET /reportes/cierres); aquí se simula vacío para no hacer peticiones reales.
+vi.mock('./cashClosureService', async (original) => ({ ...(await original<typeof import('./cashClosureService')>()), getCashClosures: vi.fn() }))
 const income: CashMovement = { id: 'activity-1', tipo: 'ingreso', fecha: '2026-11-05', concepto: 'Limpieza dental', ingreso: '25.00', egreso: '0.00', nombres: 'Paciente', codigo_paciente: '008' }
 const expense: CashMovement = { id: 'expense-1', tipo: 'egreso', fecha: '2026-11-04', concepto: 'Compra de guantes', ingreso: '0.00', egreso: '15.00', nombres: null, codigo_paciente: null }
 const summary: CashSummary = { periodo: 'dia', ingresos: '25.00', egresos: '15.00', saldo: '10.00', movimientos: [income, expense] }
@@ -15,7 +18,7 @@ const expenseMenu = async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Opciones de egreso para Compra de guantes' }))
   return screen.findByRole('menu')
 }
-beforeEach(() => { clearClinicalQueries(); clearClinicalViewState(); vi.resetAllMocks(); vi.mocked(getCashSummary).mockResolvedValue(summary) })
+beforeEach(() => { clearClinicalQueries(); clearClinicalViewState(); vi.resetAllMocks(); vi.mocked(getCashSummary).mockResolvedValue(summary); vi.mocked(getCashClosures).mockResolvedValue({ data: [], current_page: 1, last_page: 1, per_page: 20, total: 0, next_page_url: null, prev_page_url: null }) })
 
 describe('CashPage', () => {
   it('opens expense registration from the Dashboard action', async () => {

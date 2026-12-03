@@ -9,13 +9,16 @@ import * as csv from '../../utils/csvExport'
 import { CashPage } from './CashPage'
 import { createExpense, getCashSummary, type CashMovement, type CashSummary } from './cashService'
 
+import { getCashClosures } from './cashClosureService'
 vi.mock('./cashService', () => ({ getCashSummary: vi.fn(), createExpense: vi.fn(), updateExpense: vi.fn(), deleteExpense: vi.fn() }))
+// Etapa 7.1 · la página incluye el historial de cierres (GET /reportes/cierres); aquí se simula vacío para no hacer peticiones reales.
+vi.mock('./cashClosureService', async (original) => ({ ...(await original<typeof import('./cashClosureService')>()), getCashClosures: vi.fn() }))
 const income: CashMovement = { id: 'a1', tipo: 'ingreso', fecha: '2026-11-05', concepto: 'Limpieza dental', ingreso: '25.00', egreso: '0.00', nombres: 'Lucía Ficticia Mora', codigo_paciente: '002' }
 const income2: CashMovement = { id: 'a2', tipo: 'ingreso', fecha: '2026-11-06', concepto: 'Valoración ortodóntica', ingreso: '40.00', egreso: '0.00', nombres: 'Tomás Cierre', codigo_paciente: '012' }
 const expense: CashMovement = { id: 'e1', tipo: 'egreso', fecha: '2026-11-04', concepto: 'Compra de guantes', ingreso: '0.00', egreso: '15.00', nombres: null, codigo_paciente: null }
 const summary: CashSummary = { periodo: 'mes', ingresos: '65.00', egresos: '15.00', saldo: '50.00', movimientos: [income, income2, expense] }
 const renderCash = () => render(<MemoryRouter><CashPage/></MemoryRouter>)
-beforeEach(() => { clearClinicalQueries(); clearClinicalViewState(); vi.resetAllMocks(); vi.mocked(getCashSummary).mockResolvedValue(summary) })
+beforeEach(() => { clearClinicalQueries(); clearClinicalViewState(); vi.resetAllMocks(); vi.mocked(getCashSummary).mockResolvedValue(summary); vi.mocked(getCashClosures).mockResolvedValue({ data: [], current_page: 1, last_page: 1, per_page: 20, total: 0, next_page_url: null, prev_page_url: null }) })
 afterEach(() => vi.restoreAllMocks())
 
 describe('Etapa 4.5 · Caja', () => {

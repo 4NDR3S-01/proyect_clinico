@@ -4,6 +4,7 @@ import { activatePatientAccount, deactivatePatientAccount, getPatientAccounts, u
 import { createExpense, deleteExpense, getCashSummary, getExpenses, updateExpense } from './cash/cashService'
 import { getRecordedActions, getRecordedSessions, hideRecordedAction } from './audit/auditService'
 import { getPatientEvidence } from './evidence/evidenceService'
+import { laravelPage } from '../test/laravelPage'
 
 const originalBase = apiClient.defaults.baseURL
 afterEach(() => { vi.restoreAllMocks(); apiClient.defaults.baseURL = originalBase })
@@ -52,10 +53,10 @@ describe('confirmed backend paths', () => {
 
   it('uses audit and evidence read paths without a file URL', async () => {
     apiClient.defaults.baseURL = 'http://api.test/api'
-    const get = vi.spyOn(apiClient, 'get').mockResolvedValueOnce({ data: { acciones: [] } }).mockResolvedValueOnce({ data: { sesiones: [] } }).mockResolvedValueOnce({ data: { paciente: { id: 'patient-1', codigo_paciente: '001', nombres: 'Recibido' }, data: [] } })
+    const get = vi.spyOn(apiClient, 'get').mockResolvedValueOnce({ data: laravelPage([]) }).mockResolvedValueOnce({ data: laravelPage([]) }).mockResolvedValueOnce({ data: { paciente: { id: 'patient-1', codigo_paciente: '001', nombres: 'Recibido' }, data: [] } })
     const remove = vi.spyOn(apiClient, 'delete').mockResolvedValue({ data: { message: 'Ocultada' } })
-    await getRecordedActions('2026-10-04'); await getRecordedSessions(); await getPatientEvidence('patient-1'); await hideRecordedAction('action-1')
-    expect(get.mock.calls).toEqual([['/configuracion/acciones', { params: { fecha: '2026-10-04' } }], ['/configuracion/sesiones', { params: {} }], ['/evidencias-clinicas/paciente/patient-1']])
+    await getRecordedActions({ fecha: '2026-10-04' }); await getRecordedSessions(); await getPatientEvidence('patient-1'); await hideRecordedAction('action-1')
+    expect(get.mock.calls).toEqual([['/configuracion/acciones', { params: { fecha: '2026-10-04', page: 1, per_page: 50 } }], ['/configuracion/sesiones', { params: { page: 1, per_page: 50 } }], ['/evidencias-clinicas/paciente/patient-1']])
     expect(remove).toHaveBeenCalledWith('/configuracion/acciones/action-1')
   })
 })

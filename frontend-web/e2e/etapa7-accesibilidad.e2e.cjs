@@ -39,8 +39,11 @@ async function main() {
     const submit = names.findIndex((n, i) => i > password && /Iniciar sesión/i.test(n))
     rec.check('acceso: orden lógico usuario → contraseña → iniciar sesión', user >= 0 && password > user && submit > password, names)
     rec.check('acceso: cada control enfocado muestra un indicador de foco', forward.filter((f) => f.tag !== 'BODY' && f.name !== '(body)').every((f) => f.visible), forward)
-    const backward = await tabSequence(page, submit - password, 'Shift+Tab')
-    rec.check('acceso: Shift + Tab recorre el mismo orden al revés', /Contraseña/i.test(backward.at(-1)?.name ?? ''), backward.map((f) => f.name))
+    // Punto de partida explícito (el botón de envío): tras salir de la página, dónde queda el foco depende del motor.
+    await page.getByRole('button', { name: 'Iniciar sesión' }).focus()
+    const backward = (await tabSequence(page, submit - user, 'Shift+Tab')).map((f) => f.name)
+    const expected = names.slice(user, submit).reverse()
+    rec.check('acceso: Shift + Tab recorre exactamente el mismo orden al revés', JSON.stringify(backward) === JSON.stringify(expected), { backward, expected })
     await context.close()
   }
 
@@ -66,7 +69,8 @@ async function main() {
     //    (El alta de paciente no pide confirmación por diseño: conserva el borrador; lo cubre el E2E de Pacientes.)
     await page.goto(`${BASE}/pacientes/${patient.id}/historial`); await page.getByRole('heading', { name: 'Historial clínico' }).waitFor(); await settle(page, 400)
     const trigger = page.getByRole('button', { name: 'Editar datos' })
-    if (!(await trigger.count())) rec.check(`${role}: diálogos superpuestos — no aplicable (sin permiso de edición)`, true)
+    // Espera al botón (se pinta tras cargar el paciente): con count() un motor más lento lo daba por «no aplicable».
+    if (!(await trigger.waitFor({ timeout: 10000 }).then(() => true, () => false))) rec.check(`${role}: diálogos superpuestos — no aplicable (sin permiso de edición)`, true)
     else {
       await trigger.focus(); await page.keyboard.press('Enter')
       const form = page.getByRole('dialog', { name: 'Editar datos del paciente' })

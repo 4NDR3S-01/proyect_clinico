@@ -92,3 +92,4 @@ export async function searchAgendaPatients(params: { buscar?: string } = {}, sig
   const { data } = await apiClient.get<unknown>('/pacientes', { params: { agenda: 1, ...params }, ...(signal ? { signal } : {}) })
   return z.object({ data: z.array(agendaPatientSchema) }).parse(data)
 }
+

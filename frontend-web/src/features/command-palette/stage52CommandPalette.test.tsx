@@ -143,7 +143,9 @@ describe('Etapa 5.2 · paleta de comandos', () => {
     const listbox = await screen.findByRole('listbox')
     const labels = within(listbox).getAllByRole('option').map((option) => option.textContent)
     expect(labels.some((label) => label?.startsWith('Registrar paciente'))).toBe(true)
-    for (const hidden of ['Programar cita', 'Agenda de hoy', 'Registrar actividad', 'Registrar egreso', 'Caja']) expect(labels.some((label) => label?.startsWith(hidden))).toBe(false)
+    // Etapa 7.1 · backend 3a383c2: la asistente consulta la agenda y registra citas (rutas /agenda con rol doctora|asistente).
+    for (const allowed of ['Programar cita', 'Agenda de hoy']) expect(labels.some((label) => label?.startsWith(allowed))).toBe(true)
+    for (const hidden of ['Registrar actividad', 'Registrar egreso', 'Caja']) expect(labels.some((label) => label?.startsWith(hidden))).toBe(false)
   })
 
   it('un rol sin acceso a Pacientes no consulta pacientes', async () => {

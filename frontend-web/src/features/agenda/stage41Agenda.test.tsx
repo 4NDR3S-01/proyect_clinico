@@ -86,9 +86,10 @@ describe('Etapa 4.1 · Agenda', () => {
     expect(within(form).getByText('5 de octubre de 2026')).toBeInTheDocument()
   })
 
-  it('hides the header booking action for the assistant', () => {
+  // Etapa 7.1 · backend 3a383c2: la asistente gestiona citas, así que también ve «Programar cita».
+  it('shows the header booking action to the assistant', () => {
     renderAgenda('asistente')
-    expect(screen.queryByRole('button', { name: 'Programar cita' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Programar cita' })).toBeInTheDocument()
   })
 
   it('lists the occupied slots of the day, warns about overlaps and still lets the backend decide', async () => {

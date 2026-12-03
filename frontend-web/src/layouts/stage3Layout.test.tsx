@@ -42,7 +42,8 @@ describe('navegación agrupada (Etapa 3)', () => {
   it('hides empty groups and restricted modules for the assistant', async () => {
     const nav = await renderAt(staff('asistente', 'Ana Asistente'))
     expect(within(nav).getAllByRole('group').map((group) => group.getAttribute('aria-labelledby') && document.getElementById(group.getAttribute('aria-labelledby')!)?.textContent)).toEqual(['General', 'Atención clínica'])
-    expect(within(nav).getAllByRole('link').map((link) => link.textContent)).toEqual(['Dashboard', 'Pacientes', 'Actividades'])
+    // Etapa 7.1 · backend 3a383c2: la asistente accede a Agenda y Citas médicas; Caja, Reportes y Configuración siguen ocultos.
+    expect(within(nav).getAllByRole('link').map((link) => link.textContent)).toEqual(['Dashboard', 'Agenda', 'Citas médicas', 'Pacientes', 'Actividades'])
   })
 
   it('keeps group names for assistive technology when the sidebar is collapsed', async () => {

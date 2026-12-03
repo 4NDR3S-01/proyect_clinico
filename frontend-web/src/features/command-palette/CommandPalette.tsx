@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { AccessibleDialog } from '../../components/ui/AccessibleDialog'
 import { setClinicalViewState } from '../../services/clinicalViewState'
 import type { UserRole } from '../auth/authService'
-import { canAccessArea } from '../auth/roleAccess'
+import { canAccessArea, canAgenda } from '../auth/roleAccess'
 import { getPatients, type Patient } from '../patients/patientService'
 import './commandPalette.css'
 
@@ -25,8 +25,9 @@ const todayKey = () => { const now = new Date(); return `${now.getFullYear()}-${
 /** Acciones rápidas autorizadas: solo abren formularios o vistas existentes, nunca guardan nada por sí solas. */
 function quickActions(role: UserRole | undefined, go: (to: string, action?: string) => void, openAgenda: (view: 'day' | 'week') => void): Command[] {
   const commands: Command[] = []
-  if (canAccessArea(role, 'agenda')) {
-    commands.push({ id: 'action-programar-cita', group: 'Acciones rápidas', label: 'Programar cita', hint: 'Abre el formulario de la Agenda', icon: CalendarPlus, keywords: 'agendar nueva cita turno', run: () => go('/agenda', 'programar-cita') })
+  // Etapa 7.1 · permisos por operación: consultar la agenda y registrar citas (ambos roles con el backend 3a383c2).
+  if (canAgenda(role, 'consultar')) {
+    if (canAgenda(role, 'crearCita')) commands.push({ id: 'action-programar-cita', group: 'Acciones rápidas', label: 'Programar cita', hint: 'Abre el formulario de la Agenda', icon: CalendarPlus, keywords: 'agendar nueva cita turno', run: () => go('/agenda', 'programar-cita') })
     commands.push({ id: 'action-agenda-dia', group: 'Acciones rápidas', label: 'Agenda de hoy', hint: 'Vista diaria por horas', icon: CalendarDays, keywords: 'dia hoy horario', run: () => openAgenda('day') })
     commands.push({ id: 'action-agenda-semana', group: 'Acciones rápidas', label: 'Agenda de esta semana', hint: 'Vista semanal por horas', icon: CalendarRange, keywords: 'semana semanal horario', run: () => openAgenda('week') })
   }

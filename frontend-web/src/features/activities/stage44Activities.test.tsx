@@ -8,9 +8,10 @@ import type { UserRole } from '../auth/authService'
 import { getPatients } from '../patients/patientService'
 import { ActivitiesPage } from './ActivitiesPage'
 import { activityInitials } from './activityDisplay'
-import { createActivity, getActivities, getActivityTotal, lookupPatientByCode } from './activityService'
+import { createActivity, getActivityPage, getActivityTotal, lookupPatientByCode } from './activityService'
+import { activityPage } from '../../test/laravelPage'
 
-vi.mock('./activityService', () => ({ getActivities: vi.fn(), getActivityTotal: vi.fn(), lookupPatientByCode: vi.fn(), createActivity: vi.fn(), updateActivity: vi.fn(), deleteActivity: vi.fn() }))
+vi.mock('./activityService', () => ({ getActivityPage: vi.fn(), getActivityTotal: vi.fn(), lookupPatientByCode: vi.fn(), createActivity: vi.fn(), updateActivity: vi.fn(), deleteActivity: vi.fn() }))
 vi.mock('../patients/patientService', () => ({ getPatients: vi.fn() }))
 
 const record = { id: 'a1', paciente_id: 'p1', fecha: '2026-11-05', actividad: 'Profilaxis ficticia', precio: '25.00', agenda_id: 'cita-1', paciente: { codigo_paciente: '007', nombres: 'Elena Ficticia Andrade' } }
@@ -20,7 +21,7 @@ function renderPage(role: UserRole = 'doctora') {
 }
 beforeEach(() => {
   vi.resetAllMocks()
-  vi.mocked(getActivities).mockResolvedValue([record])
+  vi.mocked(getActivityPage).mockResolvedValue(activityPage([record]))
   vi.mocked(getActivityTotal).mockResolvedValue({ periodo: 'mes', total: '80.00' })
 })
 
@@ -75,19 +76,19 @@ describe('Etapa 4.4 · selector de pacientes por nombre o cédula', () => {
 
 describe('Etapa 4.4 · listado', () => {
   it('tras una caída de conexión, cualquier «Reintentar» recupera el total y el listado', async () => {
-    vi.mocked(getActivities).mockRejectedValueOnce(new Error('network')).mockResolvedValue([record])
+    vi.mocked(getActivityPage).mockRejectedValueOnce(new Error('network')).mockResolvedValue(activityPage([record]))
     vi.mocked(getActivityTotal).mockRejectedValueOnce(new Error('network')).mockResolvedValue({ periodo: 'mes', total: '80.00' })
     renderPage()
     await waitFor(() => expect(screen.getAllByRole('button', { name: 'Reintentar' })).toHaveLength(2))
     fireEvent.click(screen.getAllByRole('button', { name: 'Reintentar' })[0])
     expect(await screen.findByRole('region', { name: 'Lista de actividades' })).toBeInTheDocument()
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Reintentar' })).not.toBeInTheDocument())
-    expect(getActivities).toHaveBeenCalledTimes(2)
+    expect(getActivityPage).toHaveBeenCalledTimes(2)
     expect(getActivityTotal).toHaveBeenCalledTimes(2)
   })
 
   it('identifica al paciente con iniciales y diferencia las actividades vinculadas a cita', async () => {
-    vi.mocked(getActivities).mockResolvedValue([record, { ...record, id: 'a2', agenda_id: null, actividad: 'Valoración ficticia' }])
+    vi.mocked(getActivityPage).mockResolvedValue(activityPage([record, { ...record, id: 'a2', agenda_id: null, actividad: 'Valoración ficticia' }]))
     renderPage('asistente')
     const list = await screen.findByRole('region', { name: 'Lista de actividades' })
     const rows = within(list).getAllByRole('listitem')

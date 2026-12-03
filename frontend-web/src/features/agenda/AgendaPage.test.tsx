@@ -12,7 +12,9 @@ vi.mock('./agendaService', () => ({ getAgendaMonth: vi.fn(), searchAgendaPatient
 
 const personal = { id: 'personal-1', paciente_id: null, fecha: '2026-10-05', hora_inicio: '10:00', hora_fin: '11:00', tipo: 'personal' as const, descripcion: 'Reunión', estado: null, diagnostico: null, tratamiento: null, observacion: null, paciente: null }
 const medical = { ...personal, id: 'medical-1', tipo: 'cita_medica' as const, estado: 'programada' as const, descripcion: 'Control recibido', paciente_id: 'patient-1', paciente: { codigo_paciente: '001', nombres: 'Paciente recibido' } }
-beforeEach(() => { vi.resetAllMocks(); vi.mocked(getAgendaMonth).mockResolvedValue([personal, medical]); vi.mocked(getPatients).mockResolvedValue({ data: [{ id: 'patient-1', codigo_paciente: '001', nombres: 'Paciente recibido', cedula: '0912345678', telefono: null, direccion: null, fecha_nacimiento: null }], current_page: 1, last_page: 1, per_page: 20, total: 1, next_page_url: null, prev_page_url: null }) })
+// Etapa 7.1 · horario de atención (backend 3a383c2): las citas médicas solo se admiten desde hoy hasta fin de mes, de lunes a
+// viernes. Las pruebas crean citas el lunes 5 de octubre de 2026, así que el reloj se fija al jueves 1 de octubre, 07:00 en Guayaquil.
+beforeEach(() => { vi.setSystemTime(new Date('2026-10-01T12:00:00Z')); vi.resetAllMocks(); vi.mocked(getAgendaMonth).mockResolvedValue([personal, medical]); vi.mocked(getPatients).mockResolvedValue({ data: [{ id: 'patient-1', codigo_paciente: '001', nombres: 'Paciente recibido', cedula: '0912345678', telefono: null, direccion: null, fecha_nacimiento: null }], current_page: 1, last_page: 1, per_page: 20, total: 1, next_page_url: null, prev_page_url: null }) })
 
 function renderAgenda(role: UserRole = 'doctora', dashboardAction?: string) {
   render(<AuthContext.Provider value={{ status: 'authenticated', user: { id: 'staff-1', name: 'Personal', username: 'personal', role, paciente_id: null, activo: true }, sessionError: null, login: async () => {}, logout: async () => {} }}><MemoryRouter initialEntries={[{ pathname: '/agenda', state: dashboardAction ? { dashboardAction } : null }]}><AgendaPage/></MemoryRouter></AuthContext.Provider>)
@@ -33,7 +35,7 @@ async function choosePatient(form: HTMLElement, search = 'Paciente', option = /P
   fireEvent.click(await within(form).findByRole('option', { name: option }))
 }
 
-afterEach(() => vi.unstubAllEnvs())
+afterEach(() => { vi.unstubAllEnvs(); vi.useRealTimers() })
 
 describe('AgendaPage consultation', () => {
   it('keeps the unofficial summary absent by default', async () => {
@@ -112,10 +114,13 @@ describe('AgendaPage consultation', () => {
     expect(within(form).getByText(new Intl.DateTimeFormat('es-EC', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${today}T12:00:00`)))).toBeInTheDocument()
   })
 
-  it('ignores a booking action for an assistant', async () => {
+  // Etapa 7.1 · backend 3a383c2: la asistente puede registrar citas médicas (POST /agenda/cita-medica), no eventos personales.
+  it('opens the booking action for an assistant only as a medical appointment', async () => {
     renderAgenda('asistente', 'programar-cita')
-    expect(await screen.findByRole('heading', { name: 'Registros del mes' })).toBeInTheDocument()
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByRole('form', { name: 'Agendar cita médica' })).toBeInTheDocument()
+    expect(within(dialog).queryByRole('group', { name: 'Tipo de registro' })).not.toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: /Actividad personal/ })).not.toBeInTheDocument()
   })
 
   it('lists booked entries for the month and opens booking directly from a calendar day', async () => {
@@ -265,6 +270,44 @@ describe('AgendaPage consultation', () => {
     fireEvent.change(within(form).getByLabelText('Hora de fin'), { target: { value: '10:00' } })
     fireEvent.submit(form)
     await waitFor(() => expect(createMedicalAppointment).toHaveBeenCalledExactlyOnceWith({ codigo_paciente: '001', fecha: '2026-10-05', hora_inicio: '09:00', hora_fin: '10:00', descripcion: null }))
+  })
+
+  it('7.1 · anticipa el horario de atención para citas médicas y no lo aplica a actividades personales', async () => {
+    vi.mocked(createPersonalEntry).mockResolvedValue('Actividad personal registrada.')
+    renderAgenda()
+    selectOctober()
+    // Sábado 10 de octubre: sin atención (marcado en el calendario) y rechazado para citas médicas.
+    const saturday = screen.getByRole('button', { name: /Seleccionar 10 de octubre.*sin atención/ })
+    fireEvent.click(saturday)
+    const form = screen.getByRole('form', { name: 'Agendar cita médica' })
+    expect(form).toHaveTextContent('Horario de atención: Lunes a viernes, de 08:00 a 18:00')
+    await choosePatient(form)
+    fireEvent.change(within(form).getByLabelText('Hora de inicio'), { target: { value: '09:00' } })
+    fireEvent.change(within(form).getByLabelText('Hora de fin'), { target: { value: '10:00' } })
+    fireEvent.submit(form)
+    expect(await within(form).findByRole('alert')).toHaveTextContent('Solo se pueden agendar citas de lunes a viernes.')
+    expect(createMedicalAppointment).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Actividad personal' }))
+    const personalForm = screen.getByRole('form', { name: 'Agendar actividad personal' })
+    expect(personalForm).not.toHaveTextContent('Horario de atención')
+    fireEvent.change(within(personalForm).getByLabelText('Hora de inicio'), { target: { value: '19:00' } })
+    fireEvent.change(within(personalForm).getByLabelText('Hora de fin'), { target: { value: '20:00' } })
+    fireEvent.change(within(personalForm).getByLabelText('Descripción'), { target: { value: 'Curso' } })
+    fireEvent.submit(personalForm)
+    await waitFor(() => expect(createPersonalEntry).toHaveBeenCalledExactlyOnceWith({ fecha: '2026-10-10', hora_inicio: '19:00', hora_fin: '20:00', descripcion: 'Curso' }))
+  })
+
+  it('7.1 · rechaza horas fuera de 08:00–18:00 y fechas de otro mes antes de llamar al servidor', async () => {
+    renderAgenda()
+    selectOctober()
+    fireEvent.click(screen.getByRole('button', { name: /Seleccionar 5 de octubre/ }))
+    const form = screen.getByRole('form', { name: 'Agendar cita médica' })
+    await choosePatient(form)
+    fireEvent.change(within(form).getByLabelText('Hora de inicio'), { target: { value: '17:30' } })
+    fireEvent.change(within(form).getByLabelText('Hora de fin'), { target: { value: '18:30' } })
+    fireEvent.submit(form)
+    expect(await within(form).findByRole('alert')).toHaveTextContent('El horario de atención es de 08:00 a 18:00.')
+    expect(createMedicalAppointment).not.toHaveBeenCalled()
   })
 
   it('requires a new visible patient selection after changing the entry type', async () => {
@@ -475,12 +518,16 @@ describe('AgendaPage consultation', () => {
     expect(vi.mocked(getAgendaMonth).mock.calls.length).toBeGreaterThanOrEqual(2)
   })
 
-  it('does not offer appointment creation to an assistant', async () => {
+  it('offers an assistant medical appointments only, without personal events or deletion', async () => {
     renderAgenda('asistente')
     selectOctober()
     fireEvent.click(screen.getByRole('button', { name: /Seleccionar 5 de octubre/ }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByRole('form', { name: 'Agendar cita médica' })).toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: /Actividad personal/ })).not.toBeInTheDocument()
+    fireEvent.keyDown(document, { key: 'Escape' })
     expect(await within(screen.getByRole('region', { name: 'Registros agendados' })).findByText('2 registros agendados')).toBeInTheDocument()
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Eliminar' })).not.toBeInTheDocument()
   })
 
   it.each([[409, 'Horario ocupado.'], [422, 'El código de paciente no existe.']] as const)('shows backend %s and keeps the appointment form open', async (status, message) => {

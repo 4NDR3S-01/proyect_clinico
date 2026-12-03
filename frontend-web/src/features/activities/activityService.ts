@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { apiClient } from '../../services/apiClient'
+import { collectPages, MAX_PER_PAGE, paginatedSchema, type CollectedPages } from '../../services/pagination'
 
 const patientSchema = z.object({ codigo_paciente: z.string(), nombres: z.string() })
 const activitySchema = z.object({
@@ -20,10 +21,26 @@ function requireApiBaseUrl() {
   if (!apiClient.defaults.baseURL) throw new Error('VITE_API_BASE_URL is not configured')
 }
 
-export async function getActivities(params: ActivityFilters = {}, signal?: AbortSignal): Promise<Activity[]> {
+// Etapa 7.1 · backend 3a383c2: GET /actividades es una página de Laravel (20 por defecto, máximo 100) con
+// `total_precio`, la suma de TODO el filtro (no solo de la página), que el backend envía como texto decimal.
+const activityPageSchema = paginatedSchema(activitySchema).extend({ total_precio: z.union([z.string(), z.number()]).transform(String) })
+export type ActivityPage = z.infer<typeof activityPageSchema>
+export type ActivityPageParams = ActivityFilters & { page?: number; per_page?: number }
+
+export async function getActivityPage(params: ActivityPageParams = {}, signal?: AbortSignal): Promise<ActivityPage> {
   requireApiBaseUrl()
   const { data } = await apiClient.get<unknown>('/actividades', { params, ...(signal ? { signal } : {}) })
-  return z.object({ data: z.array(activitySchema) }).parse(data).data
+  return activityPageSchema.parse(data)
+}
+
+/** Todas las actividades de un filtro, en páginas de 100 y con tope (`complete` indica si llegaron todas). */
+export function getAllActivities(params: ActivityFilters, signal?: AbortSignal, maxPages = 10): Promise<CollectedPages<Activity> & { total_precio: string | null }> {
+  let totalPrice: string | null = null
+  return collectPages(async (page, pageSignal) => {
+    const result = await getActivityPage({ ...params, page, per_page: MAX_PER_PAGE }, pageSignal)
+    totalPrice = result.total_precio
+    return result
+  }, { maxPages, signal }).then((collected) => ({ ...collected, total_precio: totalPrice }))
 }
 
 export async function getActivityTotal(params: ActivityPeriod, signal?: AbortSignal): Promise<{ periodo: ActivityPeriod['periodo']; total: string }> {

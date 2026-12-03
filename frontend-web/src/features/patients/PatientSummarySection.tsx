@@ -6,7 +6,7 @@ import { buttonClassName } from '../../components/ui/buttonStyles'
 import { useClinicalQuery } from '../../services/clinicalQuery'
 import { setClinicalViewState } from '../../services/clinicalViewState'
 import { formatDate } from '../../utils/displayFormat'
-import { getActivities } from '../activities/activityService'
+import { getAllActivities } from '../activities/activityService'
 import { appointmentStatusLabels, appointmentStatusTones } from '../agenda/appointmentStatus'
 import { useAuth } from '../auth/authContext'
 import { getClinicalHistoryByPatient } from '../clinical-history/clinicalHistoryService'
@@ -63,7 +63,7 @@ export function PatientSummarySection() {
   const appointments = useClinicalQuery(patientAppointmentsKey(patient.id), (signal) => getPatientClinicalAppointments(patient.id, signal), { enabled: doctor })
   const history = useClinicalQuery(['clinical-history', patient.id], () => historyOrNull(patient.id))
   const firstPhaseDone = (!doctor || appointments.data !== undefined || appointments.isError) && (history.data !== undefined || history.isError)
-  const activities = useClinicalQuery(['activities', 'patient', patient.codigo_paciente], (signal) => getActivities({ codigo_paciente: patient.codigo_paciente }, signal), { enabled: firstPhaseDone })
+  const activities = useClinicalQuery(['activities', 'patient', patient.codigo_paciente], (signal) => getAllActivities({ codigo_paciente: patient.codigo_paciente }, signal), { enabled: firstPhaseDone })
   const evidence = useClinicalQuery(['evidence', patient.id], (signal) => getPatientEvidence(patient.id, signal), { enabled: firstPhaseDone })
   const odontogram = useClinicalQuery(['odontogram', patient.id], (signal) => getOdontogram(patient.id, signal), { enabled: firstPhaseDone })
 
@@ -82,7 +82,9 @@ export function PatientSummarySection() {
   }
   const timelineReady = (!doctor || appointments.data !== undefined) && activities.data !== undefined && evidence.data !== undefined
   const timelineErrors = [doctor && appointments.isError ? 'citas médicas' : null, activities.isError ? 'actividades' : null, evidence.isError ? 'evidencias' : null].filter(Boolean)
-  const timeline = buildTimeline({ appointments: appointments.data, activities: activities.data, evidence: evidence.data })
+  const timeline = buildTimeline({ appointments: appointments.data, activities: activities.data?.items, evidence: evidence.data })
+  // Etapa 7.1 · actividades paginadas: si no llegaron todas, la línea de tiempo se declara parcial (nunca como completa).
+  const activitiesPartial = activities.data && !activities.data.complete ? activities.data : null
 
   return <div className="summary-page">
     <div className="summary-toolbar">
@@ -132,7 +134,7 @@ export function PatientSummarySection() {
       </Card>
 
       <Card icon={FileImage} id="summary-activities-title" title="Actividades recientes">
-        <Block label="las actividades" query={activities}>{(records) => {
+        <Block label="las actividades" query={activities}>{({ items: records }) => {
           const recent = [...records].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 3)
           return recent.length ? <ul className="summary-list">{recent.map((activity) => <li key={activity.id}><div className="min-w-0"><p className="summary-list-title">{activity.actividad}</p><p className="summary-list-text">{formatDate(activity.fecha)}</p></div></li>)}</ul> : <p className="summary-empty">No hay actividades registradas.</p>
         }}</Block>
@@ -141,6 +143,7 @@ export function PatientSummarySection() {
       <Card icon={Images} id="summary-timeline-title" title="Línea de tiempo clínica" wide>
         {timelineErrors.length ? <p className="summary-note summary-note-error" role="alert"><AlertTriangle aria-hidden="true" size={14}/>Línea de tiempo incompleta: no fue posible consultar {timelineErrors.join(' ni ')}.</p> : null}
         {!doctor ? <p className="summary-note"><Lock aria-hidden="true" size={14}/>Las citas médicas no se incluyen porque no están disponibles para tu rol.</p> : null}
+        {activitiesPartial ? <p className="summary-note summary-note-error" role="status"><AlertTriangle aria-hidden="true" size={14}/>Línea de tiempo parcial: se muestran {activitiesPartial.items.length} de {activitiesPartial.total} actividades.</p> : null}
         {!timelineReady && !timelineErrors.length ? <p className="summary-note" role="status"><span aria-hidden="true" className="admin-spinner"/>Reuniendo los registros…</p>
           : timeline.length ? <>
             <ol aria-label="Registros del paciente en orden cronológico, del más reciente al más antiguo" className="summary-timeline">{timeline.slice(0, visible).map((event) => <li data-kind={event.kind} key={event.id}>

@@ -1,50 +1,65 @@
-# Continuidad — Etapas 6 y 7 EN CURSO (sin cerrar)
+# Continuidad: Etapas 6 y 7 cerradas · Etapa 7.1 implementada · Etapa 7.2 (validación) en curso
 
-Actualizado: 02-12-2026 · Rama `frontend-web` · HEAD `56090ce` (= remoto) · sin commits ni push · Etapas 6 y 7 autorizadas.
+Actualizado: 03-12-2026 · Rama `frontend-web` · HEAD `159739e` · sin commits, push, merge ni cambio de rama.
 
-## Entorno (cambios respecto a la Etapa 5)
-- **Smart App Control** (Windows) bloquea ahora `php_pdo_pgsql.dll` y las DLL de WebKit. No se desactivó (decisión del usuario).
-- **Backend aislado en Docker**: imagen `clinica-e2e-php:8.4` (Dockerfile en el scratchpad de la sesión ea62e570), contenedor `clinica-e2e-backend` en `127.0.0.1:8010`, monta la MISMA copia aislada, `DB_HOST=host.docker.internal`, 4 workers, OPcache. La barrera `assertDisposableEnvironment` pasa.
-- PostgreSQL desechable: igual que antes (puerto 55432).
-- Builds de producción (scratchpad ea62e570): `dist-antes` (línea base, `vite preview` en 4180) y `dist-despues` (código actual, 4181). Reconstruir `dist-despues` tras cualquier cambio.
-- **WebKit**: contenedor `clinica-e2e-webkit` (imagen oficial Playwright 1.65.1, `ws://127.0.0.1:3010/`, reenvía 4180/4181/8010). Usar `E2E_BROWSER_CHANNEL=webkit E2E_BROWSER_WS=ws://127.0.0.1:3010/`. Firefox 159, Edge 158, Chrome 158 y Chromium funcionan en local.
+La **Etapa 8 no se inicia** sin la autorización del usuario. Tampoco se publica nada.
 
-## Hecho (código, sin congelar)
-- Dependencias (solo parches): react-router-dom 7.18.4→**7.18.7** (GHSA-2rq8-3rm6-2w8f y GHSA-qhgm-jj2j-75wj, corregidas en 7.18.5; verificado en GitHub Advisory DB), vite 8.3.8, vitest 5.0.5, jsdom 30.1.3; `npm audit` = 0. Lista de cambios del lockfile en `etapa6/resultados/lockfile-cambios.txt`.
-- Paleta: diálogo en fragmento diferido (`CommandPaletteTrigger.tsx`, `paletteLoader.ts`, `commandPaletteTrigger.css`), precarga en reposo, sin espera de Suspense si ya está cargado, límite de error si no descarga.
-- Imágenes: portada PNG→WebP (1,8/1,9 MB → 68/91 kB, PSNR ≥41 dB); eliminados 3 PNG (uno sin uso desde f6987fa). Cierra REN-01.
-- `app/routeModules.ts`: precarga de la ruta al enviar el acceso (−0,5 s medidos en móvil). Precarga durante la verificación de sesión **descartada** (sin mejora medible).
-- Cancelación con AbortSignal de paciente e historial al cambiar de expediente.
-- **Defecto corregido**: sin conexión, abrir un módulo no descargado mostraba la página de error de React Router (con trazas) y bloqueaba la app → `RouteErrorBoundary` + `errorElement` raíz (`AppErrorFallback`).
-- Enlace «Saltar al contenido» en AppLayout (WCAG 2.4.1).
-- Pruebas nuevas: stage6Performance, stage6PaletteLazy, stage6PaletteSync, stage6Cancellation, stage7SkipLink, stage7RouteErrors. Se endurecieron 3 aserciones de la línea base (`expect.any(AbortSignal)`), ninguna debilitada.
-- Guiones nuevos: `e2e/rendimiento.perf.cjs`, `etapa7-compatibilidad`, `etapa7-adversos`, `etapa7-accesibilidad`; `lib.cjs` admite firefox/webkit/msedge/remoto.
+## Documentos
 
-## Resultados parciales
-- Medición (`e2e-resultados/rendimiento-antes.json` y `-despues.json`; arnés v2): portada móvil LCP 18,8 s → 2,3 s; transferencia 3,83 MB → 0,37 MB. Resto dentro del ruido. Paleta: primera apertura 42–47 → 36–41 ms (tras corregir la regresión de Suspense). Repetir «después» con el código congelado.
-- Paquete principal: 459,53 kB → ~454,7 kB (gzip 144,14 → ~142,8); CSS global 103,29 → ~100,6 kB; no hay aviso de 500 kB.
-- Vitest: 676/676 con las dependencias nuevas (antes de añadir las pruebas nuevas; falta la ejecución completa final).
-- Adversos: 28/28 en el build nuevo. Contra la línea base (4180) **falla** el caso sin conexión (confirma el defecto y la corrección): `adversos-linea-base.log` en el scratchpad ea62e570.
-- Compatibilidad Chrome (intento 1): 69/69 hasta el CSV de Caja (corregido: selecciona «Año»). Falta repetir y ejecutar en Edge, Firefox y WebKit.
-- Accesibilidad (intento 1): ajustar el guion: (a) el enlace «¿Olvidaste…?» marca foco sin anillo → revisar si es defecto real; (b) el primer Tab va al disparador de la paleta: el foco inicial debe partir de antes del enlace de salto (usar `page.keyboard.press('Tab')` tras recargar); (c) el campo «Nombres» no se encuentra tras Escape (revisar el flujo).
+- `etapa6/CIERRE_ETAPA_6.md` y `etapa7/CIERRE_ETAPA_7.md`: válidos para el build `dist-final` con el backend **7ea26c5**.
+- `etapa7/INTEGRACION_BACKEND.md`: integración y validación con el backend **3a383c2**.
 
-## Avance 02-12-2026 (tarde)
-- **Accesibilidad: 22/22** en Chrome contra `dist-despues` (`a11y-intento4.json`, scratchpad ea62e570). Incluye texto al 200 % a 768 y 1280 px tras corregir `/actividades` y la cabecera.
-- **Intermitencias de Vitest resueltas sin tocar aserciones**: `asyncUtilTimeout` 1 s → 5 s (`src/test/setup.ts`) y `testTimeout` 5 s → 15 s (`vite.config.ts`), además de la precarga de rutas en `AppRouter.test` y el foco inicial en `useLayoutEffect` (`AccessibleDialog`). Con 24 procesos ocupando la CPU (100 %): antes 41/10/7 fallos (`vitest-carga-def`, `-1`, `-2`); ahora 694/694 en dos ejecuciones (`vitest-carga-plazos-3` y `-4`, scratchpad da6582ae). Con 3 s quedó 1 fallo (una primera prueba en frío). En reposo: 694/694.
-- **Incidente de entorno**: un build sin `VITE_API_BASE_URL` tomó la URL remota de `.env.local` (Render). Una sesión de prueba hizo un solo `GET /api/user`, con un token desechable, y recibió 401; no salieron credenciales ni datos. Desde ahora: construir siempre con `VITE_API_BASE_URL=http://127.0.0.1:8010/api` y comprobar `grep -rl onrender dist-*` = 0.
-- Arranque del entorno tras un reinicio: `pg_ctl` (pgdata en el scratchpad d33fbc50, puerto 55432, en segundo plano) + `docker start clinica-e2e-backend clinica-e2e-webkit` + `vite preview` (4180/4181). Variables: `source <scratchpad d33fbc50>/env.sh`.
+Los resultados de los dos backends no se mezclan.
 
-## Avance 02-12-2026 (inspección visual, sesión 6df7b32b)
-- Entorno rearrancado tras un reinicio (PostgreSQL, Docker Desktop, `clinica-e2e-backend`, `clinica-e2e-webkit`, previews 4180/4181).
-- Inspección visual con Playwright sobre Chrome (guion `visual.cjs`, scratchpad 6df7b32b): portada, acceso, Dashboard, Actividades, Agenda y Pacientes a 1440 y 375 px, enlace de salto, paleta, caso sin conexión y texto al 200 %. Sin errores de consola fuera de los esperados en el caso sin conexión.
-- **Defecto corregido (cabecera, texto al 200 %)**: la píldora de fecha se encogía sin recortar su texto y este se pintaba bajo el perfil (1440 px). Causa: la regla `min-width: 0` de la Etapa 7 sin `overflow`. Además, esa regla hacía que a 768 px y 100 % la fecha y el nombre se recortaran (en la línea base se veían completos). Cambios en `src/index.css`: la fecha recorta con elipsis (con `title` en `AppLayout`); el título cede espacio primero (`flex-shrink: 10000`, mínimo de 68 px en px: en rem desbordaba al 200 % con el rol asistente, `a11y-intento5`); la etiqueta de sección recorta con elipsis; en el perfil solo cede el nombre. Medido con `cabecera.cjs` a 768/1024/1280/1440/1920 px: al 100 % las posiciones coinciden con la línea base; al 200 % no hay solapamiento ni desbordamiento.
-- Accesibilidad **22/22** (`a11y-intento7.json`); Vitest de `src/layouts` y `src/app`: 91/91.
-- Observación previa (sin cambios): en Pacientes, los contadores «Todos / Datos incompletos» cuentan la página actual (20), no el total (50). Es un posible punto de usabilidad, no un defecto de estas etapas.
+## Entorno (todo local y desechable)
 
-## Pendiente
-1. ~~Guion de accesibilidad~~ (hecho).
-2. ~~Intermitencias de Vitest~~ (hecho).
-3. ~~Inspección visual~~ (hecho con Playwright sobre Chrome; ver arriba).
-4. Código congelado → lint, tsc, Vitest ×2, build, audit, todos los E2E (7 previos + 3 nuevos, varios navegadores), medición final.
-5. Redactar `etapa6/CIERRE_ETAPA_6.md` y `etapa7/CIERRE_ETAPA_7.md`, actualizar AVANCE.md, respaldo con SHA-256.
-6. Pendientes externos: rotar C-1 y la contraseña QA del historial; backend B-1…B-8; concurrencia del odontograma; cabeceras `Cache-Control: immutable` para `/assets` en el servidor de producción.
+- **PostgreSQL desechable.** Puerto 55432; el pgdata está en el scratchpad d33fbc50 (`pg_ctl -o "-p 55432"`). Bases:
+  - `clinica_e2e_desechable`: backend 7ea26c5;
+  - `clinica_e2e_71_desechable`: backend 3a383c2. Se creó como copia de la anterior, con las 3 migraciones nuevas aplicadas.
+- **Docker (contenedores de backend).**
+  - `clinica-e2e-backend`: 7ea26c5, en `127.0.0.1:8010`.
+  - `clinica-e2e-backend71`: 3a383c2, en `127.0.0.1:8011`. Monta la copia `<scratchpad bfb7ed96>/backend-3a383c2/backend-api`.
+  - Tras cada arranque de `clinica-e2e-backend71` hay que lanzar dentro del contenedor (con `-w /app`):
+    - `php artisan queue:work --queue=eventos,default`
+    - `php artisan schedule:work`
+- **Docker (WebKit).** `clinica-e2e-webkit` en `ws://127.0.0.1:3010/`.
+- **Builds y previews.**
+  - `dist-antes`: puerto 4180, scratchpad ea62e570.
+  - `dist-final`: puerto 4181, scratchpad d5580aa3. API 8010.
+  - `dist-71`: puerto 4182, scratchpad bfb7ed96. API 8011.
+  - Construir siempre con `E2E_API_URL=… node e2e/build-e2e.cjs <dir>`. La herramienta comprueba que no queda ningún host remoto.
+- **Variables.**
+  - `source <scratchpad d33fbc50>/env.sh`. Ojo: sobrescribe `$S`.
+  - Para el backend nuevo, además: `E2E_BACKEND_DIR=<copia 3a383c2>`, `E2E_API_URL=http://127.0.0.1:8011/api` y `E2E_BASE_URL=http://127.0.0.1:4182`.
+  - Si la base se recrea, ejecutar `node e2e/preparar-entorno.cjs`.
+- **Scripts de la sesión (scratchpad bfb7ed96).**
+  - `e2e71.sh <canal> <carpeta> <guiones…>`: E2E contra el backend nuevo.
+  - `api71.cjs`: verificación de la API.
+  - `reclonar71.sh`: recrea la base 7.1.
+  - `perf.sh`: medición alternada.
+  - `cabecera.cjs`.
+
+## Hecho en la Etapa 7.1 (código)
+
+- **Paginación**: actividades (más `total_precio`), auditoría y `collectPages` para el resumen y la impresión. Lo parcial se declara parcial.
+- **Permisos por operación**: `canAgenda` y `canReadClinicNotifications` en `roleAccess.ts`.
+- **Horario de atención** (`clinicHours.ts`, `agendaPayload.ts`): formularios, leyenda y franjas en la Agenda.
+- **Campana de notificaciones** (`features/notifications`).
+- **Cierres de caja** (`features/cash/CashClosures.tsx`).
+- **Barrera de red de Vitest** (`vite.config.ts` y `src/test/setup.ts`).
+- **E2E nuevo**: `e2e/etapa71-integracion.e2e.cjs` (`npm run e2e:integracion71`).
+- **E2E adaptado**: `etapa5.e2e.cjs`, sección de la asistente.
+- **Resultados**: Vitest **734/734**, lint 0, tsc 0 y API **56/56**.
+
+## Siguiente paso exacto
+
+Ver la sección «Estado» de `etapa7/INTEGRACION_BACKEND.md`. Orden previsto:
+1. `matriz4.sh` (backend 7ea26c5): accesibilidad en Edge y adversos en Firefox y WebKit.
+2. `reclonar71.sh`.
+3. E2E en Chrome contra `dist-71`.
+4. Matriz en Edge, Firefox y WebKit (compatibilidad, accesibilidad, adversos y el nuevo de integración).
+5. Medición de rendimiento con el backend nuevo.
+6. Inspección visual.
+7. Evidencias saneadas en `etapa7/resultados/integracion-71/`.
+8. Respaldo SHA-256.
+9. Detener solo los procesos propios.

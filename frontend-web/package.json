@@ -28,6 +28,7 @@
     "e2e:compatibilidad": "node e2e/etapa7-compatibilidad.e2e.cjs",
     "e2e:adversos": "node e2e/etapa7-adversos.e2e.cjs",
     "e2e:accesibilidad": "node e2e/etapa7-accesibilidad.e2e.cjs",
+    "e2e:integracion71": "node e2e/etapa71-integracion.e2e.cjs",
     "perf:medir": "node e2e/rendimiento.perf.cjs",
     "test:carga": "node scripts/vitest-carga.cjs carga actuales",
     "test:reposo": "node scripts/vitest-carga.cjs reposo actuales",

@@ -1,18 +1,19 @@
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { getActivities } from '../activities/activityService'
+import { getActivityPage } from '../activities/activityService'
 import { getAgendaMonth, getPendingRequests, type AgendaEntry } from '../agenda/agendaService'
 import { AuthContext } from '../auth/authContext'
 import { getPatients } from '../patients/patientService'
 import { getDashboardReport } from '../reports/reportService'
 import { DashboardPage } from './DashboardPage'
+import { activityPage } from '../../test/laravelPage'
 
 // Etapa 5.4: desde «Agenda de hoy» se abre el expediente del paciente sin pasar por el buscador.
 vi.mock('../agenda/agendaService', () => ({ getAgendaMonth: vi.fn(), getPendingRequests: vi.fn() }))
 vi.mock('../patients/patientService', () => ({ getPatients: vi.fn() }))
 vi.mock('../reports/reportService', () => ({ getDashboardReport: vi.fn() }))
-vi.mock('../activities/activityService', () => ({ getActivities: vi.fn() }))
+vi.mock('../activities/activityService', () => ({ getActivityPage: vi.fn() }))
 
 const now = new Date()
 const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
@@ -25,7 +26,7 @@ beforeEach(() => {
   vi.mocked(getPendingRequests).mockResolvedValue([])
   vi.mocked(getPatients).mockResolvedValue({ data: [], current_page: 1, last_page: 1, per_page: 20, total: 0, next_page_url: null, prev_page_url: null })
   vi.mocked(getDashboardReport).mockResolvedValue({ pacientes: { total: 0 }, citas: { hoy: 2, solicitudes_pendientes: 0 }, mes_actual: { ingresos: '0.00', egresos: '0.00', saldo: '0.00' } })
-  vi.mocked(getActivities).mockResolvedValue([])
+  vi.mocked(getActivityPage).mockResolvedValue(activityPage([]))
 })
 
 describe('Etapa 5.4 · Dashboard', () => {

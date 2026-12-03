@@ -2,13 +2,14 @@ import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ActivitiesPage } from './activities/ActivitiesPage'
-import { getActivities, getActivityTotal } from './activities/activityService'
+import { getActivityPage, getActivityTotal } from './activities/activityService'
 import { AuthContext } from './auth/authContext'
 import type { UserRole } from './auth/authService'
 import { PatientRecordLink } from './patients/PatientRecordLink'
+import { activityPage } from '../test/laravelPage'
 
 // Etapa 5.4: accesos directos al expediente desde registros relacionados, sin duplicar componentes.
-vi.mock('./activities/activityService', () => ({ getActivities: vi.fn(), getActivityTotal: vi.fn(), lookupPatientByCode: vi.fn(), createActivity: vi.fn(), updateActivity: vi.fn(), deleteActivity: vi.fn() }))
+vi.mock('./activities/activityService', () => ({ getActivityPage: vi.fn(), getActivityTotal: vi.fn(), lookupPatientByCode: vi.fn(), createActivity: vi.fn(), updateActivity: vi.fn(), deleteActivity: vi.fn() }))
 vi.mock('./patients/patientService', () => ({ getPatients: vi.fn() }))
 
 const withPatient = { id: 'a1', paciente_id: 'p1', fecha: '2026-11-05', actividad: 'Profilaxis ficticia', precio: '25.00', agenda_id: null, paciente: { codigo_paciente: '007', nombres: 'Elena Ficticia Andrade' } }
@@ -16,7 +17,7 @@ const reservation = { id: 'a2', paciente_id: null, fecha: '2026-11-06', activida
 
 beforeEach(() => {
   vi.resetAllMocks()
-  vi.mocked(getActivities).mockResolvedValue([withPatient, reservation])
+  vi.mocked(getActivityPage).mockResolvedValue(activityPage([withPatient, reservation]))
   vi.mocked(getActivityTotal).mockResolvedValue({ periodo: 'mes', total: '35.00' })
 })
 

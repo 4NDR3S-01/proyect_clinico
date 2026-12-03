@@ -8,6 +8,11 @@ import { formatMinutes, layoutDay, splitByTime, visibleRange } from './agendaPer
 import type { AgendaEntry } from './agendaService'
 import { appointmentStatusLabels, appointmentStatusTones } from './appointmentStatus'
 import type { DayStatus } from './useAgendaRange'
+import { CLOSING_TIME, OPENING_TIME, isWeekend } from './clinicHours'
+
+const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
+const OPEN_MINUTES = toMinutes(OPENING_TIME)
+const CLOSE_MINUTES = toMinutes(CLOSING_TIME)
 
 const HOUR_PX = 60
 /** Icono por estado: la forma, además del color, identifica el estado incluso en bloques pequeños. */
@@ -49,6 +54,7 @@ export function AgendaTimeGrid({ view, days, entries, status, todayKey, nowMinut
 
   return <div className="agenda-timegrid" data-view={view} style={style}>
     {failed.length ? <p className="admin-notice admin-notice-error agenda-timegrid-alert" role="alert"><AlertTriangle aria-hidden="true" className="shrink-0" size={16}/><span>No fue posible consultar {failed.length === days.length ? `los registros de este ${scopeName}` : `${failed.length} ${failed.length === 1 ? 'día' : 'días'} de esta semana`}. Esos horarios no se muestran como libres.</span><button className="dashboard-retry" onClick={onRetry} type="button"><RefreshCw aria-hidden="true" size={13}/>Reintentar</button></p> : null}
+    <p className="agenda-timegrid-legend"><span aria-hidden="true" className="agenda-offhours-swatch"/>Fondo rayado: fuera del horario de atención de citas médicas (lunes a viernes, {OPENING_TIME}–{CLOSING_TIME}).</p>
     <div aria-label={view === 'week' ? 'Horario de la semana' : 'Horario del día'} className="agenda-timegrid-scroll" role="region" tabIndex={0}>
       <div className="agenda-timegrid-inner">
         <div className="agenda-timegrid-head">
@@ -58,7 +64,7 @@ export function AgendaTimeGrid({ view, days, entries, status, todayKey, nowMinut
             const isToday = day === todayKey
             const weekday = weekdayOf(day)
             return <div className="agenda-timegrid-day" data-today={isToday} key={day}>
-              <div className="min-w-0"><p className="agenda-timegrid-weekday">{view === 'week' ? weekday.slice(0, 3) : weekday}</p><p className="agenda-timegrid-date"><span className="agenda-timegrid-number">{Number(day.slice(8, 10))}</span>{isToday ? <span className="agenda-today-badge">Hoy</span> : null}</p><p className="agenda-timegrid-count">{status[day] === 'ready' ? `${count} ${count === 1 ? 'registro' : 'registros'}` : status[day] === 'error' ? 'Sin consultar' : 'Consultando…'}</p></div>
+              <div className="min-w-0"><p className="agenda-timegrid-weekday">{view === 'week' ? weekday.slice(0, 3) : weekday}</p><p className="agenda-timegrid-date"><span className="agenda-timegrid-number">{Number(day.slice(8, 10))}</span>{isToday ? <span className="agenda-today-badge">Hoy</span> : null}</p>{isWeekend(day) ? <p className="agenda-timegrid-closed">Sin atención</p> : null}<p className="agenda-timegrid-count">{status[day] === 'ready' ? `${count} ${count === 1 ? 'registro' : 'registros'}` : status[day] === 'error' ? 'Sin consultar' : 'Consultando…'}</p></div>
               {canSchedule ? <button aria-label={`Agendar el ${weekday} ${formatDate(day)}`} className="agenda-timegrid-add" onClick={(event) => onSchedule(day, event.currentTarget)} type="button"><CalendarPlus aria-hidden="true" size={16}/></button> : null}
             </div>
           })}
@@ -73,7 +79,10 @@ export function AgendaTimeGrid({ view, days, entries, status, todayKey, nowMinut
             const dayStatus = status[day]
             const placed = dayStatus === 'ready' ? layoutDay(byDay.get(day) ?? []) : []
             const nowVisible = day === todayKey && dayStatus === 'ready' && nowMinutes >= range.start && nowMinutes <= range.end
-            return <div className="agenda-timegrid-column" data-status={dayStatus} data-today={day === todayKey} key={day}>
+            // Etapa 7.1 · fuera del horario de atención (backend: lun–vie 08:00–18:00): fondo rayado e informativo.
+            const closed = isWeekend(day)
+            return <div className="agenda-timegrid-column" data-closed={closed} data-status={dayStatus} data-today={day === todayKey} key={day}>
+              {closed ? <div aria-hidden="true" className="agenda-offhours" style={{ top: 0, bottom: 0 }}/> : <>{range.start < OPEN_MINUTES ? <div aria-hidden="true" className="agenda-offhours" style={{ top: 0, height: `${((Math.min(OPEN_MINUTES, range.end) - range.start) / 60) * HOUR_PX}px` }}/> : null}{range.end > CLOSE_MINUTES ? <div aria-hidden="true" className="agenda-offhours" style={{ top: `${((Math.max(CLOSE_MINUTES, range.start) - range.start) / 60) * HOUR_PX}px`, bottom: 0 }}/> : null}</>}
               {dayStatus === 'error' ? <p className="agenda-timegrid-unavailable"><AlertTriangle aria-hidden="true" size={14}/>No consultado</p> : dayStatus === 'loading' ? <p className="agenda-timegrid-unavailable"><span aria-hidden="true" className="admin-spinner"/>Consultando…</p> : null}
               {placed.length ? <ol aria-label={`Registros con horario del ${weekdayOf(day)} ${formatDate(day)}`} className="agenda-timegrid-events">{placed.map(({ entry, start, end, lane, lanes }) => {
                 const height = Math.max(((end - start) / 60) * HOUR_PX, 24)
@@ -109,7 +118,7 @@ export function AgendaTimeGrid({ view, days, entries, status, todayKey, nowMinut
 }
 
 /** Detalle de un registro de agenda con accesos a sus acciones existentes. */
-export function AgendaEntryDetail({ entry, canManage, onEdit, onDelete }: { entry: AgendaEntry; canManage: boolean; onEdit: () => void; onDelete: () => void }) {
+export function AgendaEntryDetail({ entry, canEdit, canDelete, onEdit, onDelete }: { entry: AgendaEntry; canEdit: boolean; canDelete: boolean; onEdit: () => void; onDelete: () => void }) {
   const minutes = durationMinutes(entry.hora_inicio, entry.hora_fin)
   const Icon = entry.tipo === 'personal' ? Coffee : Stethoscope
   return <div className="agenda-tones">
@@ -122,7 +131,7 @@ export function AgendaEntryDetail({ entry, canManage, onEdit, onDelete }: { entr
     </dl>
     <div className="agenda-form-actions mt-5">
       {entry.tipo === 'cita_medica' && entry.paciente_id ? <Link className={buttonClassName({ className: 'min-h-11 px-4' })} to={`/pacientes/${encodeURIComponent(entry.paciente_id)}`}><ExternalLink aria-hidden="true" size={16}/>Abrir expediente</Link> : null}
-      {canManage ? <><button className={buttonClassName({ variant: 'secondary', className: 'min-h-11 px-4' })} onClick={onEdit} type="button"><Pencil aria-hidden="true" size={16}/>Editar</button><button className={buttonClassName({ variant: 'danger', className: 'min-h-11 px-4' })} onClick={onDelete} type="button"><Trash2 aria-hidden="true" size={16}/>Eliminar</button></> : null}
+      {canEdit ? <button className={buttonClassName({ variant: 'secondary', className: 'min-h-11 px-4' })} onClick={onEdit} type="button"><Pencil aria-hidden="true" size={16}/>Editar</button> : null}{canDelete ? <button className={buttonClassName({ variant: 'danger', className: 'min-h-11 px-4' })} onClick={onDelete} type="button"><Trash2 aria-hidden="true" size={16}/>Eliminar</button> : null}
     </div>
   </div>
 }

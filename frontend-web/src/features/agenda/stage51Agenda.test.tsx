@@ -164,15 +164,16 @@ describe('Etapa 5.1 · Agenda semanal y diaria', () => {
     expect(form).toHaveTextContent('31 de diciembre de 2026')
   })
 
-  it('la vista mensual original sigue disponible y sin «+» ni edición para quien no es doctora', async () => {
+  // Etapa 7.1 · backend 3a383c2: la asistente agenda («+») y edita citas médicas, pero no elimina registros.
+  it('la vista mensual original sigue disponible; la asistente agenda y edita citas pero no elimina', async () => {
     byMonth([scheduled], [])
     renderAgenda('asistente')
     chooseView('Semana')
     const grid = await screen.findByRole('region', { name: 'Horario de la semana' })
-    expect(within(grid).queryByRole('button', { name: /Agendar el/ })).not.toBeInTheDocument()
+    expect(within(grid).getAllByRole('button', { name: /Agendar el/ }).length).toBeGreaterThan(0)
     fireEvent.click(await within(grid).findByRole('button', { name: /Paciente Ficticia/ }))
     const dialog = await screen.findByRole('dialog', { name: 'Detalle del registro' })
-    expect(within(dialog).queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Editar' })).toBeInTheDocument()
     expect(within(dialog).queryByRole('button', { name: 'Eliminar' })).not.toBeInTheDocument()
     fireEvent.keyDown(document, { key: 'Escape' })
     chooseView('Mes')

@@ -7,12 +7,13 @@ import { ErrorState } from '../../components/states/ErrorState'
 import { LoadingState } from '../../components/states/LoadingState'
 import { AccessibleDialog } from '../../components/ui/AccessibleDialog'
 import { IncrementalList } from '../../components/ui/IncrementalList'
+import { Pagination } from '../../components/ui/Pagination'
 import { Button } from '../../components/ui/Button'
 import { Notice } from '../../components/ui/Notice'
 import { StatusBadge } from '../../components/ui/StatusBadge'
 import { formatCurrency, formatDate } from '../../utils/displayFormat'
 import { useAuth } from '../auth/authContext'
-import { createActivity, deleteActivity, getActivities, getActivityTotal, updateActivity, type Activity, type ActivityPayload, type ActivityUpdate } from './activityService'
+import { createActivity, deleteActivity, getActivityPage, getActivityTotal, updateActivity, type Activity, type ActivityPayload, type ActivityUpdate } from './activityService'
 import { ActivityForm } from './ActivityForm'
 import { activityErrorMessage as errorMessage, activityInitials, activityName, periodLabel, periodParams, type PeriodKind } from './activityDisplay'
 import { markClinicalQueriesStale, useClinicalQuery } from '../../services/clinicalQuery'
@@ -45,6 +46,8 @@ export function ActivitiesPage() {
   const [year, setYear] = useClinicalViewState('activities.year', () => String(now.getFullYear()))
   const [code, setCode] = useClinicalViewState('activities.code', () => '')
   const [query, setQuery] = useClinicalViewState('activities.query', () => periodParams('mes', date, month, year, ''))
+  // Etapa 7.1 · paginación del servidor (20 por página); cambiar de filtro vuelve a la primera página.
+  const [page, setPage] = useClinicalViewState('activities.page', () => 1)
   const [dialog, setDialog] = useState<Dialog | null>(() => doctor && location.state?.dashboardAction === 'registrar-actividad' ? { kind: 'create' } : null)
   const [dialogClosing, setDialogClosing] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -84,7 +87,10 @@ export function ActivitiesPage() {
     document.addEventListener('pointerdown', closeOnOutsideClick)
     return () => document.removeEventListener('pointerdown', closeOnOutsideClick)
   }, [openMenuId])
-  const recordsQuery = useClinicalQuery(['activities', query.list], (signal) => getActivities(query.list, signal))
+  const recordsQuery = useClinicalQuery(['activities', query.list, page], (signal) => getActivityPage({ ...query.list, page }, signal))
+  const pageData = recordsQuery.data
+  // Si una eliminación deja vacía la última página, se pasa a la nueva última página que informa el servidor.
+  useEffect(() => { if (pageData && page > pageData.last_page) setPage(pageData.last_page) }, [page, pageData, setPage])
   const totalQuery = useClinicalQuery(['activities-total', query.total], (signal) => getActivityTotal(query.total, signal))
   useLayoutEffect(() => {
     if (!recordsQuery.data || savedScrollTop.current === null) return
@@ -92,7 +98,7 @@ export function ActivitiesPage() {
     savedScrollTop.current = null
   }, [recordsQuery.data])
   useEffect(() => {
-    if (!recordsQuery.data?.length || !recordsContent.current || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    if (!recordsQuery.data?.data.length || !recordsContent.current || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
     const animation = recordsContent.current.animate?.([{ opacity: 0.65 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' })
     return () => animation?.cancel()
   }, [recordsQuery.data])
@@ -102,7 +108,7 @@ export function ActivitiesPage() {
     return () => animation?.cancel()
   }, [totalQuery.data])
   useLayoutEffect(() => {
-    if (!recordsQuery.data?.length) return
+    if (!recordsQuery.data?.data.length) return
     const updateHeight = () => {
       if (window.innerWidth < 768 || !recordsCard.current) { setRecordsMaxHeight(null); return }
       setRecordsMaxHeight(Math.max(320, Math.floor(window.innerHeight - recordsCard.current.getBoundingClientRect().top - 24)))
@@ -169,9 +175,9 @@ export function ActivitiesPage() {
     } catch (cause) { setActionError(errorMessage(cause)) }
     finally { pendingMutation.current = false; setBusy(false) }
   }
-  const selectedMenuRecord = recordsQuery.data?.find((record) => record.id === openMenuId)
+  const selectedMenuRecord = recordsQuery.data?.data.find((record) => record.id === openMenuId)
   const filtersPending = JSON.stringify(periodParams(period, date, month, year, code)) !== JSON.stringify(query)
-  const records = recordsQuery.data
+  const records = recordsQuery.data?.data
   const periods = [['dia', 'Día'], ['semana', 'Semana'], ['mes', 'Mes'], ['anio', 'Año']] as const
   return <div className="admin-reveal activities-page">
     <header className="activities-header">
@@ -189,8 +195,8 @@ export function ActivitiesPage() {
         {period === 'mes' || period === 'anio' ? <label className="activity-filter-enter activities-filter-field activities-filter-year"><span className="admin-field-label">Año</span><input className="admin-input mt-1.5 w-full text-sm" onChange={(event) => setYear(event.target.value)} type="number" value={year}/></label> : null}
         <label className="activities-filter-field activities-filter-code"><span className="admin-field-label">Código para filtrar</span><input aria-label="Código de paciente para filtrar" className="admin-input mt-1.5 w-full text-sm" onChange={(event) => setCode(event.target.value)} placeholder="Ej. 001" value={code}/></label>
         <div className="activities-filter-actions">
-          <Button onClick={() => { if ((period === 'dia' || period === 'semana') && !date) return; if ((period === 'mes' || period === 'anio') && (!year || (period === 'mes' && !month))) return; rememberScroll(); setQuery(periodParams(period, date, month, year, code)) }}><SlidersHorizontal aria-hidden="true" size={16}/>Aplicar filtros</Button>
-          <Button onClick={() => { rememberScroll(); const today = new Date(); const currentDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`; const currentMonth = String(today.getMonth() + 1); const currentYear = String(today.getFullYear()); setPeriod('mes'); setDate(currentDate); setMonth(currentMonth); setYear(currentYear); setCode(''); setQuery(periodParams('mes', currentDate, currentMonth, currentYear, '')) }} variant="ghost"><RotateCcw aria-hidden="true" size={15}/>Limpiar filtros</Button>
+          <Button onClick={() => { if ((period === 'dia' || period === 'semana') && !date) return; if ((period === 'mes' || period === 'anio') && (!year || (period === 'mes' && !month))) return; rememberScroll(); setPage(1); setQuery(periodParams(period, date, month, year, code)) }}><SlidersHorizontal aria-hidden="true" size={16}/>Aplicar filtros</Button>
+          <Button onClick={() => { rememberScroll(); const today = new Date(); const currentDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`; const currentMonth = String(today.getMonth() + 1); const currentYear = String(today.getFullYear()); setPeriod('mes'); setDate(currentDate); setMonth(currentMonth); setYear(currentYear); setCode(''); setPage(1); setQuery(periodParams('mes', currentDate, currentMonth, currentYear, '')) }} variant="ghost"><RotateCcw aria-hidden="true" size={15}/>Limpiar filtros</Button>
         </div>
       </div>
     </section>
@@ -202,7 +208,7 @@ export function ActivitiesPage() {
     {records ? records.length === 0 ? <EmptyState action={doctor ? <Button onClick={(event) => openDialog({ kind: 'create' }, event.currentTarget)} variant="secondary"><Plus aria-hidden="true" size={16}/>Registrar una actividad</Button> : undefined} description="Sin registros para los filtros seleccionados." icon={ClipboardList} title="Sin actividades en esta vista."/> : <section aria-label="Actividades registradas" className="admin-surface activities-records" ref={recordsCard} style={recordsMaxHeight === null ? undefined : { maxHeight: recordsMaxHeight }}>
       <div className="activities-records-head">
         <div className="min-w-0"><h2 className="activities-records-title">Registros</h2><p className="activities-records-period">Período consultado: {periodLabel(query.total)}{query.list.codigo_paciente ? ` · Código ${query.list.codigo_paciente}` : ''}</p></div>
-        <div className="activities-records-meta">{filtersPending ? <span className="activities-pending" role="status">Cambios sin aplicar</span> : null}<p className="activities-count">{records.length} {records.length === 1 ? 'actividad' : 'actividades'}</p></div>
+        <div className="activities-records-meta">{filtersPending ? <span className="activities-pending" role="status">Cambios sin aplicar</span> : null}<p className="activities-count">{pageData!.total} {pageData!.total === 1 ? 'actividad' : 'actividades'}</p></div>
       </div>
       <div aria-hidden="true" className="activities-columns"><span>Paciente</span><span>Actividad</span><span>Fecha</span><span className="activities-col-price">Precio</span><span/></div>
       <div aria-label="Lista de actividades" className="activities-scroll" data-activity-scroll ref={recordsScroll} role="region" tabIndex={0}>
@@ -219,6 +225,9 @@ export function ActivitiesPage() {
           </div> : null}
         </li>}/></div>
       </div>
+      {/* Total del servidor para TODO el filtro aplicado (incluido el código de paciente), no la suma de esta página. */}
+      <div className="activities-query-total"><span>Total de la consulta</span><strong className="activities-price-value">{formatCurrency(pageData!.total_precio)}</strong></div>
+      {pageData!.last_page > 1 ? <Pagination className="activities-pagination" hasNext={Boolean(pageData!.next_page_url)} hasPrevious={Boolean(pageData!.prev_page_url)} label="Páginas de actividades" lastPage={pageData!.last_page} onNext={() => { setPage(pageData!.current_page + 1) }} onPrevious={() => { setPage(pageData!.current_page - 1) }} page={pageData!.current_page} summary={`Mostrando ${(pageData!.current_page - 1) * pageData!.per_page + 1}–${(pageData!.current_page - 1) * pageData!.per_page + records.length} de ${pageData!.total}`}/> : null}
     </section> : recordsQuery.isError ? <ErrorState description={errorMessage(recordsQuery.error)} onRetry={retryFailed}/> : <LoadingState label="Cargando actividades…" rows={5}/>}
     {totalQuery.data && totalQuery.isError ? <p className="text-sm text-red-700" role="alert">No fue posible actualizar el total. <button className="dashboard-retry" onClick={() => { void totalQuery.refetch() }} type="button">Reintentar</button></p> : null}
     {recordsQuery.data && recordsQuery.isError ? <p className="text-sm text-red-700" role="alert">No fue posible actualizar las actividades. <button className="dashboard-retry" onClick={() => { void recordsQuery.refetch() }} type="button">Reintentar</button></p> : null}

@@ -94,6 +94,9 @@
 .activities-pending { padding: 2px 10px; color: var(--ds-action-primary); background: var(--ds-blue-50); border: 1px solid var(--ds-blue-200); border-radius: var(--ds-radius-pill); font-size: var(--ds-text-xs); font-weight: var(--ds-weight-semibold); }
 .activities-count { color: var(--ds-text-meta); font-size: var(--ds-text-sm); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .activities-columns { display: none; }
+/* Etapa 7.1 · total del servidor para todo el filtro y paginación real */
+.activities-query-total { display: flex; flex: none; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--ds-space-1) var(--ds-space-3); padding-top: var(--ds-space-3); border-top: 1px solid var(--ds-border); color: var(--ds-text-secondary); font-size: var(--ds-text-sm); font-weight: var(--ds-weight-semibold); }
+.activities-pagination { flex: none; padding-top: var(--ds-space-3); }
 .activities-scroll { flex: 1; min-width: 0; min-height: 0; padding: var(--ds-space-2) var(--ds-space-1) var(--ds-space-1) 0; overflow-y: auto; overscroll-behavior: contain; }
 .activities-scroll:focus-visible { outline: var(--ds-focus-width) solid var(--ds-focus-color); outline-offset: 2px; border-radius: var(--ds-radius-md); }
 .activities-list { display: grid; gap: var(--ds-space-2); }

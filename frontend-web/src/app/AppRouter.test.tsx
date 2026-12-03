@@ -25,7 +25,8 @@ vi.mock('../features/agenda/agendaService', () => ({
   getPendingRequests: vi.fn(() => Promise.resolve([])),
 }))
 vi.mock('../features/activities/activityService', () => ({
-  getActivities: vi.fn(() => Promise.resolve([])),
+  getActivityPage: vi.fn(() => Promise.resolve({ data: [], current_page: 1, last_page: 1, per_page: 20, total: 0, next_page_url: null, prev_page_url: null, total_precio: '0.00' })),
+  getAllActivities: vi.fn(() => Promise.resolve({ items: [], total: 0, complete: true, total_precio: '0.00' })),
   getActivityTotal: vi.fn(() => Promise.resolve({ total: '0' })),
 }))
 vi.mock('../features/clinical-history/clinicalHistoryService', () => ({
@@ -35,7 +36,7 @@ vi.mock('../features/clinical-history/clinicalHistoryService', () => ({
 }))
 vi.mock('../features/evidence/evidenceService', () => ({ getPatientEvidence: vi.fn(() => Promise.resolve([])) }))
   vi.mock('../features/cash/cashService', () => ({ getCashSummary: vi.fn(() => Promise.resolve({ periodo: 'mes', ingresos: '0.00', egresos: '0.00', saldo: '0.00', movimientos: [] })) }))
-vi.mock('../features/audit/auditService', () => ({ getRecordedActions: vi.fn(() => Promise.resolve([])), getRecordedSessions: vi.fn(() => Promise.resolve([])) }))
+vi.mock('../features/audit/auditService', () => ({ getRecordedActions: vi.fn(() => Promise.resolve({ data: [], current_page: 1, last_page: 1, per_page: 50, total: 0, next_page_url: null, prev_page_url: null })), getRecordedSessions: vi.fn(() => Promise.resolve({ data: [], current_page: 1, last_page: 1, per_page: 50, total: 0, next_page_url: null, prev_page_url: null })) }))
 vi.mock('../features/auth/profilePhotoService', () => ({ getProfilePhoto: vi.fn(), uploadProfilePhoto: vi.fn(), deleteProfilePhoto: vi.fn() }))
 
 // Las secciones son rutas lazy(): su primera importación transforma en frío todo su grafo de módulos (Vite), lo que
@@ -213,13 +214,9 @@ describe('AppRouter', () => {
     renderRouter('authenticated', '/', undefined, authenticatedUser(role))
     await screen.findByRole('heading', { name: role === 'doctora' ? 'Bienvenida, Doctora' : 'Bienvenido al consultorio' })
     const main = within(screen.getByRole('main'))
-    if (role === 'doctora') {
-      expect(main.getByRole('link', { name: /Ver agenda completa/ })).toHaveAttribute('href', '/agenda')
-      expect(main.getByRole('link', { name: 'Abrir Citas programadas' })).toHaveAttribute('href', '/citas-medicas')
-    } else {
-      expect(main.queryByRole('link', { name: /Ver agenda completa/ })).not.toBeInTheDocument()
-      expect(main.queryByRole('link', { name: 'Abrir Citas programadas' })).not.toBeInTheDocument()
-    }
+    // Etapa 7.1 · backend 3a383c2: ambos roles consultan la agenda y las citas.
+    expect(main.getByRole('link', { name: /Ver agenda completa/ })).toHaveAttribute('href', '/agenda')
+    expect(main.getByRole('link', { name: 'Abrir Citas programadas' })).toHaveAttribute('href', '/citas-medicas')
   })
 
   it('starts the confirmed assistant consultation only on the authorized route', async () => {
@@ -428,8 +425,11 @@ describe('AppRouter', () => {
     expect(screen.getByRole('link', { name: 'Registrar paciente' })).toHaveAttribute('href', '/pacientes')
     await screen.findByRole('heading', { name: role === 'doctora' ? 'Bienvenida, Doctora' : 'Bienvenido al consultorio' })
     expect(screen.queryAllByRole('link', { name: /PacientesListado y registro/ })).toHaveLength(0)
-    expect(Boolean(navigation.queryByRole('link', { name: 'Agenda' }))).toBe(role === 'doctora')
-    expect(Boolean(navigation.queryByRole('link', { name: 'Citas médicas' }))).toBe(role === 'doctora')
+    // Etapa 7.1 · Agenda y Citas médicas para ambos roles; Caja, Servicios, Reportes y administración siguen siendo de la doctora.
+    expect(navigation.getByRole('link', { name: 'Agenda' })).toBeInTheDocument()
+    expect(navigation.getByRole('link', { name: 'Citas médicas' })).toBeInTheDocument()
+    expect(Boolean(navigation.queryByRole('link', { name: 'Reportes' }))).toBe(role === 'doctora')
+    expect(Boolean(navigation.queryByRole('link', { name: 'Configuración' }))).toBe(role === 'doctora')
     expect(Boolean(navigation.queryByRole('link', { name: 'Caja' }))).toBe(role === 'doctora')
     expect(Boolean(navigation.queryByRole('link', { name: 'Mis servicios' }))).toBe(role === 'doctora')
     if (role === 'doctora') expect(navigation.getByRole('link', { name: 'Mis servicios' })).toHaveAttribute('href', '/servicios')
@@ -446,9 +446,9 @@ describe('AppRouter', () => {
     ['doctora', '/usuarios', true],
     ['doctora', '/pacientes', true],
     ['doctora', '/agenda', true],
-    ['asistente', '/agenda', false],
+    ['asistente', '/agenda', true], // Etapa 7.1 · backend 3a383c2: la asistente gestiona citas
     ['doctora', '/citas-medicas', true],
-    ['asistente', '/citas-medicas', false],
+    ['asistente', '/citas-medicas', true],
     ['doctora', '/actividades', true],
     ['asistente', '/actividades', true],
     ['doctora', '/caja', true],

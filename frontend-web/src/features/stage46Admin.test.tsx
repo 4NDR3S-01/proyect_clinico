@@ -11,6 +11,7 @@ import { SystemActivityPage } from './audit/SystemActivityPage'
 import { getRecordedActions } from './audit/auditService'
 import { CatalogPage } from './catalog/CatalogPage'
 import { createService, deleteService, getCategories, getServices, updateService } from './catalog/catalogService'
+import { laravelPage } from '../test/laravelPage'
 
 vi.mock('./catalog/catalogService', () => ({ getCategories: vi.fn(), getServices: vi.fn(), createCategory: vi.fn(), updateCategory: vi.fn(), setCategoryActive: vi.fn(), createService: vi.fn(), updateService: vi.fn(), setServiceActive: vi.fn(), deleteService: vi.fn() }))
 vi.mock('./assistant/assistantService', () => ({ getAssistants: vi.fn(), createAssistant: vi.fn(), activateAssistant: vi.fn(), deactivateAssistant: vi.fn(), changeAssistantPassword: vi.fn(), deleteAssistant: vi.fn() }))
@@ -140,17 +141,17 @@ describe('Etapa 4.6 · Usuarios', () => {
 describe('Etapa 4.6 · Configuración y auditoría', () => {
   it('busca y filtra por módulo dentro de la consulta sin pedir más datos, y permite quitar la fecha', async () => {
     const base = { user_id: 'u', rol: 'doctora', detalle: null, visible: true }
-    vi.mocked(getRecordedActions).mockResolvedValue([
+    vi.mocked(getRecordedActions).mockResolvedValue(laravelPage([
       { ...base, id: '1', usuario: 'Doctora', modulo: 'agenda', accion: 'crear', created_at: '2026-11-30 10:05:00' },
       { ...base, id: '2', usuario: 'Asistente', rol: 'asistente', modulo: 'pacientes', accion: 'actualizar', detalle: 'Teléfono ficticio', created_at: '2026-11-30 11:15:00' },
-    ])
+    ]))
     render(<MemoryRouter><SystemActivityPage/></MemoryRouter>)
     fireEvent.click(screen.getByRole('button', { name: /Actividad del sistema/ }))
     expect(await screen.findByText('agenda · crear')).toBeInTheDocument()
     expect(screen.getByText('11:15')).toBeInTheDocument()
     fireEvent.change(screen.getByLabelText('Módulo'), { target: { value: 'pacientes' } })
     expect(screen.queryByText('agenda · crear')).not.toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('Mostrando 1 de 2 registros de esta consulta.')
+    expect(screen.getByRole('status')).toHaveTextContent('Mostrando 1 de 2 registros de esta página.')
     fireEvent.change(screen.getByLabelText('Módulo'), { target: { value: '' } })
     fireEvent.change(screen.getByLabelText('Buscar en los registros'), { target: { value: 'telefono' } })
     expect(screen.getByText('pacientes · actualizar')).toBeInTheDocument()
@@ -160,7 +161,7 @@ describe('Etapa 4.6 · Configuración y auditoría', () => {
     expect(getRecordedActions).toHaveBeenCalledTimes(1)
     fireEvent.change(screen.getByLabelText('Fecha'), { target: { value: '2026-11-30' } })
     fireEvent.click(screen.getByRole('button', { name: 'Aplicar fecha' }))
-    await waitFor(() => expect(getRecordedActions).toHaveBeenLastCalledWith('2026-11-30', expect.any(AbortSignal)))
+    await waitFor(() => expect(getRecordedActions).toHaveBeenLastCalledWith({ fecha: '2026-11-30', page: 1 }, expect.any(AbortSignal)))
     expect(screen.getByText('Registros del 30/11/2026')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Quitar fecha' }))
     // Sin fecha se reutiliza la consulta ya recibida (misma clave): no hace falta otra petición.

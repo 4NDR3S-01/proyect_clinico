@@ -1,6 +1,7 @@
 import { AlertTriangle, CalendarClock, Clock3, RefreshCw } from 'lucide-react'
 import { durationMinutes, entryTone, formatDuration, timeRange } from './agendaDisplay'
 import type { DaySchedule } from './useDaySchedule'
+import { CLINIC_HOURS_TEXT } from './clinicHours'
 
 /** Duración del rango y aviso preventivo de cruce. Es informativo: la disponibilidad la confirma siempre el backend. */
 export function ScheduleHint({ start, end, schedule }: { start: string; end: string; schedule: DaySchedule }) {
@@ -22,4 +23,9 @@ export function BusySlots({ schedule }: { schedule: DaySchedule }) {
         : schedule.slots.length ? <ul aria-label="Horarios ocupados este día" className="agenda-busy-list">{schedule.slots.map((entry) => <li data-agenda-tone={entryTone(entry)} key={entry.id}><span className="agenda-busy-time">{timeRange(entry)}</span> · {entry.tipo === 'personal' ? 'Actividad personal' : 'Cita médica'}</li>)}</ul>
           : <p className="admin-muted mt-1 text-xs">Sin registros para este día: todo el horario está libre.</p>}
   </div>
+}
+
+/** Etapa 7.1 · horario de atención que valida el backend para las citas médicas (informativo; el servidor decide). */
+export function ClinicHoursHint({ advisory }: { advisory?: string | null }) {
+  return <p className={`agenda-hint col-span-full${advisory ? ' agenda-hint-warning' : ''}`}><CalendarClock aria-hidden="true" size={15}/>{advisory ? `${advisory} ` : ''}Horario de atención: {CLINIC_HOURS_TEXT}</p>
 }

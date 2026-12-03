@@ -3,6 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MedicalAppointmentsPage } from './MedicalAppointmentsPage'
 import * as clinicalQuery from '../../services/clinicalQuery'
 import { cancelAppointment, completeAppointment, createMedicalAppointment, createPersonalEntry, deleteAgendaEntry, getAgendaMonth, getPendingRequests, programRequest, registerClinicalData, updateAgendaEntry } from '../agenda/agendaService'
+import { MemoryRouter } from 'react-router-dom'
+import { AuthContext } from '../auth/authContext'
+// Etapa 7.1 · la página lee el estado de navegación («Abrir solicitud» desde una notificación): requiere un Router.
 
 vi.mock('../agenda/agendaService', () => ({ getAgendaMonth: vi.fn(), getPendingRequests: vi.fn(), createMedicalAppointment: vi.fn(), createPersonalEntry: vi.fn(), programRequest: vi.fn(), updateAgendaEntry: vi.fn(), cancelAppointment: vi.fn(), completeAppointment: vi.fn(), deleteAgendaEntry: vi.fn(), registerClinicalData: vi.fn() }))
 const personal = { id: 'personal-1', paciente_id: null, fecha: '2026-10-05', hora_inicio: '08:00', hora_fin: '09:00', tipo: 'personal' as const, descripcion: 'Reunión personal', estado: null, diagnostico: null, tratamiento: null, observacion: null, paciente: null }
@@ -10,11 +13,12 @@ const medical = { ...personal, id: 'medical-1', paciente_id: 'patient-1', tipo: 
 const readyMedical = { ...medical, diagnostico: 'Diagnóstico previo', tratamiento: 'Tratamiento previo' }
 const pending = { ...medical, id: 'request-1', fecha: null, hora_inicio: null, hora_fin: null, descripcion: null, estado: 'pendiente' as const }
 
+afterEach(() => { vi.useRealTimers() })
 beforeEach(() => { vi.resetAllMocks(); vi.mocked(getAgendaMonth).mockResolvedValue([personal, medical]); vi.mocked(getPendingRequests).mockResolvedValue([pending]) })
 afterEach(() => { vi.unstubAllGlobals() })
 
 async function renderOctober() {
-  render(<MedicalAppointmentsPage/>)
+  render(<AuthContext.Provider value={{ status: 'authenticated', user: { id: 'staff-1', name: 'Doctora', username: 'doctora', role: 'doctora', paciente_id: null, activo: true }, sessionError: null, login: async () => {}, logout: async () => {} }}><MemoryRouter><MedicalAppointmentsPage/></MemoryRouter></AuthContext.Provider>)
   fireEvent.change(screen.getByLabelText('Mes'), { target: { value: '2026-10' } })
   await screen.findAllByRole('button', { name: 'Ver detalles' })
 }
@@ -221,6 +225,9 @@ describe('MedicalAppointmentsPage', () => {
     expect(date).toHaveValue('2026-10-05')
     fireEvent.change(date, { target: { value: '2026-10-06' } })
     fireEvent.change(within(dialog).getByLabelText('Descripción'), { target: { value: 'Cambio' } })
+    // Etapa 7.1 · horario de atención (backend 3a383c2): reprogramar exige fecha no pasada del mes en curso. Se fija el reloj a
+    // jueves 1 de octubre de 2026, 07:00 en Guayaquil, para que la cita de octubre siga siendo reprogramable.
+    vi.setSystemTime(new Date('2026-10-01T12:00:00Z'))
     fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }))
     await waitFor(() => expect(updateAgendaEntry).toHaveBeenCalledExactlyOnceWith('medical-1', { fecha: '2026-10-06', hora_inicio: '10:00', hora_fin: '11:00', descripcion: 'Cambio' }))
   })

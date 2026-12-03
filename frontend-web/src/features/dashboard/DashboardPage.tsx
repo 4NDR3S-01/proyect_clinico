@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useClinicalQuery } from '../../services/clinicalQuery'
 import { formatCurrency, formatDate } from '../../utils/displayFormat'
-import { getActivities } from '../activities/activityService'
+import { getActivityPage } from '../activities/activityService'
 import { StatusBadge } from '../../components/ui/StatusBadge'
 import { PatientRecordLink } from '../patients/PatientRecordLink'
 import { appointmentStatusLabels, appointmentStatusTones } from '../agenda/appointmentStatus'
@@ -153,7 +153,7 @@ export function DashboardPage() {
   const pendingQuery = useClinicalQuery(['agenda', 'pending'], getPendingRequests, { enabled: canViewAgenda })
   const patientsQuery = useClinicalQuery(['patients', '', 1], (signal) => getPatients({}, signal), { enabled: canViewPatients && !canViewCash })
   const reportQuery = useClinicalQuery(['dashboard-report', todayKey(today)], getDashboardReport, { enabled: canViewCash })
-  const activitiesQuery = useClinicalQuery(['activities', { mes: month, anio: year }], (signal) => getActivities({ mes: month, anio: year }, signal), { enabled: canViewActivities })
+  const activitiesQuery = useClinicalQuery(['activities', { mes: month, anio: year }, 'recientes'], (signal) => getActivityPage({ mes: month, anio: year, per_page: 5 }, signal), { enabled: canViewActivities })
   const data = { agenda: toState(agendaQuery), pending: toState(pendingQuery), patients: toState(patientsQuery), report: toState(reportQuery), activities: toState(activitiesQuery) }
 
   const appointments = useMemo(() => agendaQuery.data
@@ -165,8 +165,9 @@ export function DashboardPage() {
   const pendingRequests = useMemo(() => pendingQuery.data
     ? pendingQuery.data.filter((entry) => entry.tipo === 'cita_medica' && entry.estado === 'pendiente')
     : [], [pendingQuery.data])
+  // Etapa 7.1 · el backend pagina y ordena por fecha descendente: basta la primera página de 5; el recuento es su `total`.
   const recentActivities = useMemo(() => activitiesQuery.data
-    ? [...activitiesQuery.data].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 5)
+    ? [...activitiesQuery.data.data].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 5)
     : [], [activitiesQuery.data])
   const agendaAppearanceKey = JSON.stringify(appointments.map(({ id, hora_inicio, descripcion, estado, paciente, nombre_reserva }) => [id, hora_inicio, descripcion, estado, nombre_reserva, paciente?.nombres, paciente?.codigo_paciente]))
   const quickLinks = [
@@ -202,7 +203,7 @@ export function DashboardPage() {
       {canViewAgenda ? <MetricCard detail={data.agenda.kind === 'ready' ? `Para hoy · ${completedToday} ${completedToday === 1 ? 'completada' : 'completadas'}` : 'Para hoy'} icon={CalendarDays} label="Citas programadas" onRetry={() => { void (canViewCash ? reportQuery : agendaQuery).refetch() }} state={canViewCash ? data.report : data.agenda} tag="Hoy" to="/citas-medicas" tone="blue" value={canViewCash ? data.report.kind === 'ready' ? String(data.report.data.citas.hoy) : '' : data.agenda.kind === 'ready' ? String(appointments.filter((entry) => entry.estado === 'programada').length) : ''}/> : null}
       {canViewPatients ? <MetricCard detail="Pacientes registrados en el sistema" icon={DentalTooth} label="Pacientes registrados" onRetry={() => { void (canViewCash ? reportQuery : patientsQuery).refetch() }} state={canViewCash ? data.report : data.patients} tag="Total" to="/pacientes" tone="cyan" value={canViewCash ? data.report.kind === 'ready' ? String(data.report.data.pacientes.total) : '' : data.patients.kind === 'ready' ? String(data.patients.data.total) : ''}/> : null}
       {canViewCash ? <MetricCard detail="" icon={Wallet} label="Saldo del mes" onRetry={() => { void reportQuery.refetch() }} state={data.report} tag="Este mes" to="/caja" tone="green" value={data.report.kind === 'ready' ? formatCurrency(data.report.data.mes_actual.saldo) : ''}>{data.report.kind === 'ready' ? <p className="dashboard-metric-detail dashboard-money-line">Ingresos: {formatCurrency(data.report.data.mes_actual.ingresos)} <span aria-hidden="true">·</span> Egresos: {formatCurrency(data.report.data.mes_actual.egresos)}</p> : null}</MetricCard> : null}
-      {canViewActivities ? <MetricCard detail="Actividades registradas en el mes actual" icon={ClipboardList} label="Actividades" onRetry={() => { void activitiesQuery.refetch() }} state={data.activities} tag="Este mes" to="/actividades" tone="violet" value={data.activities.kind === 'ready' ? String(data.activities.data.length) : ''}/> : null}
+      {canViewActivities ? <MetricCard detail="Actividades registradas en el mes actual" icon={ClipboardList} label="Actividades" onRetry={() => { void activitiesQuery.refetch() }} state={data.activities} tag="Este mes" to="/actividades" tone="violet" value={data.activities.kind === 'ready' ? String(data.activities.data.total) : ''}/> : null}
     </div>
 
     <div className="dashboard-content">

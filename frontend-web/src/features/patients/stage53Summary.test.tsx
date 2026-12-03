@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 import { MemoryRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { takeClinicalViewState } from '../../services/clinicalViewState'
-import { getActivities, type Activity } from '../activities/activityService'
+import { getAllActivities, type Activity } from '../activities/activityService'
 import { AuthContext } from '../auth/authContext'
 import type { UserRole } from '../auth/authService'
 import { getClinicalHistoryByPatient } from '../clinical-history/clinicalHistoryService'
@@ -16,12 +16,13 @@ import { PatientPrintView } from './PatientPrintView'
 import { PatientSummarySection } from './PatientSummarySection'
 import { buildTimeline, completedAppointments, upcomingAppointments } from './patientSummary'
 import type { Patient } from './patientService'
+import { collectedActivities } from '../../test/laravelPage'
 
 // Etapas 5.3, 5.4 y 5.5: resumen del expediente, acción contextual y expediente imprimible.
 vi.mock('./patientAppointments', () => ({ getPatientClinicalAppointments: vi.fn(), patientAppointmentsKey: (id: string) => ['agenda', 'patient-clinical-appointments', id] }))
 vi.mock('../clinical-history/clinicalHistoryService', () => ({ getClinicalHistoryByPatient: vi.fn() }))
 vi.mock('../evidence/evidenceService', () => ({ getPatientEvidence: vi.fn() }))
-vi.mock('../activities/activityService', () => ({ getActivities: vi.fn() }))
+vi.mock('../activities/activityService', () => ({ getAllActivities: vi.fn() }))
 vi.mock('./odontogramService', async (importOriginal) => ({ ...(await importOriginal<typeof import('./odontogramService')>()), getOdontogram: vi.fn() }))
 
 const patient: Patient = { id: '11111111-1111-4111-8111-111111111111', codigo_paciente: '002', nombres: 'Paciente Ficticia Resumen', cedula: '0900000011', telefono: '0990000011', direccion: 'Dirección ficticia', fecha_nacimiento: '1990-01-15', foto_perfil_url: null }
@@ -52,7 +53,7 @@ beforeEach(() => {
   vi.resetAllMocks()
   vi.mocked(getPatientClinicalAppointments).mockResolvedValue(appointments)
   vi.mocked(getClinicalHistoryByPatient).mockResolvedValue(history)
-  vi.mocked(getActivities).mockResolvedValue(activities)
+  vi.mocked(getAllActivities).mockResolvedValue(collectedActivities(activities))
   vi.mocked(getPatientEvidence).mockResolvedValue(evidence)
   vi.mocked(getOdontogram).mockResolvedValue(odontogram)
 })
@@ -76,14 +77,14 @@ describe('Etapa 5.3 · Resumen del paciente', () => {
     renderAt('resumen')
     await waitFor(() => expect(getPatientClinicalAppointments).toHaveBeenCalledTimes(1))
     // Fase 2 en espera: no se lanzan todas las consultas a la vez.
-    expect(getActivities).not.toHaveBeenCalled()
+    expect(getAllActivities).not.toHaveBeenCalled()
     expect(getPatientEvidence).not.toHaveBeenCalled()
     expect(getOdontogram).not.toHaveBeenCalled()
     releaseHistory(history)
     expect(await screen.findByText('Registrada · 3 de 5 campos con información.')).toBeInTheDocument()
     expect(await screen.findByText('Registrado · 2 piezas anotadas (1 sano, 1 caries).')).toBeInTheDocument()
     expect(await screen.findByText('1 archivo: 1 radiografía.')).toBeInTheDocument()
-    expect(getActivities).toHaveBeenCalledWith({ codigo_paciente: '002' }, expect.any(AbortSignal))
+    expect(getAllActivities).toHaveBeenCalledWith({ codigo_paciente: '002' }, expect.any(AbortSignal))
     const upcoming = screen.getByRole('region', { name: 'Próximas citas' })
     expect(within(upcoming).getByText(/10 de enero de 2099/)).toBeInTheDocument()
     expect(within(screen.getByRole('region', { name: 'Últimas consultas' })).getByText('Diagnóstico: Diagnóstico ficticio A')).toBeInTheDocument()
@@ -127,7 +128,7 @@ describe('Etapa 5.5 · Expediente imprimible', () => {
     expect(await within(doc).findByText('Antecedente ficticio')).toBeInTheDocument()
     expect(within(doc).queryByText('0990000011')).not.toBeInTheDocument()
     expect(getPatientEvidence).not.toHaveBeenCalled()
-    expect(getActivities).not.toHaveBeenCalled()
+    expect(getAllActivities).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('checkbox', { name: /Datos de contacto/ }))
     expect(within(doc).getByText('0990000011')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('checkbox', { name: /Listado de evidencias/ }))
@@ -176,5 +177,28 @@ describe('Etapa 5.5 · Expediente imprimible', () => {
     expect(own(summary, 'summary-', ['min-w-0', 'is-ok', 'is-partial'])).toEqual([])
     expect(own(print, 'record-print-', ['admin-header', 'patients-record', 'patients-back', 'admin-shell', 'is-fixed'])).toEqual([])
     expect(print).toMatch(/@page \{ size: A4/)
+  })
+
+  // Etapa 7.1 · GET /actividades paginado: si el recorrido no trae todas las páginas, el expediente nunca se presenta completo.
+  it('7.1 · el resumen declara parcial la línea de tiempo cuando faltan actividades', async () => {
+    vi.mocked(getAllActivities).mockResolvedValue(collectedActivities(activities, { total: 1500, complete: false }))
+    renderAt('resumen')
+    expect(await screen.findByText(new RegExp(`Línea de tiempo parcial: se muestran ${activities.length} de 1500 actividades`))).toBeInTheDocument()
+  })
+
+  it('7.1 · la impresión marca las actividades parciales y exige confirmar «documento incompleto»', async () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+    vi.mocked(getAllActivities).mockResolvedValue(collectedActivities(activities, { total: 1500, complete: false }))
+    renderAt('imprimir')
+    fireEvent.click(await screen.findByRole('checkbox', { name: /Actividades/ }))
+    const doc = screen.getByRole('article', { name: 'Vista previa' })
+    expect(await within(doc).findByText(new RegExp(`Información parcial: se incluyen ${activities.length} de 1500 actividades`))).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Imprimir' })).toBeEnabled())
+    fireEvent.click(screen.getByRole('button', { name: 'Imprimir' }))
+    const dialog = await screen.findByRole('alertdialog', { name: 'Hay secciones incompletas' })
+    expect(dialog).toHaveTextContent(`Actividades (parcial: ${activities.length} de 1500)`)
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Imprimir igualmente' }))
+    await waitFor(() => expect(print).toHaveBeenCalledTimes(1))
+    expect(within(doc).getByRole('note')).toHaveTextContent(`Actividades (parcial: ${activities.length} de 1500)`)
   })
 })

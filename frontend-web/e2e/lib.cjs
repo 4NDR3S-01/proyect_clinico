@@ -88,12 +88,25 @@ async function apiToken(username) {
   return (tokens[username] = data.access_token)
 }
 
+// El backend limita los inicios de sesión por minuto (throttle:auth-login). Ante un 429 real se espera lo que indique
+// Retry-After y se repite; cualquier otro resultado se deja ver tal cual (no se ocultan errores del servidor).
 async function login(page, username) {
-  await page.goto(`${BASE}/acceso`)
-  await page.getByLabel('Usuario o cédula').fill(username)
-  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD)
-  await page.getByRole('button', { name: 'Iniciar sesión' }).click()
-  await page.waitForURL((url) => !url.pathname.startsWith('/acceso'))
+  for (let attempt = 1; ; attempt++) {
+    await page.goto(`${BASE}/acceso`)
+    await page.getByLabel('Usuario o cédula').fill(username)
+    await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD)
+    const response = page.waitForResponse((r) => r.url().endsWith('/auth/login') && r.request().method() === 'POST', { timeout: 30000 })
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click()
+    const result = await response
+    if (result.status() === 429 && attempt < 3) {
+      const seconds = Number(result.headers()['retry-after']) || 60
+      console.log(`Límite de inicios de sesión del backend (429): espera de ${seconds} s antes del intento ${attempt + 1}`)
+      await page.waitForTimeout((seconds + 1) * 1000)
+      continue
+    }
+    await page.waitForURL((url) => !url.pathname.startsWith('/acceso'))
+    return
+  }
 }
 
 // Reutiliza un token por rol (el backend limita los inicios de sesión por minuto). Solo para vistas que no prueban el login.
@@ -118,7 +131,7 @@ const settle = async (page, ms = 400) => { await page.waitForLoadState('networki
  */
 const BLOCK_PROXY = process.env.E2E_BLOCK_PROXY ?? 'http://127.0.0.1:9'
 const PROXY = { server: BLOCK_PROXY, bypass: '127.0.0.1,localhost,[::1]' }
-const INTERNAL_SCHEMES = ['data:', 'blob:', 'about:', 'chrome-error:', 'chrome:', 'devtools:', 'moz-extension:', 'resource:', 'chrome-extension:']
+const INTERNAL_SCHEMES = ['data:', 'blob:', 'about:', 'chrome-error:', 'chrome:', 'edge:', 'devtools:', 'moz-extension:', 'resource:', 'chrome-extension:']
 const blockedRequests = []
 
 function isLocalTarget(url) {

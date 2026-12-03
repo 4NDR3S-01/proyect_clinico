@@ -3,7 +3,8 @@ import { useContext, useEffect, useId, useRef, useState, type SVGProps } from 'r
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../features/auth/authContext'
 import type { UserRole } from '../features/auth/authService'
-import { canAccessArea, type RestrictedArea } from '../features/auth/roleAccess'
+import { canAccessArea, canReadClinicNotifications, type RestrictedArea } from '../features/auth/roleAccess'
+import { NotificationBell } from '../features/notifications/NotificationBell'
 import { ProtectedPhoto } from '../features/auth/ProtectedPhoto'
 import { ProfilePhotoControl } from '../features/auth/ProfilePhotoControl'
 import { AccessibleDialog } from '../components/ui/AccessibleDialog'
@@ -213,6 +214,7 @@ export function AppLayout() {
           </div>
           <div className="admin-header-actions">
             {user ? <CommandPaletteTrigger modules={paletteModules} role={user.role}/> : null}
+            {user && canReadClinicNotifications(user.role) ? <NotificationBell/> : null}
             <p className="admin-header-date" title={headerDate.format(today).replace(/^./, (letter) => letter.toLocaleUpperCase('es'))}><CalendarDays aria-hidden="true" size={15}/><span className="first-letter:uppercase">{headerDate.format(today)}</span></p>
             {user ? <div className="relative" onKeyDown={(event) => {
               if (event.key === 'Escape' && headerMenuOpen) { event.stopPropagation(); setHeaderMenuOpen(false); headerProfileTrigger.current?.focus() }

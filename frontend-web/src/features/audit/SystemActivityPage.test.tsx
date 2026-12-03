@@ -3,11 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import { SystemActivityPage } from './SystemActivityPage'
 import { getRecordedActions, getRecordedSessions, hideRecordedAction } from './auditService'
+import { laravelPage } from '../../test/laravelPage'
 
 vi.mock('./auditService', () => ({ getRecordedActions: vi.fn(), getRecordedSessions: vi.fn(), hideRecordedAction: vi.fn() }))
 const action = { id: 'action-1', user_id: 'doctor-1', usuario: 'Doctora', rol: 'doctora', modulo: 'agenda', accion: 'crear', detalle: null, visible: true, created_at: '2026-10-04 10:00:00' }
 const session = { id: 'session-1', user_id: 'doctor-1', usuario: 'Doctora', rol: 'doctora', accion: 'login', created_at: '2026-10-04 09:00:00' }
-beforeEach(() => { vi.resetAllMocks(); vi.mocked(getRecordedActions).mockResolvedValue([action]); vi.mocked(getRecordedSessions).mockResolvedValue([session]) })
+beforeEach(() => { vi.resetAllMocks(); vi.mocked(getRecordedActions).mockResolvedValue(laravelPage([action])); vi.mocked(getRecordedSessions).mockResolvedValue(laravelPage([session])) })
 
 describe('SystemActivityPage', () => {
   it('shows searchable real settings without loading audit records on the landing page', async () => {
@@ -29,7 +30,7 @@ describe('SystemActivityPage', () => {
   })
 
   it('bounds the DOM for complete audit responses without dropping records', async () => {
-    vi.mocked(getRecordedActions).mockResolvedValue(Array.from({ length: 120 }, (_, index) => ({ ...action, id: `action-${index}`, accion: `acción ${index}` })))
+    vi.mocked(getRecordedActions).mockResolvedValue(laravelPage(Array.from({ length: 120 }, (_, index) => ({ ...action, id: `action-${index}`, accion: `acción ${index}` }))))
     render(<MemoryRouter><SystemActivityPage/></MemoryRouter>)
     fireEvent.click(screen.getByRole('button', { name: /Actividad del sistema/ }))
     expect(await screen.findByText('agenda · acción 0')).toBeInTheDocument()
@@ -49,15 +50,15 @@ describe('SystemActivityPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sesiones' }))
     expect(await screen.findByText('login')).toBeInTheDocument()
     expect(screen.getByText(/4 de octubre de 2026 · 09:00/)).toBeInTheDocument()
-    expect(getRecordedSessions).toHaveBeenCalledWith(undefined, expect.any(AbortSignal))
+    expect(getRecordedSessions).toHaveBeenCalledWith({ fecha: undefined, page: 1 }, expect.any(AbortSignal))
     fireEvent.change(screen.getByLabelText('Fecha'), { target: { value: '2026-10-03' } })
     fireEvent.click(screen.getByRole('button', { name: 'Aplicar fecha' }))
-    await waitFor(() => expect(getRecordedSessions).toHaveBeenLastCalledWith('2026-10-03', expect.any(AbortSignal)))
+    await waitFor(() => expect(getRecordedSessions).toHaveBeenLastCalledWith({ fecha: '2026-10-03', page: 1 }, expect.any(AbortSignal)))
   })
 
   it('confirms hiding an action and refetches the visible list', async () => {
     vi.mocked(hideRecordedAction).mockResolvedValue('Acción ocultada.')
-    vi.mocked(getRecordedActions).mockResolvedValueOnce([action]).mockResolvedValueOnce([])
+    vi.mocked(getRecordedActions).mockResolvedValueOnce(laravelPage([action])).mockResolvedValueOnce(laravelPage([]))
     render(<MemoryRouter><SystemActivityPage/></MemoryRouter>)
     fireEvent.click(screen.getByRole('button', { name: /Actividad del sistema/ }))
     fireEvent.click(await screen.findByRole('button', { name: 'Ocultar de la vista' }))
