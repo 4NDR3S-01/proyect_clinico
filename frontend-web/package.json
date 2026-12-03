@@ -21,7 +21,17 @@
     "e2e:regresion": "node e2e/regresion-general.cjs",
     "e2e:caja-reportes": "node e2e/caja-reportes.e2e.cjs",
     "e2e:administracion": "node e2e/administracion.e2e.cjs",
-    "e2e:etapa5": "node e2e/etapa5.e2e.cjs"
+    "e2e:etapa5": "node e2e/etapa5.e2e.cjs",
+    "build:e2e": "node e2e/build-e2e.cjs",
+    "e2e:verificar-build": "node e2e/build-e2e.cjs --solo-verificar",
+    "e2e:barrera": "node e2e/barrera-red.cjs",
+    "e2e:compatibilidad": "node e2e/etapa7-compatibilidad.e2e.cjs",
+    "e2e:adversos": "node e2e/etapa7-adversos.e2e.cjs",
+    "e2e:accesibilidad": "node e2e/etapa7-accesibilidad.e2e.cjs",
+    "perf:medir": "node e2e/rendimiento.perf.cjs",
+    "test:carga": "node scripts/vitest-carga.cjs carga actuales",
+    "test:reposo": "node scripts/vitest-carga.cjs reposo actuales",
+    "perf:comparar": "node e2e/comparar-rendimiento.cjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

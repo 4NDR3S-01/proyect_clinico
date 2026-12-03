@@ -1,0 +1,86 @@
+{
+  "fecha": "2026-12-02T22:04:37.518Z",
+  "base": "http://127.0.0.1:4181",
+  "api": "http://127.0.0.1:8010/api",
+  "total": 7,
+  "aprobadas": 7,
+  "results": [
+    {
+      "name": "Sonda: el frontend servido envía la verificación de sesión a la API local",
+      "ok": true,
+      "detail": "http://127.0.0.1:8010/api/user"
+    },
+    {
+      "name": "La API local responde desde la página (401 sin sesión)",
+      "ok": true,
+      "detail": 401
+    },
+    {
+      "name": "Petición a destino-externo.invalid bloqueada",
+      "ok": true,
+      "detail": "bloqueada: TypeError"
+    },
+    {
+      "name": "Petición a 192.0.2.1 bloqueada",
+      "ok": true,
+      "detail": "bloqueada: TypeError"
+    },
+    {
+      "name": "WebSocket a un destino externo no se abre",
+      "ok": true,
+      "detail": "error"
+    },
+    {
+      "name": "La barrera registra cada intento no local",
+      "ok": true,
+      "detail": [
+        "https://destino-externo.invalid/api/user",
+        "http://192.0.2.1/",
+        "wss://destino-externo.invalid/socket"
+      ]
+    },
+    {
+      "name": "Los fallos los produce el proxy de bloqueo",
+      "ok": true,
+      "detail": [
+        {
+          "url": "https://destino-externo.invalid/api/user",
+          "error": "net::ERR_PROXY_CONNECTION_FAILED"
+        },
+        {
+          "url": "http://192.0.2.1/",
+          "error": "net::ERR_PROXY_CONNECTION_FAILED"
+        }
+      ]
+    }
+  ],
+  "barreraRed": {
+    "proxy": "http://127.0.0.1:9",
+    "intentosBloqueados": []
+  },
+  "navegador": "chrome",
+  "intentosBloqueadosEsperados": [
+    {
+      "url": "https://destino-externo.invalid/api/user",
+      "kind": "fetch"
+    },
+    {
+      "url": "http://192.0.2.1/",
+      "kind": "fetch"
+    },
+    {
+      "url": "wss://destino-externo.invalid/socket",
+      "kind": "websocket"
+    }
+  ],
+  "fallosDeRed": [
+    {
+      "url": "https://destino-externo.invalid/api/user",
+      "error": "net::ERR_PROXY_CONNECTION_FAILED"
+    },
+    {
+      "url": "http://192.0.2.1/",
+      "error": "net::ERR_PROXY_CONNECTION_FAILED"
+    }
+  ]
+}

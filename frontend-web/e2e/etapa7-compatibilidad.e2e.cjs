@@ -165,7 +165,6 @@ async function main() {
   void env
   await browser.close()
   rec.save()
-  process.exitCode = rec.results.every((r) => r.ok) ? 0 : 1
 }
 
 main().catch((error) => { console.error(error); process.exit(1) })

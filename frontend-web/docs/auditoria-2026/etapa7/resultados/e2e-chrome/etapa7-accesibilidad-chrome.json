@@ -1,0 +1,230 @@
+{
+  "fecha": "2026-12-02T22:20:33.868Z",
+  "base": "http://127.0.0.1:4181",
+  "api": "http://127.0.0.1:8010/api",
+  "total": 22,
+  "aprobadas": 22,
+  "results": [
+    {
+      "name": "acceso: orden lógico usuario → contraseña → iniciar sesión",
+      "ok": true,
+      "detail": [
+        "Usuario o cédula",
+        "Contraseña",
+        "Mostrar contraseña",
+        "¿Olvidaste tu contraseña?",
+        "Iniciar sesión",
+        "(body)"
+      ]
+    },
+    {
+      "name": "acceso: cada control enfocado muestra un indicador de foco",
+      "ok": true,
+      "detail": [
+        {
+          "name": "Usuario o cédula",
+          "tag": "INPUT",
+          "visible": true
+        },
+        {
+          "name": "Contraseña",
+          "tag": "INPUT",
+          "visible": true
+        },
+        {
+          "name": "Mostrar contraseña",
+          "tag": "BUTTON",
+          "visible": true
+        },
+        {
+          "name": "¿Olvidaste tu contraseña?",
+          "tag": "A",
+          "visible": true
+        },
+        {
+          "name": "Iniciar sesión",
+          "tag": "BUTTON",
+          "visible": true
+        },
+        {
+          "name": "(body)",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "name": "acceso: Shift + Tab recorre el mismo orden al revés",
+      "ok": true,
+      "detail": [
+        "Iniciar sesión",
+        "¿Olvidaste tu contraseña?",
+        "Mostrar contraseña"
+      ]
+    },
+    {
+      "name": "doctora: el primer Tab muestra «Saltar al contenido» y Enter lleva al contenido principal",
+      "ok": true,
+      "detail": {
+        "skip": {
+          "name": "Saltar al contenido",
+          "tag": "A",
+          "visible": true
+        },
+        "skipBox": {
+          "x": 12,
+          "y": 12,
+          "width": 150.953125,
+          "height": 41
+        },
+        "afterSkip": "contenido-principal",
+        "firstInMain": true
+      }
+    },
+    {
+      "name": "doctora: el diálogo de edición recibe el foco inicial dentro del diálogo",
+      "ok": true,
+      "detail": {
+        "name": "Nombres",
+        "tag": "INPUT",
+        "visible": true
+      }
+    },
+    {
+      "name": "doctora: Escape con cambios abre una confirmación encima con el foco en la opción segura",
+      "ok": true,
+      "detail": {
+        "name": "Seguir editando",
+        "tag": "BUTTON",
+        "visible": true
+      }
+    },
+    {
+      "name": "doctora: Tab queda atrapado en el diálogo superior",
+      "ok": true,
+      "detail": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "doctora: Escape cierra solo la confirmación y conserva lo escrito",
+      "ok": true,
+      "detail": "Av. Ficticia 418752 Acc"
+    },
+    {
+      "name": "doctora: al descartar, el foco vuelve al botón que abrió el diálogo",
+      "ok": true
+    },
+    {
+      "name": "doctora: la búsqueda en curso se anuncia (role=status) y el fallo también (role=alert)",
+      "ok": true,
+      "detail": {
+        "status": true,
+        "alert": true
+      }
+    },
+    {
+      "name": "doctora 375 px: todos los controles miden al menos 24×24 px (WCAG 2.5.8)",
+      "ok": true,
+      "detail": {
+        "menores24": [],
+        "menores44": 97,
+        "total": 170
+      }
+    },
+    {
+      "name": "doctora: texto al 200 % (768 y 1280 px, todas sus rutas) sin desbordamiento horizontal ni violaciones de Axe",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "asistente: el primer Tab muestra «Saltar al contenido» y Enter lleva al contenido principal",
+      "ok": true,
+      "detail": {
+        "skip": {
+          "name": "Saltar al contenido",
+          "tag": "A",
+          "visible": true
+        },
+        "skipBox": {
+          "x": 12,
+          "y": 12,
+          "width": 150.953125,
+          "height": 41
+        },
+        "afterSkip": "contenido-principal",
+        "firstInMain": true
+      }
+    },
+    {
+      "name": "asistente: el diálogo de edición recibe el foco inicial dentro del diálogo",
+      "ok": true,
+      "detail": {
+        "name": "Nombres",
+        "tag": "INPUT",
+        "visible": true
+      }
+    },
+    {
+      "name": "asistente: Escape con cambios abre una confirmación encima con el foco en la opción segura",
+      "ok": true,
+      "detail": {
+        "name": "Seguir editando",
+        "tag": "BUTTON",
+        "visible": true
+      }
+    },
+    {
+      "name": "asistente: Tab queda atrapado en el diálogo superior",
+      "ok": true,
+      "detail": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "asistente: Escape cierra solo la confirmación y conserva lo escrito",
+      "ok": true,
+      "detail": "Av. Ficticia 418752 Acc"
+    },
+    {
+      "name": "asistente: al descartar, el foco vuelve al botón que abrió el diálogo",
+      "ok": true
+    },
+    {
+      "name": "asistente: la búsqueda en curso se anuncia (role=status) y el fallo también (role=alert)",
+      "ok": true,
+      "detail": {
+        "status": true,
+        "alert": true
+      }
+    },
+    {
+      "name": "asistente 375 px: todos los controles miden al menos 24×24 px (WCAG 2.5.8)",
+      "ok": true,
+      "detail": {
+        "menores24": [],
+        "menores44": 12,
+        "total": 56
+      }
+    },
+    {
+      "name": "asistente: texto al 200 % (768 y 1280 px, todas sus rutas) sin desbordamiento horizontal ni violaciones de Axe",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "portada y acceso: con movimiento reducido no hay animaciones en curso",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "barreraRed": {
+    "proxy": "http://127.0.0.1:9",
+    "intentosBloqueados": []
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "modo": "reposo",
+  "plazos": "actuales",
+  "procesosCarga": 0,
+  "nucleos": 24,
+  "aprobadas": 695,
+  "total": 695,
+  "fallidas": 0,
+  "segundos": 26,
+  "pruebaMasLentaMs": 2144,
+  "pruebaMasLenta": "src\\features\\catalog\\CatalogPage.test.tsx > keeps all fetched services reachable while limiting the initial DOM",
+  "fallosPorPlazo": 0,
+  "fallosPorAsercion": 0,
+  "fallos": [],
+  "informe": "<scratchpad>\\vitest\\reposo-actuales-1.json"
+}

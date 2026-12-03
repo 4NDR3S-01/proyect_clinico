@@ -105,16 +105,94 @@ async function authenticate(context, username) {
 const settle = async (page, ms = 400) => { await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(ms) }
 
 /**
- * E2E_BROWSER_CHANNEL: chrome (por defecto), msedge, chromium (Chromium de Playwright), firefox o webkit
- * (motor de Safari en Playwright; no equivale a Safari real).
+ * Barrera de red de los navegadores (Etapa 7, tras el incidente del 02-12-2026 con un build que apuntaba a Render).
+ * Tres capas, sin depender de revisar el build a mano:
+ * 1. Proxy de bloqueo: todo destino que no sea 127.0.0.1, localhost o [::1] se envía a un proxy inexistente
+ *    (E2E_BLOCK_PROXY, por defecto http://127.0.0.1:9) y falla sin salir del equipo. Se aplica al lanzar el
+ *    navegador y en cada contexto (también en el WebKit remoto). A diferencia de `context.route`, no desactiva la
+ *    caché HTTP, así que no altera las mediciones de rendimiento.
+ * 2. Registro: cualquier petición o WebSocket a un destino no local se anota y hace fallar el guion (código 1).
+ * 3. Sonda del destino efectivo: antes de devolver el navegador, se carga el frontend con un token ficticio y se
+ *    comprueba que la verificación de sesión (GET /user) va exactamente a E2E_API_URL. Si el build apunta a otra
+ *    API, el guion se detiene antes de cualquier operación.
  */
-function launch() {
+const BLOCK_PROXY = process.env.E2E_BLOCK_PROXY ?? 'http://127.0.0.1:9'
+const PROXY = { server: BLOCK_PROXY, bypass: '127.0.0.1,localhost,[::1]' }
+const INTERNAL_SCHEMES = ['data:', 'blob:', 'about:', 'chrome-error:', 'chrome:', 'devtools:', 'moz-extension:', 'resource:', 'chrome-extension:']
+const blockedRequests = []
+
+function isLocalTarget(url) {
+  try {
+    const { protocol, hostname } = new URL(url)
+    if (INTERNAL_SCHEMES.includes(protocol)) return true
+    return LOCAL_HOST.includes(hostname.replace(/^\[|\]$/g, ''))
+  } catch { return false }
+}
+
+function recordBlocked(url, kind) {
+  blockedRequests.push({ url, kind })
+  console.error(`BARRERA DE RED: intento de ${kind} a un destino no local, bloqueado → ${url}`)
+  process.exitCode = 1
+}
+
+process.on('exit', () => {
+  if (!blockedRequests.length) return
+  console.error(`BARRERA DE RED: ${blockedRequests.length} intento(s) a destinos no locales; el guion se marca como fallido.`)
+  process.exitCode = 1
+})
+
+function guardContext(context) {
+  context.on('request', (request) => { if (!isLocalTarget(request.url())) recordBlocked(request.url(), request.resourceType()) })
+  context.on('page', (page) => page.on('websocket', (ws) => { if (!isLocalTarget(ws.url())) recordBlocked(ws.url(), 'websocket') }))
+  return context
+}
+
+function guardBrowser(browser) {
+  const newContext = browser.newContext.bind(browser)
+  browser.newContext = async (options = {}) => guardContext(await newContext({ ...options, proxy: PROXY }))
+  browser.newPage = async (options = {}) => {
+    const context = await browser.newContext(options)
+    const page = await context.newPage()
+    page.once('close', () => { context.close().catch(() => {}) })
+    return page
+  }
+  return browser
+}
+
+/** Capa 3: comprueba a qué API envía realmente las peticiones el frontend servido en E2E_BASE_URL. */
+async function probeApiTarget(browser) {
+  const context = await browser.newContext()
+  try {
+    await context.addInitScript(() => { sessionStorage.setItem('clinic.access_token', 'sonda-e2e-sin-valor') })
+    const page = await context.newPage()
+    const sessionCheck = page.waitForRequest((request) => /\/user$/.test(request.url().split('?')[0]), { timeout: 30_000 })
+    await page.goto(`${BASE}/`).catch(() => {})
+    const target = (await sessionCheck.catch(() => null))?.url().split('?')[0]
+    // Destino no local: no hace falta esperar más; la petición ya falló en el proxy de bloqueo.
+    const expected = `${API.replace(/\/$/, '')}/user`
+    if (target !== expected) throw new Error(`E2E bloqueado: el frontend de ${BASE} envía la verificación de sesión a ${target ?? '(ninguna petición)'} en lugar de ${expected}. Reconstruye con «npm run build:e2e» (fija VITE_API_BASE_URL local).`)
+    return target
+  } finally { await context.close().catch(() => {}) }
+}
+
+/**
+ * E2E_BROWSER_CHANNEL: chrome (por defecto), msedge, chromium (Chromium de Playwright), firefox o webkit
+ * (motor de Safari en Playwright; no equivale a Safari real). El navegador devuelto ya tiene la barrera de red.
+ */
+async function launch() {
   const playwright = require('playwright')
   // E2E_BROWSER_WS: servidor de Playwright remoto (p. ej., WebKit de Linux en el contenedor oficial cuando el
-  // sistema anfitrión no permite ejecutar el binario de Windows).
-  if (process.env.E2E_BROWSER_WS) return playwright[ENGINE].connect(process.env.E2E_BROWSER_WS)
-  if (CHANNEL === 'firefox' || CHANNEL === 'webkit') return playwright[CHANNEL].launch()
-  return playwright.chromium.launch(CHANNEL === 'chromium' ? {} : { channel: CHANNEL })
+  // sistema anfitrión no permite ejecutar el binario de Windows). El proxy se aplica entonces por contexto.
+  const browser = process.env.E2E_BROWSER_WS
+    ? await playwright[ENGINE].connect(process.env.E2E_BROWSER_WS)
+    : CHANNEL === 'firefox' || CHANNEL === 'webkit'
+      ? await playwright[CHANNEL].launch({ proxy: PROXY })
+      : await playwright.chromium.launch({ proxy: PROXY, ...(CHANNEL === 'chromium' ? {} : { channel: CHANNEL }) })
+  guardBrowser(browser)
+  if (process.env.E2E_SKIP_API_PROBE !== '1') {
+    try { await probeApiTarget(browser) } catch (error) { await browser.close().catch(() => {}); throw error }
+  }
+  return browser
 }
 
 /** Motor en uso: algunas comprobaciones (PDF de page.pdf, CDP) solo existen en Chromium. */
@@ -128,11 +206,11 @@ function recorder(file) {
     save(extra = {}) {
       fs.mkdirSync(path.dirname(file), { recursive: true })
       const passed = results.filter((r) => r.ok).length
-      fs.writeFileSync(file, JSON.stringify({ fecha: new Date().toISOString(), base: BASE, api: API, total: results.length, aprobadas: passed, results, ...extra }, null, 2))
+      fs.writeFileSync(file, JSON.stringify({ fecha: new Date().toISOString(), base: BASE, api: API, total: results.length, aprobadas: passed, results, barreraRed: { proxy: BLOCK_PROXY, intentosBloqueados: blockedRequests }, ...extra }, null, 2))
       console.log(`\n${passed}/${results.length} comprobaciones aprobadas → ${file}`)
       // Cualquier comprobación fallida (o ninguna) termina con código 1, aunque el guion no llame a process.exit.
-      if (passed !== results.length || results.length === 0) process.exitCode = 1
-      return passed === results.length && results.length > 0
+      if (passed !== results.length || results.length === 0 || blockedRequests.length) process.exitCode = 1
+      return passed === results.length && results.length > 0 && !blockedRequests.length
     },
   }
 }
@@ -145,4 +223,4 @@ async function runAxe(page) {
 
 const outputPath = (name) => path.resolve(process.env.E2E_OUTPUT_DIR ?? path.join(__dirname, '..', 'e2e-resultados'), name)
 
-module.exports = { BASE, API, CHANNEL, ENGINE, MARKER_FILE, MARKER_TABLE, inspectBackend, psql, assertDisposableEnvironment, api, apiToken, authenticate, login, settle, launch, recorder, runAxe, outputPath }
+module.exports = { BASE, API, CHANNEL, ENGINE, LOCAL_URL, isLocalTarget, blockedRequests, probeApiTarget, MARKER_FILE, MARKER_TABLE, inspectBackend, psql, assertDisposableEnvironment, api, apiToken, authenticate, login, settle, launch, recorder, runAxe, outputPath }

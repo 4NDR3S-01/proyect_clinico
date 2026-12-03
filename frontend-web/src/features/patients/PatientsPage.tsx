@@ -150,9 +150,13 @@ export function PatientsPage() {
         <div className="patients-toolbar">
           <SearchField aria-keyshortcuts="/" className="patients-search" id="patient-search" label="Buscar pacientes" maxLength={255} onChange={(event) => { setSearch(event.target.value); setPage(1); setCreatedId(null) }} placeholder="Nombre, cédula o código" ref={searchInput} value={search}/>
           {ready && ready.data.length > 0 ? (
-            <div aria-label="Mostrar pacientes de esta página" className="patients-segmented" role="group">
-              <button aria-pressed={!onlyIncomplete} onClick={() => setOnlyIncomplete(false)} type="button">Todos <span className="patients-segmented-count">{ready.data.length}</span></button>
-              <button aria-pressed={onlyIncomplete} onClick={() => setOnlyIncomplete(true)} type="button"><span aria-hidden="true" className="patients-flag"/>Datos incompletos <span className="patients-segmented-count">{incompleteCount}</span></button>
+            <div className="patients-page-filter">
+              {/* Los contadores cuentan solo la página recibida; el total global es el de «patients-summary». */}
+              <span aria-hidden="true" className="patients-page-filter-caption">En esta página</span>
+              <div aria-label="Mostrar pacientes de esta página" className="patients-segmented" role="group">
+                <button aria-pressed={!onlyIncomplete} onClick={() => setOnlyIncomplete(false)} type="button">Todos <span className="patients-segmented-count">{ready.data.length}</span></button>
+                <button aria-pressed={onlyIncomplete} onClick={() => setOnlyIncomplete(true)} type="button"><span aria-hidden="true" className="patients-flag"/>Datos incompletos <span className="patients-segmented-count">{incompleteCount}</span></button>
+              </div>
             </div>
           ) : null}
         </div>

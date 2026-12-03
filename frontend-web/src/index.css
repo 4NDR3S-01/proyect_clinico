@@ -55,7 +55,7 @@
 .admin-header-menu { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: var(--ds-radius-md); color: var(--ds-text-secondary); }
 @media (min-width: 1024px) { .admin-header-menu { display: none; } }
 .admin-header-menu:hover { color: var(--ds-action-primary); background: var(--ds-blue-50); }
-.admin-header-context { min-width: 68px; flex-shrink: 10000; } /* Etapa 7: el título cede espacio primero (como en la línea base); las acciones solo se recortan cuando el título llega a su mínimo. En px: con texto al 200 % un mínimo en rem desbordaba la cabecera */
+.admin-header-context { flex: 1 1 0; min-width: 68px; } /* Etapa 7: base 0 = el título solo ocupa el espacio que dejan las acciones y cede primero (como en la línea base); las acciones se recortan solo cuando el título llega a su mínimo. En px: con texto al 200 % un mínimo en rem desbordaba la cabecera */
 .admin-header-section { overflow: hidden; color: var(--ds-text-meta); font-size: var(--ds-text-xs); font-weight: var(--ds-weight-semibold); line-height: 1.2; text-overflow: ellipsis; } /* Etapa 7: con texto al 200 % una palabra larga no sobresale hacia el buscador */
 .admin-header-title { overflow: hidden; color: var(--ds-text-primary); font-size: var(--ds-text-base); font-weight: var(--ds-weight-bold); letter-spacing: var(--ds-tracking-tight); line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
 @media (min-width: 640px) { .admin-header-title { font-size: var(--ds-text-lg); } }
