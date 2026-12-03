@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\AgendaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Rules\HorarioDeAtencion;
 
 class AgendaController extends Controller
 {
@@ -111,6 +112,7 @@ class AgendaController extends Controller
             'fecha' => [
                 'required',
                 'date',
+                new HorarioDeAtencion(),
             ],
             'hora_inicio' => [
                 'required',
@@ -288,6 +290,12 @@ class AgendaController extends Controller
             return response()->json([
                 'message' => 'Ese horario ya se encuentra ocupado.',
             ], 409);
+        }
+        
+        if ($resultado['estado'] === 'fuera_de_horario') {
+            return response()->json([
+                'message' => $resultado['motivo'],
+            ], 422);
         }
 
         return response()->json([

@@ -9,6 +9,7 @@ use Carbon\Carbon;
 use Closure;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use App\Rules\HorarioDeAtencion;
 
 class AgendaService
 {
@@ -449,6 +450,18 @@ class AgendaService
                         'estado' => 'hora_invalida',
                         'registro' => $registro,
                     ];
+                }
+                
+                if ($cambiaHorario && $registro->tipo === 'cita_medica') {
+                    $motivo = HorarioDeAtencion::verificar($fecha, $horaInicio, $horaFin);
+
+                    if ($motivo) {
+                        return [
+                            'estado' => 'fuera_de_horario',
+                            'registro' => $registro,
+                            'motivo' => $motivo,
+                        ];
+                    }
                 }
 
                 if (
