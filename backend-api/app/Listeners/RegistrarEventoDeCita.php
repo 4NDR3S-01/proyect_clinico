@@ -7,7 +7,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Consumidor 2 (asíncrono, por cola): deja cada evento en la bitácora
+ * Consumidor 1 (asíncrono, por cola): deja cada evento en la bitácora
  * storage/logs/eventos.log.
  *
  * Va a la cola (QUEUE_CONNECTION=database, tabla jobs) y lo procesa un worker

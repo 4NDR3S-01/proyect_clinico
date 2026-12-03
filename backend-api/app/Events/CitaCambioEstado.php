@@ -31,26 +31,42 @@ class CitaCambioEstado
 
     public function __construct(
         public readonly string $eventoId,
+        public readonly string $correlationId,
         public readonly string $tipo,
         public readonly string $citaId,
         public readonly string $pacienteId,
         public readonly ?string $pacienteNombre,
         public readonly string $estado,
+        public readonly ?string $estadoAnterior,
+        public readonly string $actor,
         public readonly ?string $fecha,
         public readonly ?string $horaInicio,
         public readonly string $instancia,
         public readonly string $ocurridoEn,
     ) {}
 
-    public static function desdeCita(Agenda $cita, string $tipo): self
-    {
+    /**
+     * @param  string|null  $estadoAnterior  Estado antes del cambio (null si la cita es nueva).
+     * @param  string  $actor  Rol de quien hizo el cambio: doctora, asistente, paciente o sistema.
+     */
+    public static function desdeCita(
+        Agenda $cita,
+        string $tipo,
+        ?string $estadoAnterior = null,
+        string $actor = 'sistema',
+    ): self {
         return new self(
             eventoId: (string) Str::uuid(),
+            // Identifica la petición que originó el evento. Si el cliente envía
+            // el header X-Correlation-ID se usa ese valor; si no, se genera uno.
+            correlationId: (string) (request()?->header('X-Correlation-ID') ?: Str::uuid()),
             tipo: $tipo,
             citaId: (string) $cita->id,
             pacienteId: (string) $cita->paciente_id,
             pacienteNombre: $cita->paciente?->nombres,
             estado: (string) $cita->estado,
+            estadoAnterior: $estadoAnterior,
+            actor: $actor,
             fecha: $cita->fecha?->format('Y-m-d'),
             horaInicio: $cita->hora_inicio ? substr((string) $cita->hora_inicio, 0, 5) : null,
             instancia: (string) config('app.instancia'),
@@ -58,16 +74,19 @@ class CitaCambioEstado
         );
     }
 
-    /** Representación pública del evento (lo que viaja por el WebSocket y a la bitácora). */
+    /** Contrato público del evento: lo que reciben los consumidores y queda en la bitácora. */
     public function aArreglo(): array
     {
         return [
             'evento_id' => $this->eventoId,
+            'correlation_id' => $this->correlationId,
             'tipo' => $this->tipo,
             'cita_id' => $this->citaId,
             'paciente_id' => $this->pacienteId,
             'paciente_nombre' => $this->pacienteNombre,
+            'estado_anterior' => $this->estadoAnterior,
             'estado' => $this->estado,
+            'actor' => $this->actor,
             'fecha' => $this->fecha,
             'hora_inicio' => $this->horaInicio,
             'instancia' => $this->instancia,

@@ -128,6 +128,11 @@ Route::middleware('auth:sanctum','role:paciente')->prefix('paciente')->group(fun
 
     Route::get('/mi-perfil', [PacienteController::class, 'miPerfil']);
 
+    // Notificaciones que deja el consumidor del evento CitaCambioEstado
+    Route::get('/notificaciones', [NotificacionController::class, 'misNotificaciones']);
+
+    Route::put('/notificaciones/{id}/leida', [NotificacionController::class, 'marcarLeida']);
+
 });
 
 // Historiales clínicos
