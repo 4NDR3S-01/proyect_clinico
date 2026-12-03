@@ -26,18 +26,21 @@ class EvidenciaClinicaController extends Controller
     public function index(
         Request $request
     ): JsonResponse {
-        $evidencias = $this
-            ->evidenciaClinicaService
-            ->listar(
-                $request->only([
-                    'paciente_id',
-                    'tipo',
-                ])
-            );
-
-        return response()->json([
-            'data' => $evidencias,
+        $filtros = $request->validate([
+            'paciente_id' => ['nullable', 'uuid'],
+            'tipo' => ['nullable', 'in:caso_clinico,rx,documento'],
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
+
+        return response()->json(
+            $this
+                ->evidenciaClinicaService
+                ->listar(
+                    $filtros,
+                    $this->porPagina($request)
+                )
+        );
     }
 
     public function porPaciente(

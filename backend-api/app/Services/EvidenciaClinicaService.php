@@ -9,6 +9,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class EvidenciaClinicaService
 {
@@ -40,8 +41,10 @@ class EvidenciaClinicaService
         );
     }
 
-    public function listar(array $filtros)
-    {
+    public function listar(
+        array $filtros,
+        int $porPagina = 20
+    ): LengthAwarePaginator {
         $query = EvidenciaClinica::query()
             ->with(['paciente', 'subidoPor'])
             ->orderBy('fecha', 'desc');
@@ -60,7 +63,7 @@ class EvidenciaClinicaService
             );
         }
 
-        return $query->get();
+        return $query->paginate($porPagina);
     }
 
     public function obtenerPorPaciente(

@@ -9,16 +9,44 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class ActividadService
 {
-    public function listar(array $filtros)
+    /**
+     * Lista paginada de actividades con el total de precios de TODO el filtro
+     * (no solo de la página actual).
+     *
+     * @return array{paginas: LengthAwarePaginator, total_precio: string}
+     */
+    public function listar(
+        array $filtros,
+        int $porPagina = 20
+    ): array {
+        $query = $this->consultaFiltrada($filtros);
+
+        $totalPrecio = number_format(
+            (float) (clone $query)->sum('precio'),
+            2,
+            '.',
+            ''
+        );
+
+        return [
+            'paginas' => $query
+                ->with([
+                    'paciente',
+                    'agenda',
+                ])
+                ->orderBy('fecha', 'desc')
+                ->paginate($porPagina),
+            'total_precio' => $totalPrecio,
+        ];
+    }
+
+    private function consultaFiltrada(array $filtros)
     {
-        $query = Actividad::query()
-            ->with([
-                'paciente',
-                'agenda',
-            ]);
+        $query = Actividad::query();
 
         if (!empty($filtros['fecha'])) {
             $query->whereDate(
@@ -74,9 +102,7 @@ class ActividadService
             );
         }
 
-        return $query
-            ->orderBy('fecha', 'desc')
-            ->get();
+        return $query;
     }
 
     public function obtenerPorId(

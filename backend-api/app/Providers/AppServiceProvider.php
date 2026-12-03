@@ -16,6 +16,9 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use App\Listeners\NotificarDoctoraSolicitudDeCita;
+use App\Models\Actividad;
+use App\Models\Egreso;
+use App\Observers\CajaObserver;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -56,6 +59,11 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(CitaCambioEstado::class, RegistrarEventoDeCita::class);
         Event::listen(CitaCambioEstado::class, NotificarPacienteCambioDeCita::class);
         Event::listen(CitaCambioEstado::class, NotificarDoctoraSolicitudDeCita::class);
+        
+        // Cierres de caja: recalcula si se corrige una actividad o un egreso del pasado.
+        Actividad::observe(CajaObserver::class);
+        Egreso::observe(CajaObserver::class);
+
 
         RateLimiter::for('password-forgot', function (Request $request): array {
             $email = $request->input('email');

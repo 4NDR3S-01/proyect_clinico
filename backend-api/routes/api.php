@@ -7,28 +7,22 @@ use App\Http\Controllers\Api\Auth\AuthController;
 use App\Http\Controllers\Api\Auth\PasswordController;
 
 use App\Http\Controllers\Api\Usuario\UsuarioController;
-use App\Http\Controllers\Api\Usuario\RolController;
 
 use App\Http\Controllers\Api\Paciente\PacienteController;
 
 use App\Http\Controllers\Api\Clinica\HistorialClinicoController;
-
 use App\Http\Controllers\Api\Clinica\OdontogramaController;
-use App\Http\Controllers\Api\Clinica\RadiografiaController;
-
-use App\Http\Controllers\Api\Inventario\InsumoController;
-use App\Http\Controllers\Api\Inventario\MovimientoInventarioController;
+use App\Http\Controllers\Api\Clinica\EvidenciaClinicaController;
 
 use App\Http\Controllers\Api\Reporte\ReporteController;
+use App\Http\Controllers\Api\Reporte\EgresoController;
+
 use App\Http\Controllers\Api\Notificacion\NotificacionController;
+use App\Http\Controllers\Api\Notificacion\NotificacionClinicaController;
 
 use App\Http\Controllers\Api\Actividad\ActividadController;
 
 use App\Http\Controllers\Api\Agenda\AgendaController;
-
-use App\Http\Controllers\Api\Clinica\EvidenciaClinicaController;
-
-use App\Http\Controllers\Api\Reporte\EgresoController;
 
 use App\Http\Controllers\Api\Configuracion\AuditoriaController;
 
@@ -36,10 +30,6 @@ use App\Http\Controllers\Api\Servicio\CategoriaServicioController;
 use App\Http\Controllers\Api\Servicio\ServicioConsultorioController;
 
 use App\Http\Controllers\Api\Sistema\SaludController;
-
-use App\Http\Controllers\Api\Notificacion\NotificacionClinicaController;
-
-
 
 
 // Estado de la instancia (usado por el balanceador y las pruebas de fallo)
@@ -66,7 +56,6 @@ Route::prefix('auth')->group(function () {
     Route::post('/resend-verification-code', [AuthController::class, 'resendVerificationCode'])
         ->middleware('throttle:resend-verification');
 
-    
     Route::post('/forgot-password', [PasswordController::class, 'forgotPassword'])
         ->middleware('throttle:password-forgot');
 
@@ -121,7 +110,7 @@ Route::middleware('auth:sanctum')->prefix('perfil')->group(function () {
 });
 
 // Pacientes
-Route::middleware('auth:sanctum','role:doctora,asistente')->prefix('pacientes')->group(function () {
+Route::middleware('auth:sanctum', 'role:doctora,asistente')->prefix('pacientes')->group(function () {
     Route::get('/', [PacienteController::class, 'index']);
     Route::get('/{id}', [PacienteController::class, 'show']);
     Route::post('/', [PacienteController::class, 'store']);
@@ -129,7 +118,7 @@ Route::middleware('auth:sanctum','role:doctora,asistente')->prefix('pacientes')-
 });
 
 // Perfil del paciente
-Route::middleware('auth:sanctum','role:paciente')->prefix('paciente')->group(function () {
+Route::middleware('auth:sanctum', 'role:paciente')->prefix('paciente')->group(function () {
 
     Route::get('/mi-perfil', [PacienteController::class, 'miPerfil']);
 
@@ -167,7 +156,7 @@ Route::middleware('auth:sanctum', 'role:paciente')->prefix('paciente')->group(fu
 
     Route::get('/mi-historial', [HistorialClinicoController::class, 'miHistorial']);
 
-    // Radiografías y documentos del propio paciente (app móvil)
+    // Fotos, radiografías y documentos del propio paciente (app móvil)
     Route::get('/mis-evidencias', [EvidenciaClinicaController::class, 'misEvidencias']);
 
     Route::post('/mis-evidencias', [EvidenciaClinicaController::class, 'subirMia']);
@@ -246,6 +235,8 @@ Route::middleware('auth:sanctum', 'role:doctora')->prefix('reportes')->group(fun
 
     Route::get('/dashboard', [ReporteController::class, 'dashboard']);
 
+    Route::get('/cierres', [ReporteController::class, 'cierres']);
+
 });
 
 // Categorías de servicios
@@ -312,7 +303,7 @@ Route::prefix('servicios-consultorio')->group(function () {
 });
 
 
-
+// Actividades
 Route::prefix('actividades')->group(function () {
 
     // Doctora y asistente pueden consultar
@@ -358,26 +349,32 @@ Route::prefix('agenda')->group(function () {
     });
 
 
-    // Doctora
-    Route::middleware('auth:sanctum', 'role:doctora')->group(function () {
+    // Doctora y asistente: gestión de citas
+    Route::middleware('auth:sanctum', 'role:doctora,asistente')->group(function () {
 
         Route::get('/', [AgendaController::class, 'index']);
-
-        Route::post('/personal', [AgendaController::class, 'crearPersonal']);
 
         Route::post('/cita-medica', [AgendaController::class, 'crearCitaMedica']);
 
         Route::put('/solicitud/{id}/programar', [AgendaController::class, 'programarSolicitud']);
 
-        Route::put('/{id}/datos-clinicos', [AgendaController::class, 'registrarDatosClinicos']);
-
         Route::put('/{id}/cancelar', [AgendaController::class, 'cancelarCita']);
-
-        Route::put('/{id}/completar', [AgendaController::class, 'completarCita']);
 
         Route::get('/{id}', [AgendaController::class, 'show']);
 
         Route::put('/{id}', [AgendaController::class, 'update']);
+
+    });
+
+
+    // Solo doctora: eventos personales, datos clínicos, completar (caja) y eliminar
+    Route::middleware('auth:sanctum', 'role:doctora')->group(function () {
+
+        Route::post('/personal', [AgendaController::class, 'crearPersonal']);
+
+        Route::put('/{id}/datos-clinicos', [AgendaController::class, 'registrarDatosClinicos']);
+
+        Route::put('/{id}/completar', [AgendaController::class, 'completarCita']);
 
         Route::delete('/{id}', [AgendaController::class, 'destroy']);
 
@@ -385,7 +382,7 @@ Route::prefix('agenda')->group(function () {
 
 });
 
-//Caja
+// Caja
 Route::prefix('egresos')->group(function () {
 
     Route::middleware('auth:sanctum', 'role:doctora')->group(function () {
@@ -406,7 +403,7 @@ Route::prefix('egresos')->group(function () {
 
 });
 
-//acciones y sesiones
+// Acciones y sesiones
 Route::middleware('auth:sanctum', 'role:doctora')->prefix('configuracion')->group(function () {
 
     Route::get('/acciones', [AuditoriaController::class, 'acciones']);
@@ -421,13 +418,11 @@ Route::middleware('auth:sanctum', 'role:doctora')->prefix('configuracion')->grou
 });
 
 
-// Notificaciones de la doctora (solicitudes de cita de los pacientes)
-Route::middleware('auth:sanctum', 'role:doctora')->prefix('notificaciones')->group(function () {
+// Notificaciones de la clínica (solicitudes de cita de los pacientes)
+Route::middleware('auth:sanctum', 'role:doctora,asistente')->prefix('notificaciones')->group(function () {
 
     Route::get('/', [NotificacionClinicaController::class, 'index']);
 
     Route::put('/{id}/leida', [NotificacionClinicaController::class, 'marcarLeida']);
 
 });
-
-
