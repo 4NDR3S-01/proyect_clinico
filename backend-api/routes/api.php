@@ -58,10 +58,13 @@ Route::prefix('auth')->group(function () {
     Route::post('/register-paciente', [AuthController::class, 'registerPaciente'])
         ->middleware('throttle:auth-register');
 
-    Route::post('/verify-email', [AuthController::class, 'verifyEmail']);
+    Route::post('/verify-email', [AuthController::class, 'verifyEmail'])
+        ->middleware('throttle:verify-email');
 
-    Route::post('/resend-verification-code', [AuthController::class, 'resendVerificationCode']);
+    Route::post('/resend-verification-code', [AuthController::class, 'resendVerificationCode'])
+        ->middleware('throttle:resend-verification');
 
+    
     Route::post('/forgot-password', [PasswordController::class, 'forgotPassword'])
         ->middleware('throttle:password-forgot');
 

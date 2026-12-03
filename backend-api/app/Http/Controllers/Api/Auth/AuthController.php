@@ -8,6 +8,7 @@ use App\Services\AuthService;
 use App\Services\EmailVerificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class AuthController extends Controller
 {
@@ -83,12 +84,28 @@ class AuthController extends Controller
 
         $user = $resultado['user'];
 
-        $this
-            ->emailVerificationService
-            ->enviarCodigo($user);
+        // La cuenta ya existe: si el correo falla, no se responde error,
+        // se avisa para que el paciente use "reenviar código".
+        $codigoEnviado = true;
+
+        try {
+            $this
+                ->emailVerificationService
+                ->enviarCodigo($user);
+        } catch (\Throwable $e) {
+            $codigoEnviado = false;
+
+            Log::warning('registro_sin_codigo_enviado', [
+                'user_id' => $user->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
 
         return response()->json([
-            'message' => 'Cuenta creada correctamente. Revisa tu correo para verificarla.',
+            'message' => $codigoEnviado
+                ? 'Cuenta creada correctamente. Revisa tu correo para verificarla.'
+                : 'Cuenta creada, pero no se pudo enviar el código. Usa la opción "Reenviar código".',
+            'codigo_enviado' => $codigoEnviado,
             'requires_verification' => true,
             'email' => $user->email,
             'user' => [
