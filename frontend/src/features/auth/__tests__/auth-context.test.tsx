@@ -103,7 +103,7 @@ describe('AuthProvider', () => {
   });
 
   test('registration stays anonymous until the code is verified', async () => {
-    (authService.registerPatient as jest.Mock).mockResolvedValue('ana@example.com');
+    (authService.registerPatient as jest.Mock).mockResolvedValue({ email: 'ana@example.com', codeSent: true });
     (authService.verifyEmail as jest.Mock).mockResolvedValue({ accessToken: 'verified-token', tokenType: 'Bearer', user });
     render(<AuthProvider><Probe /></AuthProvider>);
     await waitFor(() => expect(screen.getByTestId('status').props.children).toBe('anonymous'));

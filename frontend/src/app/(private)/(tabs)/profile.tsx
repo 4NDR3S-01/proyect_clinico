@@ -1,5 +1,6 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import * as ImagePicker from "expo-image-picker";
+import { router } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { confirmAction } from "@/components/ui/confirm-action";
@@ -73,8 +74,6 @@ export default function Profile() {
     const current = fileSession();
     let uri: string | undefined;
     try {
-      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!permission.granted) { setFeedback("Se necesita permiso para seleccionar una foto."); return; }
       if (!current()) return;
       const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 0.8 });
       if (result.canceled) return;
@@ -210,6 +209,7 @@ export default function Profile() {
         />
       ) : null}
       {mutationBlocked ? <Button title="Actualizar perfil" icon="refresh" onPress={() => void refreshProfile()} /> : null}
+      <Button title="Cambiar contraseña" icon="lock-outline" variant="secondary" onPress={() => router.push("/(private)/change-password")} />
       <Button
         title="Cerrar sesión"
         icon="logout"

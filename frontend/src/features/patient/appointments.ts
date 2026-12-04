@@ -70,30 +70,17 @@ export const cancelAppointment = async (id: string): Promise<string> => {
   changed(id);
   return message;
 };
-export const rescheduleAppointment = async (
-  id: string,
-  reason?: string,
-): Promise<string> => {
-  if ((reason?.trim().length ?? 0) > 255) throw new Error('El motivo no puede superar 255 caracteres.');
-  const message = messageOf(
-    await apiRequest(
-      `/agenda/mis-citas/${encodeURIComponent(id)}/reprogramar`,
-      { method: "PUT", body: reason?.trim() ? { motivo: reason.trim() } : {} },
-    ),
-  );
-  changed(id);
-  return message;
-};
-/** La cita se puede cancelar o reprogramar mientras no haya comenzado. */
+const cancellationWindowMs = 24 * 60 * 60 * 1000;
+
 export const canChangeAppointment = (item: Appointment, now = new Date()) => {
   if (item.status !== "pendiente" && item.status !== "programada")
     return false;
   if (!item.date && !item.startTime) return item.status === "pendiente";
   const start = clinicAppointmentStart(item.date, item.startTime);
-  return start !== null && start > now;
+  if (!start) return false;
+  const remaining = start.getTime() - now.getTime();
+  return item.status === "programada" ? remaining >= cancellationWindowMs : remaining > 0;
 };
-export const canRescheduleAppointment = (item: Appointment, now = new Date()) =>
-  item.status === 'programada' && canChangeAppointment(item, now);
 export const requestAppointment = async (): Promise<string> => {
   const r = asRecord(
     await apiRequest("/agenda/solicitar-cita", { method: "POST" }),

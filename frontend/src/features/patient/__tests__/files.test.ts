@@ -6,7 +6,7 @@ import * as uploadHelpers from '../file-upload';
 import { cleanupSession } from '@/features/auth/session-cleanup';
 import { uploadProfilePhoto } from '../profile';
 
-jest.mock('@/api/client', () => ({ apiRequest: jest.fn(), authenticatedImageSource: jest.fn() }));
+jest.mock('@/api/client', () => ({ apiRequest: jest.fn() }));
 const file = { uri: 'file:///cache/a.pdf', mimeType: 'application/pdf', fileName: 'a.pdf', size: 1024 };
 test('accepts only image and PDF formats up to 20 MB and 1000 description characters', () => {
   expect(validateClinicalFile(file, 'x'.repeat(1000))).toBeNull();

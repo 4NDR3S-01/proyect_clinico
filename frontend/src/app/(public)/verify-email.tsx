@@ -6,12 +6,13 @@ import { useAuth } from '@/features/auth/auth-context';
 import { resendVerificationCode } from '@/features/auth/service';
 
 export default function VerifyEmail() {
-  const { email: emailParam } = useLocalSearchParams<{ email?: string }>();
+  const { email: emailParam, deliveryFailed } = useLocalSearchParams<{ email?: string; deliveryFailed?: string }>();
   const email = typeof emailParam === 'string' ? emailParam : '';
   const { verifyEmail } = useAuth();
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [showDeliveryError, setShowDeliveryError] = useState(deliveryFailed === '1');
   const submitLock = useRef(false);
   const [busy, setBusy] = useState(false);
 
@@ -41,6 +42,7 @@ export default function VerifyEmail() {
     setMessage('');
     try {
       setMessage(await resendVerificationCode(email));
+      setShowDeliveryError(false);
     } catch (reason) {
       setError(apiErrorMessage(reason, 'No se pudo reenviar el código.'));
     } finally {
@@ -51,7 +53,8 @@ export default function VerifyEmail() {
 
   return (
     <Screen variant="auth">
-      <AppHeader title="Verificar correo" subtitle={`Ingresa el código enviado a ${email || 'tu correo'}.`} onBack={() => router.back()} />
+      <AppHeader title="Verificar correo" subtitle={`Usa el código de verificación para ${email || 'tu correo'}.`} onBack={() => router.back()} />
+      {showDeliveryError ? <Notice tone="info">Tu cuenta se creó. Usa «Reenviar código» para solicitar el correo de verificación.</Notice> : null}
       {message ? <Notice tone="success">{message}</Notice> : null}
       {error ? <Notice tone="error">{error}</Notice> : null}
       <Card>

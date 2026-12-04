@@ -44,7 +44,8 @@ export const uploadProfilePhoto = async (
   if (!current()) throw new Error('La sesión cambió. Vuelve a seleccionar la foto.');
   const form = new FormData();
   appendUpload(form, 'foto', upload);
-  return asString(asRecord(await apiRequest("/perfil/foto", { method: "POST", body: form }), 'La respuesta'), 'message');
+  const response = await apiRequest("/perfil/foto", { method: "POST", body: form, timeoutMs: 60000 });
+  return asString(asRecord(response, 'La respuesta'), 'message');
 };
 export const deleteProfilePhoto = async () => {
   return asString(asRecord(await apiRequest("/perfil/foto", { method: "DELETE" }), 'La respuesta'), 'message');

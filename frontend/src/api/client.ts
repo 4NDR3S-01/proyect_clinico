@@ -25,19 +25,6 @@ export const setUnauthorizedHandler = (
   unauthorizedHandler = handler;
 };
 
-export const authenticatedImageSource = (url: string) => {
-  const resource = new URL(url);
-  const base = new URL(getApiBaseUrl());
-  if (resource.origin !== base.origin || resource.username || resource.password)
-    throw new Error("La imagen no pertenece al servidor configurado.");
-  const token = accessTokenProvider();
-  if (!token) throw new Error("No hay una sesión activa.");
-  return {
-    uri: resource.toString(),
-    headers: { Authorization: `Bearer ${token}` },
-  };
-};
-
 const parseJsonText = (text: string): unknown => {
   if (!text) return undefined;
   try {

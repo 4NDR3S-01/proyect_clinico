@@ -2,8 +2,10 @@ import { Redirect, Stack, type Href } from "expo-router";
 import { ReminderSync } from "@/components/reminder-sync";
 import { SessionRestoration } from "@/components/session-restoration";
 import { useAuth } from "@/features/auth/auth-context";
+import { useReducedMotionPreference } from "@/hooks/use-reduced-motion";
 export default function PrivateLayout() {
   const { status, user } = useAuth();
+  const reducedMotion = useReducedMotionPreference();
   if (status === "restoring")
     return (
       <SessionRestoration />
@@ -13,7 +15,7 @@ export default function PrivateLayout() {
   return (
     <SessionScope key={user?.id}>
       <ReminderSync />
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack screenOptions={{ headerShown: false, animation: reducedMotion ? "none" : "fade" }} />
     </SessionScope>
   );
 }

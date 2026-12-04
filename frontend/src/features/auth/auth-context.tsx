@@ -13,7 +13,7 @@ import { setAccessTokenProvider, setUnauthorizedHandler } from '@/api/client';
 import { ApiError, NetworkError } from '@/api/errors';
 import { cleanupSession } from './session-cleanup';
 
-import { getCurrentUser, login, logoutRemote, registerPatient, verifyEmail as verifyEmailRemote } from './service';
+import { getCurrentUser, login, logoutRemote, registerPatient, verifyEmail as verifyEmailRemote, type RegistrationResult } from './service';
 import { clearAccessToken, loadAccessToken, saveAccessToken } from './session-storage';
 import type { AuthSession, PatientUser, RegisterPatientInput } from './types';
 
@@ -23,7 +23,7 @@ type AuthContextValue = {
   status: AuthStatus;
   user: PatientUser | null;
   signIn: (username: string, password: string) => Promise<void>;
-  signUp: (input: RegisterPatientInput) => Promise<string>;
+  signUp: (input: RegisterPatientInput) => Promise<RegistrationResult>;
   verifyEmail: (email: string, code: string) => Promise<void>;
   signOut: () => Promise<void>;
   restoreError: string;

@@ -53,7 +53,7 @@ export default function Home() {
       <View style={styles.header}>
         <MaterialCommunityIcons name="tooth-outline" size={36} color="#29A5D7" />
         <Text style={styles.brand}>Portal del paciente</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Ver recordatorios de citas" onPress={() => setShowReminders(true)} style={styles.headerButton}><MaterialCommunityIcons name="bell-outline" size={26} color={palette.textMuted} /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Ver notificaciones" onPress={() => router.push("/(private)/notifications")} style={styles.headerButton}><MaterialCommunityIcons name="bell-outline" size={26} color={palette.textMuted} /></Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="Ver mi perfil" onPress={() => visit("profile")} style={[styles.headerButton, styles.avatar]}><MaterialCommunityIcons name="account-outline" size={28} color={palette.navy} /></Pressable>
       </View>
       <View style={styles.greeting}><Text style={styles.greetingTitle}>{user?.name ? `Hola, ${user.name}` : "Hola"}</Text><Text style={styles.subtitle}>Bienvenido a tu portal del paciente</Text></View>
@@ -71,12 +71,12 @@ export default function Home() {
           <Button title={pending ? "Ver mi solicitud" : "Solicitar una cita"} icon="chevron-right" onPress={() => visit("appointments")} />
         </>}
       </View>
-      <View style={styles.grid}>{actions.map((action) => <Pressable key={action.route} accessibilityRole="button" onPress={() => visit(action.route)} style={({ pressed }) => [styles.action, (width < 350 || fontScale > 1.3) && styles.fullWidth, pressed && styles.pressed]}>
+      <View style={styles.grid}>{actions.map((action) => <Pressable key={action.route} accessibilityRole="button" accessibilityLabel={action.title} accessibilityHint={action.detail} onPress={() => visit(action.route)} style={({ pressed }) => [styles.action, (width < 350 || fontScale > 1.3) && styles.fullWidth, pressed && styles.pressed]}>
         <View style={styles.icon}><MaterialCommunityIcons name={action.icon} size={29} color={palette.primary} /></View>
         <View style={styles.actionTitle}><Text style={[styles.cardTitle, styles.flex]}>{action.title}</Text><MaterialCommunityIcons name="chevron-right" size={23} color={palette.textSoft} /></View>
         <Text style={styles.detail}>{action.detail}</Text>
       </Pressable>)}</View>
-      <View style={styles.sectionHeader}><Text style={[styles.sectionTitle, styles.flex]}>Próximos recordatorios</Text><Pressable accessibilityRole="button" onPress={() => setShowReminders(true)} style={styles.allButton}><Text style={styles.link}>Ver todos</Text><MaterialCommunityIcons name="chevron-right" size={20} color={palette.primary} /></Pressable></View>
+      <View style={styles.sectionHeader}><Text style={[styles.sectionTitle, styles.flex]}>Próximos recordatorios</Text><Pressable accessibilityRole="button" accessibilityLabel="Ver todos los recordatorios" onPress={() => setShowReminders(true)} style={styles.allButton}><Text style={styles.link}>Ver todos</Text><MaterialCommunityIcons name="chevron-right" size={20} color={palette.primary} /></Pressable></View>
       {available && next ? reminder(next) : <View style={styles.reminder}><MaterialCommunityIcons name="calendar-blank-outline" size={28} color={palette.primary} /><Text style={[styles.detail, styles.flex]}>{loading ? "Consultando tus citas…" : error ? "Los recordatorios no están disponibles. Reintenta la consulta." : "No tienes citas próximas para recordar."}</Text></View>}
       <Modal visible={Boolean(selected) || showReminders} transparent animationType={reducedMotion ? "none" : "fade"} onRequestClose={() => { setSelected(null); setShowReminders(false); }}>
         <View style={styles.backdrop}><View accessibilityViewIsModal style={styles.modal}><ScrollView contentContainerStyle={styles.modalContent}>

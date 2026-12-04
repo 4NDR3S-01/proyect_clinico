@@ -41,8 +41,11 @@ export default function Register() {
     setBusy(true);
     setError("");
     try {
-      const email = await signUp({ ...form, email: form.email.trim().toLowerCase() });
-      router.replace({ pathname: '/(public)/verify-email', params: { email } });
+      const { email, codeSent } = await signUp({ ...form, email: form.email.trim().toLowerCase() });
+      router.replace({
+        pathname: '/(public)/verify-email',
+        params: codeSent === false ? { email, deliveryFailed: '1' } : { email },
+      });
     } catch (reason) {
       setError(
         apiErrorMessage(reason, "No se pudo completar el registro."),

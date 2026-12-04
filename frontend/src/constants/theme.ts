@@ -63,38 +63,3 @@ export const elevation =
       shadowOffset: { width: 0, height: 5 },
     },
   }) ?? {};
-
-// Compatibility for unused Expo starter components.
-export const Colors = {
-  light: {
-    text: palette.text,
-    background: palette.canvas,
-    backgroundElement: palette.surface,
-    backgroundSelected: palette.primarySoft,
-    textSecondary: palette.textMuted,
-  },
-  dark: {
-    text: "#FFFFFF",
-    background: "#101828",
-    backgroundElement: "#1D2939",
-    backgroundSelected: "#344054",
-    textSecondary: "#D0D5DD",
-  },
-} as const;
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
-export const Spacing = {
-  half: 2,
-  one: 4,
-  two: 8,
-  three: 16,
-  four: 24,
-  five: 32,
-  six: 64,
-} as const;
-export const MaxContentWidth = 800;
-export const Fonts = {
-  sans: "system",
-  serif: "serif",
-  rounded: "system",
-  mono: "monospace",
-} as const;

@@ -56,19 +56,19 @@ export default function TabsLayout() {
     >
       <Tabs.Screen
         name="index"
-        options={{ title: "Inicio", tabBarIcon: HomeIcon }}
+        options={{ title: "Inicio", tabBarAccessibilityLabel: "Inicio", tabBarIcon: HomeIcon }}
       />
       <Tabs.Screen
         name="appointments"
-        options={{ title: "Citas", tabBarIcon: EventIcon }}
+        options={{ title: "Citas", tabBarAccessibilityLabel: "Citas", tabBarIcon: EventIcon }}
       />
       <Tabs.Screen
         name="services"
-        options={{ title: "Servicios", tabBarIcon: ServicesIcon }}
+        options={{ title: "Servicios", tabBarAccessibilityLabel: "Servicios", tabBarIcon: ServicesIcon }}
       />
       <Tabs.Screen
         name="profile"
-        options={{ title: "Perfil", tabBarIcon: ProfileIcon }}
+        options={{ title: "Perfil", tabBarAccessibilityLabel: "Perfil", tabBarIcon: ProfileIcon }}
       />
       {/* SDK 58 treats href:null as a redirect. Hide only the tab buttons. */}
       <Tabs.Screen name="history" options={{ tabBarButton: () => null, tabBarItemStyle: { display: 'none' } }} />

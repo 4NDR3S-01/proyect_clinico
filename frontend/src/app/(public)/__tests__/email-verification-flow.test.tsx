@@ -40,10 +40,19 @@ describe('email verification flow', () => {
   });
 
   test('first registration goes to code entry without a session', async () => {
-    (useAuth as jest.Mock).mockReturnValue({ signUp: jest.fn().mockResolvedValue('ana@example.com') });
+    (useAuth as jest.Mock).mockReturnValue({ signUp: jest.fn().mockResolvedValue({ email: 'ana@example.com', codeSent: true }) });
     renderScreen(<Register />);
     fireEvent.press(screen.getByRole('button', { name: 'Registrarme' }));
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith({ pathname: '/(public)/verify-email', params: { email: 'ana@example.com' } }));
+  });
+
+  test('registration with an email delivery failure still reaches verification', async () => {
+    (useAuth as jest.Mock).mockReturnValue({ signUp: jest.fn().mockResolvedValue({ email: 'ana@example.com', codeSent: false }) });
+    renderScreen(<Register />);
+    fireEvent.press(screen.getByRole('button', { name: 'Registrarme' }));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith({
+      pathname: '/(public)/verify-email', params: { email: 'ana@example.com', deliveryFailed: '1' },
+    }));
   });
 
   test('code entry verifies and can resend to the registered email', async () => {

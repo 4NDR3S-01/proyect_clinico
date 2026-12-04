@@ -34,7 +34,7 @@ jest.mock("@/features/patient/appointments", () => ({
   getAppointments: jest.fn(),
   requestAppointment: jest.fn(),
 }));
-jest.mock("@/api/client", () => ({ authenticatedImageSource: jest.fn() }));
+jest.mock("@/api/client", () => ({ apiRequest: jest.fn() }));
 jest.mock("expo-router", () => ({ useFocusEffect: jest.fn(), router: { back: jest.fn() } }));
 jest.mock("expo-image-picker", () => ({
   requestMediaLibraryPermissionsAsync: jest.fn(),

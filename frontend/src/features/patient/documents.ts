@@ -1,5 +1,4 @@
-import { apiRequest, authenticatedImageSource } from "@/api/client";
-import { getApiBaseUrl } from "@/config/env";
+import { apiRequest } from "@/api/client";
 import { appendUpload, prepareUpload, type UploadFile } from './file-upload';
 import { fileSession } from './file-cache';
 import {
@@ -61,12 +60,12 @@ export const getDocuments = async () =>
 
 export const uploadDocument = async (
   file: UploadFile,
-  type: "rx" | "documento",
+  type: DocumentType,
   description?: string,
 ): Promise<string> => {
   const form = new FormData();
   const current = fileSession();
-  if (type !== 'rx' && type !== 'documento') throw new Error('Tipo de archivo no autorizado.');
+  if (!types.has(type)) throw new Error('Tipo de archivo no autorizado.');
   const upload = await prepareUpload(file, description);
   if (!current()) throw new Error('La sesión cambió. Vuelve a seleccionar el archivo.');
   form.append("tipo", type);
@@ -95,12 +94,6 @@ export const downloadDocument = (id: string): Promise<Uint8Array> =>
       return bytes;
     },
   });
-
-/** Fuente con el token de sesión para mostrar la imagen desde el servidor de archivos. */
-export const documentImageSource = (id: string) =>
-  authenticatedImageSource(
-    `${getApiBaseUrl()}/paciente/mis-evidencias/${encodeURIComponent(id)}/archivo`,
-  );
 
 export const formatFileSize = (bytes: number) =>
   bytes < 1024 * 1024

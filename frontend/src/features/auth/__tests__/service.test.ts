@@ -8,6 +8,7 @@ import {
   resendVerificationCode,
   requestPasswordReset,
   resetPassword,
+  changePassword,
 } from '../service';
 
 jest.mock('@/api/client', () => ({ apiRequest: jest.fn() }));
@@ -61,10 +62,19 @@ describe('authentication service', () => {
       email: 'ana@example.com',
     });
 
-    await expect(registerPatient(input)).resolves.toBe('ana@example.com');
+    await expect(registerPatient(input)).resolves.toEqual({ email: 'ana@example.com', codeSent: null });
     expect(apiRequest).toHaveBeenCalledWith('/auth/register-paciente', {
       method: 'POST',
       body: input,
+    });
+  });
+
+  test('changes the current password with the authenticated PUT contract', async () => {
+    (apiRequest as jest.Mock).mockResolvedValue({ message: 'Contraseña cambiada correctamente.' });
+    await expect(changePassword('actual123', 'nueva123', 'nueva123')).resolves.toBe('Contraseña cambiada correctamente.');
+    expect(apiRequest).toHaveBeenCalledWith('/perfil/password', {
+      method: 'PUT',
+      body: { password_actual: 'actual123', password: 'nueva123', password_confirmation: 'nueva123' },
     });
   });
 
