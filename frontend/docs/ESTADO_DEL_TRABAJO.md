@@ -30,7 +30,8 @@
 - C–E. Se ajustaron marca, tipografía, separación, contraste, estados de carga y navegación. El diseño usa el esquema claro en el dispositivo. Las transiciones discretas respetan movimiento reducido. Una lectura de agenda en curso se comparte con recordatorios. La bandeja virtualiza filas y el catálogo precalcula las búsquedas normalizadas.
 - G. Se documentó y repitió PHPUnit con GD y entorno aislado. El resultado actualizado es de 12 errores, 12 fallos y 4 omitidas en 185 pruebas. Ver [hallazgos de Laravel](FASE_2_BACKEND.md).
 - H. APK 1.1.0, código 2, instalada sobre la 1.0.0 con el mismo certificado de pruebas. Se verificaron el acceso y el tema claro con el sistema en modo oscuro. Los detalles y el hash están en [compilación Android](BUILD_ANDROID.md).
-- I. Lint y TypeScript aprobados. 157 pruebas en 29 suites, Expo Doctor 20/20. Auditoría de dependencias de producción con 3 avisos moderados y ninguno alto o crítico. Expo exportó Android, iOS y Web.
+- I. Lint y TypeScript aprobados. 157 pruebas en 29 suites, Expo Doctor 20/20. Auditoría de dependencias de producción con 3 avisos moderados y ninguno alto o crítico. Expo exportó Android, iOS y Web. `git diff --check` pasó.
+- J. Cambios de la APK 1.1.0 publicados en `origin/frontend` en `ad8b5ecb8d989bf3521cd5bce7127ee0c6e60331`. GitHub confirmó a `andriw4452R` como autor y committer. Se restauró `jerenyvera09` como cuenta activa de GitHub CLI. `master` y `backend` conservaron sus referencias.
 
 ### Mediciones Android
 
