@@ -3,19 +3,19 @@ import { Platform } from "react-native";
 export const palette = {
   navy: "#102A43",
   navySoft: "#243B53",
-  primary: "#1673E6",
-  primaryPressed: "#0C5FC5",
+  primary: "#155FAF",
+  primaryPressed: "#104D92",
   primarySoft: "#E8F2FF",
   teal: "#0E9F8A",
   tealSoft: "#E5F7F3",
-  canvas: "#F4F8FC",
+  canvas: "#F4F7FB",
   surface: "#FFFFFF",
   surfaceMuted: "#F8FAFD",
   border: "#D7E2EE",
   borderStrong: "#B8C8DA",
   text: "#102A43",
   textMuted: "#5D7188",
-  textSoft: "#7B8DA2",
+  textSoft: "#657B92",
   success: "#087A63",
   successSoft: "#E5F7F3",
   warning: "#946200",
@@ -55,7 +55,7 @@ export const type = {
 export const control = { minHeight: 50, icon: 22, touch: 44 } as const;
 export const elevation =
   Platform.select({
-    android: { elevation: 2 },
+    android: { elevation: 1 },
     default: {
       shadowColor: "#102A43",
       shadowOpacity: 0.07,

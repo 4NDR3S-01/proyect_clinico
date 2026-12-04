@@ -81,7 +81,7 @@ export default function Login() {
           onPress={() => router.push("/(public)/register" as Href)}
         />
         <TextLink
-          title="Olvidé mi contraseña"
+          title="Recuperar acceso"
           icon="lock-question"
           onPress={() => router.push("/(public)/forgot-password" as Href)}
         />

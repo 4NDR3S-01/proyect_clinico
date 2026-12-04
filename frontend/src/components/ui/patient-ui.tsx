@@ -1,5 +1,6 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import { useState, type ComponentProps, type ReactNode } from "react";
+import { Image } from "expo-image";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -19,6 +20,11 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
+import Animated, {
+  cancelAnimation, useAnimatedStyle, useSharedValue, withRepeat, withTiming,
+} from "react-native-reanimated";
+import { useReducedMotionPreference } from "@/hooks/use-reduced-motion";
+import { Appear } from "./motion";
 import {
   control,
   elevation,
@@ -52,9 +58,10 @@ export function Screen({
 }) {
   const insets = useSafeAreaInsets();
   const paddingBottom = getScreenBottomPadding(variant, insets.bottom);
+  const frame = variant === "auth" ? styles.authContent : styles.pageContent;
   const content = scroll ? (
     <ScrollView
-      contentContainerStyle={[styles.content, { paddingBottom }, contentStyle]}
+      contentContainerStyle={[styles.content, frame, { paddingBottom }, contentStyle]}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
       showsVerticalScrollIndicator={false}
@@ -72,7 +79,7 @@ export function Screen({
     </ScrollView>
   ) : (
     <View
-      style={[styles.content, styles.fill, { paddingBottom }, contentStyle]}
+      style={[styles.content, frame, styles.fill, { paddingBottom }, contentStyle]}
     >
       {children}
     </View>
@@ -81,7 +88,7 @@ export function Screen({
     <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
       <KeyboardAvoidingView
         style={styles.fill}
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         {content}
       </KeyboardAvoidingView>
@@ -97,17 +104,13 @@ export function AuthHeader({
   subtitle: string;
 }) {
   return (
-    <View style={styles.authHeader}>
+    <Appear style={styles.authHeader} slide>
       <View style={styles.brandMark}>
-        <MaterialCommunityIcons
-          name="tooth-outline"
-          size={38}
-          color={palette.primary}
-        />
+        <Image accessible={false} source={require("../../../assets/images/monograma-1024.png")} style={styles.brandImage} contentFit="contain" />
       </View>
-      <Text style={styles.authTitle}>{title}</Text>
+      <Text accessibilityRole="header" style={styles.authTitle}>{title}</Text>
       <Text style={styles.authSubtitle}>{subtitle}</Text>
-    </View>
+    </Appear>
   );
 }
 export function AppHeader({
@@ -137,7 +140,7 @@ export function AppHeader({
         </Pressable>
       ) : null}
       <View style={styles.headerText}>
-        <Text style={styles.pageTitle}>{title}</Text>
+        <Text accessibilityRole="header" style={styles.pageTitle}>{title}</Text>
         {subtitle ? <Text style={styles.pageSubtitle}>{subtitle}</Text> : null}
       </View>
     </View>
@@ -156,10 +159,15 @@ export function Title({
 export function Card({
   children,
   style,
+  entryDelay,
 }: {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
+  entryDelay?: number;
 }) {
+  if (entryDelay !== undefined) {
+    return <Appear slide style={[styles.card, style]} delay={entryDelay}>{children}</Appear>;
+  }
   return <View style={[styles.card, style]}>{children}</View>;
 }
 export function Section({
@@ -196,6 +204,8 @@ export function Field({
   icon,
   rightIcon,
   onRightPress,
+  onFocus,
+  onBlur,
   ...props
 }: TextInputProps & {
   label: string;
@@ -204,10 +214,11 @@ export function Field({
   rightIcon?: IconName;
   onRightPress?: () => void;
 }) {
+  const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
-      <View style={[styles.inputShell, error ? styles.inputError : null]}>
+      <View style={[styles.inputShell, focused && styles.inputFocused, error && styles.inputError]}>
         {icon ? (
           <MaterialCommunityIcons
             name={icon}
@@ -219,8 +230,11 @@ export function Field({
           accessibilityLabel={label}
           accessibilityHint={error}
           placeholderTextColor={palette.textSoft}
+          selectionColor={palette.primary}
           style={styles.input}
           {...props}
+          onFocus={event => { setFocused(true); onFocus?.(event); }}
+          onBlur={event => { setFocused(false); onBlur?.(event); }}
         />
         {rightIcon && onRightPress ? (
           <Pressable
@@ -232,6 +246,7 @@ export function Field({
             }
             hitSlop={8}
             onPress={onRightPress}
+            style={styles.inputAction}
           >
             <MaterialCommunityIcons
               name={rightIcon}
@@ -279,6 +294,7 @@ export function Button({
   icon?: IconName;
 }) {
   const blocked = disabled || loading;
+  const reduced = useReducedMotionPreference();
   return (
     <Pressable
       accessibilityRole="button"
@@ -286,11 +302,12 @@ export function Button({
       accessibilityState={{ disabled: blocked, busy: loading }}
       disabled={blocked}
       onPress={onPress}
+      android_ripple={reduced || blocked ? undefined : { color: variant === "primary" || variant === "danger" ? "#FFFFFF28" : "#155FAF22" }}
       style={({ pressed }) => [
         styles.button,
         styles[`button_${variant}`],
         blocked && styles.buttonDisabled,
-        pressed && !blocked && styles.pressed,
+        pressed && !blocked && styles[`pressed_${variant}`],
       ]}
     >
       {loading ? (
@@ -343,6 +360,7 @@ export function TextLink({
   return (
     <Pressable
       accessibilityRole="link"
+      accessibilityLabel={title}
       onPress={onPress}
       style={styles.textLink}
     >
@@ -367,9 +385,10 @@ export function Notice({
       : tone === "success"
         ? "check-circle-outline"
         : "information-outline";
-  return (
+  const content = (
     <View
       accessibilityRole="alert"
+      accessibilityLiveRegion={tone === "error" ? "assertive" : "polite"}
       style={[styles.notice, styles[`notice_${tone}`]]}
     >
       <MaterialCommunityIcons
@@ -393,6 +412,7 @@ export function Notice({
       </Text>
     </View>
   );
+  return tone === "success" ? <Appear>{content}</Appear> : content;
 }
 export function InfoRow({
   label,
@@ -453,9 +473,9 @@ export function StatusBadge({ status }: { status: string }) {
     success: palette.success,
   }[tone];
   return (
-    <View style={[styles.badge, toneStyle]}>
+    <Appear key={status} style={[styles.badge, toneStyle]}>
       <Text style={[styles.badgeText, { color: toneColor }]}>{status}</Text>
-    </View>
+    </Appear>
   );
 }
 export function CategoryChip({
@@ -485,9 +505,23 @@ export function LoadingState({
 }: {
   label?: string;
 }) {
+  const reduced = useReducedMotionPreference();
+  const opacity = useSharedValue(1);
+  const pulse = useAnimatedStyle(() => ({ opacity: opacity.get() }));
+  useEffect(() => {
+    opacity.set(reduced ? 1 : withRepeat(withTiming(0.6, { duration: 680 }), 4, true));
+    return () => cancelAnimation(opacity);
+  }, [opacity, reduced]);
   return (
-    <View style={styles.state}>
-      <ActivityIndicator size="large" color={palette.primary} />
+    <View accessibilityLiveRegion="polite" style={styles.loading}>
+      <Animated.View style={[styles.skeleton, pulse]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View style={styles.skeletonIcon} />
+        <View style={styles.skeletonLines}>
+          <View style={[styles.skeletonLine, styles.skeletonShort]} />
+          <View style={styles.skeletonLine} />
+          <View style={[styles.skeletonLine, styles.skeletonMedium]} />
+        </View>
+      </Animated.View>
       <Text style={styles.stateDetail}>{label}</Text>
     </View>
   );
@@ -502,13 +536,13 @@ export function EmptyState({
   icon?: IconName;
 }) {
   return (
-    <View style={styles.state}>
+    <Appear style={styles.state}>
       <View style={styles.stateIcon}>
         <MaterialCommunityIcons name={icon} size={30} color={palette.primary} />
       </View>
       <Text style={styles.stateTitle}>{title}</Text>
       <Text style={styles.stateDetail}>{detail}</Text>
-    </View>
+    </Appear>
   );
 }
 
@@ -542,10 +576,12 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: palette.canvas },
   content: {
     paddingHorizontal: space.lg,
-    paddingTop: space.lg,
+    paddingTop: space.md,
     gap: space.md,
     flexGrow: 1,
   },
+  authContent: { width: "100%", maxWidth: 480, alignSelf: "center" },
+  pageContent: { width: "100%", maxWidth: 860, alignSelf: "center" },
   authHeader: {
     alignItems: "center",
     paddingTop: space.sm,
@@ -553,14 +589,15 @@ const styles = StyleSheet.create({
     gap: space.xs,
   },
   brandMark: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: palette.primarySoft,
+    width: 62,
+    height: 62,
+    borderRadius: 18,
+    backgroundColor: palette.navy,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: space.xs,
   },
+  brandImage: { width: 48, height: 48 },
   authTitle: {
     color: palette.navy,
     textAlign: "center",
@@ -577,6 +614,7 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     minHeight: 48,
     gap: space.sm,
+    marginBottom: space.xxs,
   },
   back: {
     width: control.touch,
@@ -622,6 +660,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
   },
   input: { flex: 1, color: palette.text, fontSize: 16, paddingVertical: 11 },
+  inputFocused: { borderColor: palette.primary, backgroundColor: palette.surfaceMuted },
+  inputAction: { minWidth: 36, minHeight: control.touch, alignItems: "center", justifyContent: "center", marginRight: -space.xs },
   inputError: { borderColor: palette.danger },
   error: { color: palette.danger, ...typography.caption },
   button: {
@@ -632,7 +672,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: space.xs,
     paddingHorizontal: space.md,
+    paddingVertical: space.xs,
     borderWidth: 1,
+    overflow: "hidden",
   },
   button_primary: {
     backgroundColor: palette.primary,
@@ -651,11 +693,11 @@ const styles = StyleSheet.create({
     backgroundColor: palette.disabled,
     borderColor: palette.disabled,
   },
-  pressed: {
-    transform: [{ scale: 0.99 }],
-    backgroundColor: palette.primaryPressed,
-  },
-  buttonText: { color: palette.white, ...typography.control },
+  pressed_primary: { backgroundColor: palette.primaryPressed },
+  pressed_secondary: { backgroundColor: palette.primarySoft },
+  pressed_danger: { backgroundColor: "#921E16" },
+  pressed_ghost: { backgroundColor: palette.primarySoft },
+  buttonText: { color: palette.white, textAlign: "center", flexShrink: 1, ...typography.control },
   buttonTextSecondary: { color: palette.primary },
   buttonTextDisabled: { color: palette.disabledText },
   textLink: {
@@ -666,7 +708,7 @@ const styles = StyleSheet.create({
     gap: space.xs,
     paddingHorizontal: space.sm,
   },
-  linkText: { color: palette.primary, ...typography.label },
+  linkText: { color: palette.primary, textAlign: "center", flexShrink: 1, minWidth: 0, ...typography.label },
   notice: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -723,6 +765,13 @@ const styles = StyleSheet.create({
   },
   chipText: { color: palette.textMuted, ...typography.label },
   chipTextSelected: { color: palette.white },
+  loading: { gap: space.sm, paddingVertical: space.xs },
+  skeleton: { backgroundColor: palette.surfaceMuted, borderRadius: radius.md, padding: space.md, flexDirection: "row", alignItems: "center", gap: space.md },
+  skeletonIcon: { width: 42, height: 42, borderRadius: radius.md, backgroundColor: palette.border },
+  skeletonLines: { flex: 1, gap: space.xs },
+  skeletonLine: { height: 9, borderRadius: radius.round, backgroundColor: palette.border },
+  skeletonShort: { width: "40%" },
+  skeletonMedium: { width: "65%" },
   state: {
     minHeight: 180,
     alignItems: "center",

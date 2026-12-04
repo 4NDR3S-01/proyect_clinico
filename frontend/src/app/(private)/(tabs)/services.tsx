@@ -1,7 +1,7 @@
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { Image } from "expo-image";
-import { useCallback, useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import {
   Button,
@@ -10,6 +10,7 @@ import {
   Notice,
   Screen,
 } from "@/components/ui/patient-ui";
+import { Appear } from "@/components/ui/motion";
 import { elevation, palette, space, type as typography } from "@/constants/theme";
 import { getCategories, getServices, type ClinicService } from "@/features/patient/catalog";
 import { useRemote } from "@/hooks/use-remote";
@@ -18,7 +19,7 @@ const safeImageUrl = (value: string | null): string | null => {
   if (!value) return null;
   try {
     const url = new URL(value);
-    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
+    return url.protocol === "https:" || (__DEV__ && url.protocol === "http:") ? url.toString() : null;
   } catch {
     return null;
   }
@@ -27,10 +28,8 @@ const searchable = (value: string) => value.normalize("NFD").replace(/[\u0300-\u
 
 export default function Services() {
   const reducedMotion = useReducedMotionPreference();
-  const loadCategories = useCallback(() => getCategories(), []);
-  const loadServices = useCallback(() => getServices(), []);
-  const categories = useRemote(loadCategories);
-  const services = useRemote(loadServices);
+  const categories = useRemote(getCategories);
+  const services = useRemote(getServices);
   const [selected, setSelected] = useState<string | null>(null);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -40,14 +39,15 @@ export default function Services() {
     setSelected(id);
     setCategoriesOpen(false);
   };
-  const visible = useMemo(
-    () =>
-      (services.data ?? []).filter(
-        (item) => (!selected || item.categoryId === selected) &&
-          searchable(`${item.name} ${item.description ?? ""} ${item.category.name}`).includes(searchable(query)),
-      ),
-    [services.data, selected, query],
-  );
+  const normalizedQuery = useDeferredValue(searchable(query));
+  const indexed = useMemo(() => (services.data ?? []).map(item => ({
+    item,
+    query: searchable(`${item.name} ${item.description ?? ""} ${item.category.name}`),
+    image: safeImageUrl(item.image),
+  })), [services.data]);
+  const visible = indexed.filter(({ item, query: terms }) =>
+    (!selected || item.categoryId === selected) && terms.includes(normalizedQuery));
+  const detailImage = detail && safeImageUrl(detail.image);
   const error = categories.error || services.error;
   const initialLoading =
     (categories.loading && categories.data === null) ||
@@ -62,12 +62,9 @@ export default function Services() {
     <Screen variant="tab" contentStyle={styles.content}
       onRefresh={() => { void Promise.all([categories.reload(), services.reload()]); }}
       refreshing={!initialLoading && (categories.loading || services.loading)}>
-      <View style={styles.header}>
-        <View style={styles.copy}><Text style={styles.heading}>Servicios</Text><Text style={styles.subtitle}>Conoce el catálogo de la clínica</Text></View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Filtrar por categoría" accessibilityState={{ expanded: categoriesOpen }} onPress={() => setCategoriesOpen((open) => !open)} style={styles.headerFilter}>
-          <MaterialCommunityIcons name="tune-variant" size={25} color={palette.primary} />
-        </Pressable>
-      </View>
+      <Appear style={styles.header} slide>
+        <View style={styles.copy}><Text accessibilityRole="header" style={styles.heading}>Servicios</Text><Text style={styles.subtitle}>Conoce el catálogo de la clínica</Text></View>
+      </Appear>
       <View style={styles.search}>
         <MaterialCommunityIcons name="magnify" size={28} color={palette.textMuted} />
         <TextInput accessibilityLabel="Buscar servicio" placeholder="Buscar servicio" placeholderTextColor={palette.textMuted} value={query} onChangeText={setQuery} style={styles.searchInput} autoCorrect={false} returnKeyType="search" />
@@ -100,7 +97,7 @@ export default function Services() {
               />
             </Pressable>
             {categoriesOpen ? (
-              <View style={styles.filterOptions}>
+              <Appear style={styles.filterOptions} slide>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityState={{ selected: selected === null }}
@@ -123,29 +120,29 @@ export default function Services() {
                     {selected === item.id ? <MaterialCommunityIcons name="check" size={19} color={palette.primary} /> : null}
                   </Pressable>
                 ))}
-              </View>
+              </Appear>
             ) : null}
           </View>
           {visible.length ? (
             <View style={styles.list}>
-              {visible.map((item, index) => (
+              {visible.map(({ item, image }, index) => (
                 <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={`Ver servicio: ${item.name}`} onPress={() => setDetail(item)} style={({ pressed }) => [styles.serviceCard, pressed && styles.filterPressed]}>
                   <View style={styles.top}>
-                  {safeImageUrl(item.image) ? (
+                  {image ? (
                     <Image
-                      source={{ uri: safeImageUrl(item.image)! }}
+                      source={image}
                       style={styles.serviceImage}
                       contentFit="cover"
+                      cachePolicy="memory-disk"
                       accessibilityLabel={`Imagen de ${item.name}`}
                     />
-                  ) : null}
-                    {!safeImageUrl(item.image) ? <View style={[styles.icon, index % 3 === 2 && styles.tealIcon]}>
+                  ) : <View style={[styles.icon, index % 3 === 2 && styles.tealIcon]}>
                       <MaterialCommunityIcons
                         name="tooth-outline"
                         size={28}
                         color={index % 3 === 2 ? palette.teal : palette.primary}
                       />
-                    </View> : null}
+                    </View>}
                     <View style={styles.copy}>
                       <Text style={styles.category}>{item.category.name}</Text>
                       <Text style={styles.name}>{item.name}</Text>
@@ -191,7 +188,7 @@ export default function Services() {
           {detail ? <>
             <Text style={styles.category}>{detail.category.name}</Text>
             <Text style={styles.heading}>{detail.name}</Text>
-            {safeImageUrl(detail.image) ? <Image source={{ uri: safeImageUrl(detail.image)! }} contentFit="cover" style={styles.detailImage} accessibilityLabel={`Imagen de ${detail.name}`} /> : null}
+            {detailImage ? <Image source={detailImage} contentFit="cover" cachePolicy="memory-disk" style={styles.detailImage} accessibilityLabel={`Imagen de ${detail.name}`} /> : null}
             <Text style={styles.description}>{detail.description || "Sin descripción registrada."}</Text>
             {detail.durationMinutes !== null ? <Text style={styles.metaText}>Duración: {detail.durationMinutes} min</Text> : null}
             <Text style={styles.price}>{detail.price ? `$${detail.price}` : "Consultar precio"}</Text>
@@ -207,7 +204,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },
   heading: { color: palette.navy, fontSize: 30, lineHeight: 38, fontWeight: "800" },
   subtitle: { color: palette.textMuted, fontSize: 16, lineHeight: 24, marginTop: 4 },
-  headerFilter: { width: 48, height: 48, borderRadius: 24, backgroundColor: palette.primarySoft, alignItems: "center", justifyContent: "center" },
   search: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 62, paddingHorizontal: 18, backgroundColor: palette.surface, borderRadius: 22, borderWidth: 1, borderColor: palette.border, ...elevation },
   searchInput: { flex: 1, minWidth: 0, paddingVertical: 16, fontSize: 17, color: palette.navy },
   clear: { minWidth: 44, minHeight: 44, justifyContent: "center", alignItems: "center" },

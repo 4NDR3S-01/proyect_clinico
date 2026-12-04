@@ -1,38 +1,43 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { Tabs } from "expo-router";
-import { useWindowDimensions, type ColorValue } from "react-native";
+import { useEffect, type ComponentProps } from "react";
+import { Animated, Platform, StyleSheet, useAnimatedValue, useWindowDimensions, type ColorValue } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { palette } from "@/constants/theme";
-type IconProps = { color: ColorValue; size: number };
+import { useReducedMotionPreference } from "@/hooks/use-reduced-motion";
+type IconProps = { color: ColorValue; size: number; focused: boolean };
 const iconColor = (color: ColorValue) => color === null || typeof color === 'number' ? palette.textMuted : color;
-function HomeIcon({ color, size }: IconProps) {
+
+function TabIcon({ name, color, size, focused }: IconProps & {
+  name: ComponentProps<typeof MaterialCommunityIcons>["name"];
+}) {
+  const reduced = useReducedMotionPreference();
+  const visible = useAnimatedValue(focused ? 1 : 0);
+  useEffect(() => {
+    const target = focused ? 1 : 0;
+    if (reduced) {
+      visible.setValue(target);
+      return;
+    }
+    const transition = Animated.timing(visible, { toValue: target, duration: 180, useNativeDriver: Platform.OS !== "web" });
+    transition.start();
+    return () => transition.stop();
+  }, [focused, reduced, visible]);
   return (
-    <MaterialCommunityIcons
-      name="home-variant-outline"
-      size={size}
-      color={iconColor(color)}
-    />
+    <Animated.View style={styles.icon} accessible={false}>
+      <Animated.View style={[styles.pill, {
+        opacity: visible,
+        transform: [{ scaleX: visible.interpolate({ inputRange: [0, 1], outputRange: [0.72, 1] }) }],
+      }]} />
+      <MaterialCommunityIcons name={name} size={size} color={iconColor(color)} />
+    </Animated.View>
   );
 }
-function EventIcon({ color, size }: IconProps) {
-  return (
-    <MaterialCommunityIcons
-      name="calendar-month-outline"
-      size={size}
-      color={iconColor(color)}
-    />
-  );
-}
-function ServicesIcon({ color, size }: IconProps) {
-  return (
-    <MaterialCommunityIcons name="tooth-outline" size={size} color={iconColor(color)} />
-  );
-}
-function ProfileIcon({ color, size }: IconProps) {
-  return (
-    <MaterialCommunityIcons name="account-outline" size={size} color={iconColor(color)} />
-  );
-}
+function HomeIcon(props: IconProps) { return <TabIcon {...props} name="home-variant-outline" />; }
+function EventIcon(props: IconProps) { return <TabIcon {...props} name="calendar-month-outline" />; }
+function ServicesIcon(props: IconProps) { return <TabIcon {...props} name="tooth-outline" />; }
+function ProfileIcon(props: IconProps) { return <TabIcon {...props} name="account-outline" />; }
+
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
   const { fontScale } = useWindowDimensions();
@@ -50,7 +55,7 @@ export default function TabsLayout() {
           paddingTop: 2,
           borderTopColor: palette.border,
           backgroundColor: palette.surface,
-          elevation: 8,
+          elevation: 2,
         },
       }}
     >
@@ -76,3 +81,8 @@ export default function TabsLayout() {
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  icon: { width: 54, height: 31, alignItems: "center", justifyContent: "center" },
+  pill: { ...StyleSheet.absoluteFill, borderRadius: 16, backgroundColor: palette.primarySoft },
+});

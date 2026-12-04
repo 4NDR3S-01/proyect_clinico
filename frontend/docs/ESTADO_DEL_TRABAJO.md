@@ -21,3 +21,29 @@
 | `NotificacionController::misNotificaciones` | La respuesta se limita a 50 avisos ordenados por fecha y cuenta todos los no leídos. Si un aviso sin leer queda fuera de esos 50, el total incluye registros a los que el paciente todavía no puede acceder. | Paginar por fecha e identificador y permitir consultar los avisos sin leer. |
 | `AgendaController::cancelarMiCita` y `AgendaService::faltanMenosDe24Horas` | El mensaje dice «más de 24 horas», mientras el servicio permite la cancelación a exactamente 24 horas. La interfaz aplica la comparación efectiva del servicio. | Alinear la literal del mensaje, la comparación y una prueba específica en el límite. |
 | `tests/Feature/AuditoriaTransaccionesTest.php`, `CitasPacienteTest.php`, `ConsultaCajaTest.php` y `NotificacionesPacienteTest.php` | La suite propia, con SQLite en memoria y PostgreSQL auxiliar de concurrencia, reportó 185 pruebas con 17 errores, 11 fallos y 4 omitidas. Entre las causas observadas figuran esquemas de prueba sin tablas que ahora consumen los observadores, como `cierres_caja` y `notificaciones_clinica`, y pruebas de agenda con expectativas previas al nuevo horario. | Completar o centralizar las migraciones del entorno de pruebas. Ajustar fechas y expectativas al nuevo contrato. Separar los casos que requieren PostgreSQL del respaldo SQLite. |
+
+## Fase 2 · 4 de diciembre de 2026
+
+- A. `frontend` local y remoto parten de `a3d5bd075458a812b567d543051f03e11630e734`. Fetch confirmó `master` en `abea033` y `backend` en `7afd324`. Se revisaron la matriz de contratos, el cierre anterior y el README.
+- F. Se comprobó que ambas APK incluyen `https://gestion-proyect.onrender.com/api`. Desde el equipo, `/api/health` respondió 200 e informó base de datos y almacenamiento operativos. Una consulta agotó el límite de 20 s y el reintento respondió 200 en 2,47 s. `/api/user` respondió 401 sin sesión. Las pruebas autenticadas se ejecutaron con datos sintéticos en Laravel aislado. Queda pendiente una cuenta autorizada para aceptación autenticada en el despliegue.
+- B. Se registraron las trece pantallas y el teclado en el AVD API 36. La navegación privada usó la cuenta sintética y el catálogo, historial, citas, archivos y avisos de PostgreSQL aislado.
+- C–E. Se ajustaron marca, tipografía, separación, contraste, estados de carga y navegación. El diseño usa el esquema claro en el dispositivo. Las transiciones discretas respetan movimiento reducido. Una lectura de agenda en curso se comparte con recordatorios. La bandeja virtualiza filas y el catálogo precalcula las búsquedas normalizadas.
+- G. Se documentó y repitió PHPUnit con GD y entorno aislado. El resultado actualizado es de 12 errores, 12 fallos y 4 omitidas en 185 pruebas. Ver [hallazgos de Laravel](FASE_2_BACKEND.md).
+- H. APK 1.1.0, código 2, instalada sobre la 1.0.0 con el mismo certificado de pruebas. Se verificaron el acceso y el tema claro con el sistema en modo oscuro. Los detalles y el hash están en [compilación Android](BUILD_ANDROID.md).
+- I. Lint y TypeScript aprobados. 157 pruebas en 29 suites, Expo Doctor 20/20. Auditoría de dependencias de producción con 3 avisos moderados y ninguno alto o crítico. Expo exportó Android, iOS y Web.
+
+### Mediciones Android
+
+Se usó el AVD API 36 x86_64 a 384 × 800 con la misma cuenta sintética. Se tomaron cinco muestras por modalidad de arranque. El tiempo en frío es `TotalTime` de `am start -W`. El regreso desde segundo plano se registró con `WaitTime`, ya que Android informó estado de arranque indeterminado. La muestra de memoria PSS se tomó al terminar el recorrido y la fluidez se midió con `dumpsys gfxinfo`. Los resultados dependen del emulador y de la carga del equipo.
+
+| Medición | Antes | Después de reducir transiciones simultáneas |
+| --- | ---: | ---: |
+| Arranque en frío, mediana | 655 ms | 651 ms |
+| Regreso desde segundo plano, mediana | 28 ms | 16 ms |
+| Cuadros irregulares durante el recorrido | 29 / 358 (8,10 %) | 34 / 407 (8,35 %) |
+| Percentil 90 de duración de cuadros | 29 ms | 34 ms |
+| Memoria PSS al terminar | 109 MiB | 131 MiB |
+
+La primera versión de las transiciones tuvo 86 cuadros irregulares en 527. Con menos transiciones simultáneas, el resultado volvió cerca de la línea de partida en esa métrica. La memoria y el percentil 90 aumentaron respecto a la base. La prueba no acredita 60 FPS sostenidos.
+
+En Laravel aislado se comprobó la solicitud y cancelación desde Android, la lectura de un aviso y la actualización del contador. Al cerrar la conexión TLS durante la restauración, la app conservó la sesión protegida y ofreció reintentar. La restauración se completó tras reabrir la conexión con 1,8 s de latencia inducida. Las capturas comparativas se guardaron en `dist/fase-2/comparativo.html`.

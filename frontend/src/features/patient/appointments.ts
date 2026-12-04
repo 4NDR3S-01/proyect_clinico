@@ -11,10 +11,14 @@ import {
 } from "@/validation/primitives";
 
 let revision = 0;
-let latestList = 0;
-registerSessionCleanup(() => { revision += 1; latestList += 1; });
-const changed = (appointmentId?: string) => {
+let pending: Promise<Appointment[]> | undefined;
+const invalidate = () => {
   revision += 1;
+  pending = undefined;
+};
+registerSessionCleanup(invalidate);
+const changed = (appointmentId?: string) => {
+  invalidate();
   publishAppointments({ type: 'changed', appointmentId });
 };
 
@@ -51,13 +55,19 @@ export const parseAppointments = (value: unknown): Appointment[] =>
   parseEnvelope(value, (data) =>
     asArray({ data }, "data").map(parseAppointment),
   );
-export const getAppointments = async () => {
+export const getAppointments = () => {
+  if (pending) return pending;
   const scope = revision;
-  const request = ++latestList;
-  const items = parseAppointments(await apiRequest("/agenda/mis-citas"));
-  if (scope !== revision) throw new Error('La consulta de citas quedó obsoleta. Actualiza el listado.');
-  if (request === latestList) publishAppointments({ type: 'loaded', items });
-  return items;
+  const request = apiRequest("/agenda/mis-citas").then(response => {
+    if (scope !== revision) throw new Error('La consulta de citas quedó obsoleta. Actualiza el listado.');
+    const items = parseAppointments(response);
+    publishAppointments({ type: 'loaded', items });
+    return items;
+  }).finally(() => {
+    if (pending === request) pending = undefined;
+  });
+  pending = request;
+  return request;
 };
 const messageOf = (value: unknown): string =>
   asString(asRecord(value, "La respuesta del servidor"), "message");

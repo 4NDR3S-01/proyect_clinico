@@ -27,4 +27,4 @@ Las exportaciones Android/iOS no reemplazan probar cámara, archivos, notificaci
 
 Con JDK y el SDK de Android instalados, generar el proyecto nativo con `npx expo prebuild --platform android --no-install`. Desde `android/`, ejecutar `gradlew.bat :app:assembleRelease` en Windows o `./gradlew :app:assembleRelease` en Linux/macOS. Para producción, configurar la firma de distribución. El APK queda en `android/app/build/outputs/apk/release/`. Si Windows alcanza el límite de longitud de CMake/Ninja, usar una copia de ruta corta y configurar `externalNativeBuild.cmake.buildStagingDirectory` en el Gradle generado.
 
-[Matriz de contratos, reglas y límites](docs/mobile-integration.md) · [Estado y pruebas de la intervención](docs/ESTADO_DEL_TRABAJO.md)
+[Compilación y verificación Android](docs/BUILD_ANDROID.md) · [Matriz de contratos, reglas y límites](docs/mobile-integration.md) · [Estado y pruebas de la intervención](docs/ESTADO_DEL_TRABAJO.md)
