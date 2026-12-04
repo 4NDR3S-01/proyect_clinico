@@ -119,6 +119,10 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perHour(5)->by('resend-email:'.$key),
             ];
         });
+        
+        RateLimiter::for('password-change', function (Request $request): Limit {
+            return Limit::perMinute(5)->by('password-change:'.$request->user()?->id);
+        });
 
 
     }

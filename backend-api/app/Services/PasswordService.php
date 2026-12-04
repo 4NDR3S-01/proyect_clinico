@@ -85,4 +85,47 @@ class PasswordService
             ]);
         }
     }
+    /**
+     * Cambio de contraseña estando dentro del sistema: pide la contraseña actual.
+     * Cierra las demás sesiones del usuario y mantiene la actual.
+     */
+    public function cambiarPassword(
+        User $user,
+        string $passwordActual,
+        string $passwordNueva
+    ): void {
+        if (!Hash::check($passwordActual, $user->password)) {
+            throw ValidationException::withMessages([
+                'password_actual' => 'La contraseña actual no es correcta.',
+            ]);
+        }
+
+        if (Hash::check($passwordNueva, $user->password)) {
+            throw ValidationException::withMessages([
+                'password' => 'La nueva contraseña debe ser diferente de la actual.',
+            ]);
+        }
+
+        DB::transaction(function () use ($user, $passwordNueva) {
+            $user->update([
+                'password' => $passwordNueva,
+            ]);
+
+            $tokenActual = $user->currentAccessToken();
+
+            $user->tokens()
+                ->when(
+                    isset($tokenActual->id),
+                    fn ($query) => $query->whereKeyNot($tokenActual->id)
+                )
+                ->delete();
+
+            AuditoriaService::registrarAccion(
+                $user,
+                'usuarios',
+                'cambiar_password',
+                'Cambiaste tu contraseña.'
+            );
+        });
+    }
 }

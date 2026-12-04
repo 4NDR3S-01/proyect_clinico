@@ -104,9 +104,14 @@ Route::get('/usuarios/{usuario}/foto', [UsuarioController::class, 'verFotoPerfil
     ->middleware('auth:sanctum')
     ->name('usuarios.foto');
 
+// Perfil del usuario autenticado (doctora, asistente o paciente)
 Route::middleware('auth:sanctum')->prefix('perfil')->group(function () {
     Route::post('/foto', [UsuarioController::class, 'actualizarFotoPerfil']);
     Route::delete('/foto', [UsuarioController::class, 'eliminarFotoPerfil']);
+
+    // Cambiar la propia contraseña (pide la contraseña actual)
+    Route::put('/password', [PasswordController::class, 'cambiarPassword'])
+        ->middleware('throttle:password-change');
 });
 
 // Pacientes
@@ -344,8 +349,6 @@ Route::prefix('agenda')->group(function () {
 
         Route::put('/mis-citas/{id}/cancelar', [AgendaController::class, 'cancelarMiCita']);
 
-        Route::put('/mis-citas/{id}/reprogramar', [AgendaController::class, 'reprogramarMiCita']);
-
     });
 
 
@@ -418,7 +421,7 @@ Route::middleware('auth:sanctum', 'role:doctora')->prefix('configuracion')->grou
 });
 
 
-// Notificaciones de la clínica (solicitudes de cita de los pacientes)
+// Notificaciones de la clínica (solicitudes y cancelaciones de los pacientes)
 Route::middleware('auth:sanctum', 'role:doctora,asistente')->prefix('notificaciones')->group(function () {
 
     Route::get('/', [NotificacionClinicaController::class, 'index']);

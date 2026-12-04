@@ -105,14 +105,17 @@ class EventosCitaTest extends TestCase
             'fecha' => '2026-10-21', 'hora_inicio' => '09:00', 'hora_fin' => '10:00',
         ])->assertOk();
 
+        $this->putJson("/api/agenda/{$solicitud->id}", [
+            'fecha' => '2026-10-23', 'hora_inicio' => '09:00', 'hora_fin' => '10:00',
+        ])->assertOk();
+
         Sanctum::actingAs($this->pacienteUser);
-        $this->putJson("/api/agenda/mis-citas/{$solicitud->id}/reprogramar")->assertOk();
 
         $otra = Agenda::withoutEvents(fn () => $this->cita('programada', '2026-10-22'));
         $this->putJson("/api/agenda/mis-citas/{$otra->id}/cancelar")->assertOk();
 
         $tipos = Event::dispatched(CitaCambioEstado::class)->map(fn ($args) => $args[0]->tipo)->all();
-        $this->assertSame(['programada', 'reprogramacion_solicitada', 'cancelada'], $tipos);
+        $this->assertSame(['programada', 'reprogramada', 'cancelada'], $tipos);
     }
 
     public function test_changes_that_are_not_relevant_or_not_patient_appointments_publish_nothing(): void

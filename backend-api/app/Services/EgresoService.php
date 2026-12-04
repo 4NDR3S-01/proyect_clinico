@@ -55,6 +55,18 @@ class EgresoService
                 $filtros['anio']
             );
         }
+        
+        // Sin filtro de fecha: solo el mes actual (nunca todo el historial).
+        if (
+            empty($filtros['fecha']) &&
+            empty($filtros['semana']) &&
+            empty($filtros['anio'])
+        ) {
+            $hoy = Carbon::today();
+
+            $query->whereMonth('fecha', $hoy->month)
+                ->whereYear('fecha', $hoy->year);
+        }
 
         return $query->get();
     }
