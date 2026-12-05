@@ -1,25 +1,27 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import { AgendaPage } from './AgendaPage'
-import { createMedicalAppointment, createPersonalEntry, getAgendaMonth, getPendingRequests, updateAgendaEntry } from './agendaService'
+import { createMedicalAppointment, createPersonalEntry, getAgendaMonth, getAppointmentSummary, getPendingRequests, updateAgendaEntry } from './agendaService'
 import { AuthContext } from '../auth/authContext'
-import { getPatients } from '../patients/patientService'
+import { searchAgendaPatients as getPatients } from './agendaService'
 import type { UserRole } from '../auth/authService'
 import * as clinicalQuery from '../../services/clinicalQuery'
 
-vi.mock('./agendaService', () => ({ getAgendaMonth: vi.fn(), getPendingRequests: vi.fn(), createMedicalAppointment: vi.fn(), createPersonalEntry: vi.fn(), updateAgendaEntry: vi.fn() }))
-vi.mock('../patients/patientService', () => ({ getPatients: vi.fn() }))
+vi.mock('./agendaService', () => ({ getAgendaMonth: vi.fn(), searchAgendaPatients: vi.fn(), getAppointmentSummary: vi.fn(), getPendingRequests: vi.fn(), createMedicalAppointment: vi.fn(), createPersonalEntry: vi.fn(), updateAgendaEntry: vi.fn() }))
+
 const personal = { id: 'personal-1', paciente_id: null, fecha: '2026-10-05', hora_inicio: '10:00', hora_fin: '11:00', tipo: 'personal' as const, descripcion: 'Reunión', estado: null, diagnostico: null, tratamiento: null, observacion: null, paciente: null }
 const medical = { ...personal, id: 'medical-1', tipo: 'cita_medica' as const, estado: 'programada' as const, descripcion: 'Control recibido', paciente_id: 'patient-1', paciente: { codigo_paciente: '001', nombres: 'Paciente recibido' } }
-beforeEach(() => { vi.resetAllMocks(); vi.mocked(getAgendaMonth).mockResolvedValue([personal, medical]); vi.mocked(getPatients).mockResolvedValue({ data: [{ id: 'patient-1', codigo_paciente: '001', nombres: 'Paciente recibido', cedula: '0912345678', telefono: null, direccion: null, fecha_nacimiento: null }], current_page: 1, last_page: 1, per_page: 20, total: 1, next_page_url: null, prev_page_url: null }) })
+// Etapa 7.1 · horario de atención (backend 3a383c2): las citas médicas solo se admiten desde hoy hasta fin de mes, de lunes a
+// viernes. Las pruebas crean citas el lunes 5 de octubre de 2026, así que el reloj se fija al jueves 1 de octubre, 07:00 en Guayaquil.
+beforeEach(() => { vi.setSystemTime(new Date('2026-10-01T12:00:00Z')); vi.resetAllMocks(); vi.mocked(getAgendaMonth).mockResolvedValue([personal, medical]); vi.mocked(getPatients).mockResolvedValue({ data: [{ id: 'patient-1', codigo_paciente: '001', nombres: 'Paciente recibido', cedula: '0912345678', telefono: null, direccion: null, fecha_nacimiento: null }], current_page: 1, last_page: 1, per_page: 20, total: 1, next_page_url: null, prev_page_url: null }) })
 
 function renderAgenda(role: UserRole = 'doctora', dashboardAction?: string) {
   render(<AuthContext.Provider value={{ status: 'authenticated', user: { id: 'staff-1', name: 'Personal', username: 'personal', role, paciente_id: null, activo: true }, sessionError: null, login: async () => {}, logout: async () => {} }}><MemoryRouter initialEntries={[{ pathname: '/agenda', state: dashboardAction ? { dashboardAction } : null }]}><AgendaPage/></MemoryRouter></AuthContext.Provider>)
 }
 
 function selectOctober() {
-  fireEvent.click(screen.getByRole('button', { name: 'Seleccionar año y mes' }))
+  fireEvent.click(screen.getByRole('button', { name: /seleccionar año y mes/i }))
   const year = new Date().getFullYear()
   const page = Math.floor(year / 12) * 12
   for (let current = page; current > 2026; current -= 12) fireEvent.click(screen.getByRole('button', { name: 'Años anteriores' }))
@@ -33,7 +35,59 @@ async function choosePatient(form: HTMLElement, search = 'Paciente', option = /P
   fireEvent.click(await within(form).findByRole('option', { name: option }))
 }
 
+afterEach(() => { vi.unstubAllEnvs(); vi.useRealTimers() })
+
 describe('AgendaPage consultation', () => {
+  it('keeps the unofficial summary absent by default', async () => {
+    vi.stubEnv('VITE_ENABLE_ACADEMIC_ORCHESTRATION', '')
+    renderAgenda()
+    selectOctober()
+    await screen.findByText('Control recibido')
+    expect(screen.queryByRole('button', { name: 'Consultar resumen de cita' })).not.toBeInTheDocument()
+    expect(getAppointmentSummary).not.toHaveBeenCalled()
+  })
+
+  it('reuses an existing unregistered reservation from agenda search', async () => {
+    vi.mocked(getPatients).mockResolvedValue({ data: [{ id: null, codigo_paciente: null, nombre_reserva: 'Ana Reserva', registrado: false }] })
+    vi.mocked(createMedicalAppointment).mockResolvedValue('Reserva registrada')
+    renderAgenda()
+    selectOctober()
+    fireEvent.click(screen.getByRole('button', { name: /Seleccionar 5 de octubre/ }))
+    const form = screen.getByRole('form', { name: 'Agendar cita médica' })
+    await choosePatient(form, 'Ana', /Ana Reserva.*Reserva sin registro/)
+    fireEvent.change(within(form).getByLabelText('Hora de inicio'), { target: { value: '09:00' } })
+    fireEvent.change(within(form).getByLabelText('Hora de fin'), { target: { value: '10:00' } })
+    fireEvent.submit(form)
+    await waitFor(() => expect(createMedicalAppointment).toHaveBeenCalledWith({ nombre_reserva: 'Ana Reserva', fecha: '2026-10-05', hora_inicio: '09:00', hora_fin: '10:00', descripcion: null }))
+  })
+
+  it('creates a named reservation and never sends a registered patient code', async () => {
+    vi.mocked(createMedicalAppointment).mockResolvedValue('Reserva registrada')
+    renderAgenda()
+    selectOctober()
+    fireEvent.click(screen.getByRole('button', { name: /Seleccionar 5 de octubre/ }))
+    const form = screen.getByRole('form', { name: 'Agendar cita médica' })
+    fireEvent.click(within(form).getByRole('button', { name: 'Nueva reserva sin registro' }))
+    fireEvent.change(within(form).getByLabelText('Nombre de la reserva'), { target: { value: ' Ana Reserva ' } })
+    fireEvent.change(within(form).getByLabelText('Hora de inicio'), { target: { value: '09:00' } })
+    fireEvent.change(within(form).getByLabelText('Hora de fin'), { target: { value: '10:00' } })
+    fireEvent.submit(form)
+    await waitFor(() => expect(createMedicalAppointment).toHaveBeenCalledWith({ nombre_reserva: 'Ana Reserva', fecha: '2026-10-05', hora_inicio: '09:00', hora_fin: '10:00', descripcion: null }))
+  })
+
+  it('opens the orchestrated summary only when explicitly enabled', async () => {
+    vi.stubEnv('VITE_ENABLE_ACADEMIC_ORCHESTRATION', 'true')
+    vi.mocked(getAppointmentSummary).mockResolvedValue(null)
+    renderAgenda('asistente')
+    selectOctober()
+    const bookings = screen.getByRole('region', { name: 'Registros agendados' })
+    expect(await within(bookings).findByText('Control recibido')).toBeInTheDocument()
+    expect(within(bookings).getAllByRole('button', { name: 'Consultar resumen de cita' })).toHaveLength(1)
+    fireEvent.click(within(bookings).getByRole('button', { name: 'Consultar resumen de cita' }))
+    expect(await screen.findByRole('dialog', { name: 'Resumen de cita' })).toBeInTheDocument()
+    expect(await screen.findByText(/No hay información de resumen/)).toBeInTheDocument()
+    expect(getAppointmentSummary).toHaveBeenCalledWith('medical-1', expect.any(AbortSignal))
+  })
   it('invalidates the Dashboard total after editing a medical appointment', async () => {
     const stale = vi.spyOn(clinicalQuery, 'markClinicalQueriesStale')
     vi.mocked(updateAgendaEntry).mockResolvedValue('Cita actualizada')
@@ -46,6 +100,9 @@ describe('AgendaPage consultation', () => {
     fireEvent.submit(screen.getByRole('form', { name: 'Editar registro de agenda' }))
     await waitFor(() => expect(updateAgendaEntry).toHaveBeenCalledOnce())
     expect(stale).toHaveBeenCalledWith(['dashboard-report'])
+    expect(stale).toHaveBeenCalledWith(['cash'])
+    expect(stale).toHaveBeenCalledWith(['activities'])
+    expect(stale).toHaveBeenCalledWith(['activities-total'])
     stale.mockRestore()
   })
 
@@ -57,10 +114,13 @@ describe('AgendaPage consultation', () => {
     expect(within(form).getByText(new Intl.DateTimeFormat('es-EC', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${today}T12:00:00`)))).toBeInTheDocument()
   })
 
-  it('ignores a booking action for an assistant', async () => {
+  // Etapa 7.1 · backend 3a383c2: la asistente puede registrar citas médicas (POST /agenda/cita-medica), no eventos personales.
+  it('opens the booking action for an assistant only as a medical appointment', async () => {
     renderAgenda('asistente', 'programar-cita')
-    expect(await screen.findByRole('heading', { name: 'Registros del mes' })).toBeInTheDocument()
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByRole('form', { name: 'Agendar cita médica' })).toBeInTheDocument()
+    expect(within(dialog).queryByRole('group', { name: 'Tipo de registro' })).not.toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: /Actividad personal/ })).not.toBeInTheDocument()
   })
 
   it('lists booked entries for the month and opens booking directly from a calendar day', async () => {
@@ -80,7 +140,7 @@ describe('AgendaPage consultation', () => {
     selectOctober()
     const calendar = screen.getByRole('region', { name: 'Calendario de octubre de 2026' })
     expect(within(calendar).getByRole('button', { name: 'Mes anterior' })).toBeInTheDocument()
-    expect(within(calendar).getByRole('button', { name: 'Seleccionar año y mes' })).toHaveTextContent('octubre de 2026')
+    expect(within(calendar).getByRole('button', { name: /seleccionar año y mes/i })).toHaveTextContent('octubre de 2026')
     fireEvent.click(within(calendar).getByRole('button', { name: /Seleccionar 5 de octubre/ }))
     const form = screen.getByRole('form', { name: 'Agendar cita médica' })
     const search = within(form).getByRole('combobox', { name: 'Buscar paciente' })
@@ -132,14 +192,14 @@ describe('AgendaPage consultation', () => {
   it('selects a year, then a month, then shows the day grid without changing the booking flow', async () => {
     renderAgenda()
     selectOctober()
-    fireEvent.click(screen.getByRole('button', { name: 'Seleccionar año y mes' }))
+    fireEvent.click(screen.getByRole('button', { name: /seleccionar año y mes/i }))
     const calendar = screen.getByRole('region', { name: 'Calendario de octubre de 2026' })
     expect(within(calendar).getByLabelText('Seleccionar año')).toBeInTheDocument()
     fireEvent.click(within(calendar).getByRole('button', { name: '2027' }))
     expect(within(calendar).getByLabelText('Seleccionar mes')).toBeInTheDocument()
     fireEvent.click(within(calendar).getByRole('button', { name: 'marzo' }))
     expect(screen.getByRole('button', { name: /Seleccionar 1 de marzo de 2027/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Seleccionar año y mes' })).toHaveTextContent('marzo de 2027')
+    expect(screen.getByRole('button', { name: /seleccionar año y mes/i })).toHaveTextContent('marzo de 2027')
     await waitFor(() => expect(getAgendaMonth).toHaveBeenCalledWith(3, 2027, expect.any(AbortSignal)))
     fireEvent.click(screen.getByRole('button', { name: /Seleccionar 1 de marzo de 2027/ }))
     expect(screen.getByRole('dialog', { name: 'Agendar cita médica' })).toBeInTheDocument()
@@ -161,7 +221,7 @@ describe('AgendaPage consultation', () => {
     expect(within(months).getByRole('button', { name: 'octubre' })).toHaveAttribute('aria-pressed', 'true')
     fireEvent.click(within(months).getByRole('button', { name: 'octubre' }))
     expect(within(calendar).getByRole('button', { name: /Seleccionar 5 de octubre/ })).toBeInTheDocument()
-    fireEvent.click(within(calendar).getByRole('button', { name: 'Seleccionar año y mes' }))
+    fireEvent.click(within(calendar).getByRole('button', { name: /seleccionar año y mes/i }))
     expect(within(calendar).getByLabelText('Seleccionar año')).toBeInTheDocument()
   })
 
@@ -172,7 +232,7 @@ describe('AgendaPage consultation', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Ir a hoy' }))
     const today = new Date()
     const label = new Intl.DateTimeFormat('es-EC', { month: 'long', year: 'numeric' }).format(today)
-    expect(screen.getByRole('button', { name: 'Seleccionar año y mes' })).toHaveTextContent(label)
+    expect(screen.getByRole('button', { name: /seleccionar año y mes/i })).toHaveTextContent(label)
     expect(screen.getByRole('button', { name: new RegExp(`Seleccionar ${today.getDate()} de ${label}`) })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
@@ -203,13 +263,51 @@ describe('AgendaPage consultation', () => {
     fireEvent.click(screen.getByRole('button', { name: /Seleccionar 5 de octubre/ }))
     const form = screen.getByRole('form', { name: 'Agendar cita médica' })
     fireEvent.change(within(form).getByRole('combobox', { name: 'Buscar paciente' }), { target: { value: 'Paciente' } })
-    await waitFor(() => expect(getPatients).toHaveBeenCalledWith({ buscar: 'Paciente', page: 1 }, expect.any(AbortSignal)))
+    await waitFor(() => expect(getPatients).toHaveBeenCalledWith({ buscar: 'Paciente' }, expect.any(AbortSignal)))
     fireEvent.click(await within(form).findByRole('option', { name: /Paciente recibido.*001/ }))
     expect(within(form).getByRole('status')).toHaveTextContent('Paciente seleccionado: Paciente recibido · Código: 001')
     fireEvent.change(within(form).getByLabelText('Hora de inicio'), { target: { value: '09:00' } })
     fireEvent.change(within(form).getByLabelText('Hora de fin'), { target: { value: '10:00' } })
     fireEvent.submit(form)
     await waitFor(() => expect(createMedicalAppointment).toHaveBeenCalledExactlyOnceWith({ codigo_paciente: '001', fecha: '2026-10-05', hora_inicio: '09:00', hora_fin: '10:00', descripcion: null }))
+  })
+
+  it('7.1 · anticipa el horario de atención para citas médicas y no lo aplica a actividades personales', async () => {
+    vi.mocked(createPersonalEntry).mockResolvedValue('Actividad personal registrada.')
+    renderAgenda()
+    selectOctober()
+    // Sábado 10 de octubre: sin atención (marcado en el calendario) y rechazado para citas médicas.
+    const saturday = screen.getByRole('button', { name: /Seleccionar 10 de octubre.*sin atención/ })
+    fireEvent.click(saturday)
+    const form = screen.getByRole('form', { name: 'Agendar cita médica' })
+    expect(form).toHaveTextContent('Horario de atención: Lunes a viernes, de 08:00 a 18:00')
+    await choosePatient(form)
+    fireEvent.change(within(form).getByLabelText('Hora de inicio'), { target: { value: '09:00' } })
+    fireEvent.change(within(form).getByLabelText('Hora de fin'), { target: { value: '10:00' } })
+    fireEvent.submit(form)
+    expect(await within(form).findByRole('alert')).toHaveTextContent('Solo se pueden agendar citas de lunes a viernes.')
+    expect(createMedicalAppointment).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Actividad personal' }))
+    const personalForm = screen.getByRole('form', { name: 'Agendar actividad personal' })
+    expect(personalForm).not.toHaveTextContent('Horario de atención')
+    fireEvent.change(within(personalForm).getByLabelText('Hora de inicio'), { target: { value: '19:00' } })
+    fireEvent.change(within(personalForm).getByLabelText('Hora de fin'), { target: { value: '20:00' } })
+    fireEvent.change(within(personalForm).getByLabelText('Descripción'), { target: { value: 'Curso' } })
+    fireEvent.submit(personalForm)
+    await waitFor(() => expect(createPersonalEntry).toHaveBeenCalledExactlyOnceWith({ fecha: '2026-10-10', hora_inicio: '19:00', hora_fin: '20:00', descripcion: 'Curso' }))
+  })
+
+  it('7.1 · rechaza horas fuera de 08:00–18:00 y fechas de otro mes antes de llamar al servidor', async () => {
+    renderAgenda()
+    selectOctober()
+    fireEvent.click(screen.getByRole('button', { name: /Seleccionar 5 de octubre/ }))
+    const form = screen.getByRole('form', { name: 'Agendar cita médica' })
+    await choosePatient(form)
+    fireEvent.change(within(form).getByLabelText('Hora de inicio'), { target: { value: '17:30' } })
+    fireEvent.change(within(form).getByLabelText('Hora de fin'), { target: { value: '18:30' } })
+    fireEvent.submit(form)
+    expect(await within(form).findByRole('alert')).toHaveTextContent('El horario de atención es de 08:00 a 18:00.')
+    expect(createMedicalAppointment).not.toHaveBeenCalled()
   })
 
   it('requires a new visible patient selection after changing the entry type', async () => {
@@ -256,7 +354,7 @@ describe('AgendaPage consultation', () => {
     const form = screen.getByRole('form', { name: 'Agendar cita médica' })
     const search = within(form).getByRole('combobox', { name: 'Buscar paciente' })
     fireEvent.change(search, { target: { value: '001' } })
-    await waitFor(() => expect(getPatients).toHaveBeenCalledWith({ buscar: '001', page: 1 }, expect.any(AbortSignal)))
+    await waitFor(() => expect(getPatients).toHaveBeenCalledWith({ buscar: '001' }, expect.any(AbortSignal)))
     await within(form).findByRole('option', { name: /Paciente recibido.*001/ })
     fireEvent.keyDown(search, { key: 'Enter' })
     expect(within(form).getByRole('status')).toHaveTextContent('Paciente seleccionado: Paciente recibido · Código: 001')
@@ -285,9 +383,9 @@ describe('AgendaPage consultation', () => {
     fireEvent.click(screen.getByRole('button', { name: /Seleccionar 5 de octubre/ }))
     const search = screen.getByRole('combobox', { name: 'Buscar paciente' })
     fireEvent.change(search, { target: { value: 'viejo' } })
-    await waitFor(() => expect(getPatients).toHaveBeenCalledWith({ buscar: 'viejo', page: 1 }, expect.any(AbortSignal)))
+    await waitFor(() => expect(getPatients).toHaveBeenCalledWith({ buscar: 'viejo' }, expect.any(AbortSignal)))
     fireEvent.change(search, { target: { value: 'nuevo' } })
-    await waitFor(() => expect(getPatients).toHaveBeenCalledWith({ buscar: 'nuevo', page: 1 }, expect.any(AbortSignal)))
+    await waitFor(() => expect(getPatients).toHaveBeenCalledWith({ buscar: 'nuevo' }, expect.any(AbortSignal)))
     expect(signals.find((request) => request.term === 'viejo')?.signal.aborted).toBe(true)
     finishOld({ data: [{ id: 'old', codigo_paciente: '099', nombres: 'Resultado viejo', cedula: '0912345678', telefono: null, direccion: null, fecha_nacimiento: null }], current_page: 1, last_page: 1, per_page: 20, total: 1, next_page_url: null, prev_page_url: null })
     expect(await screen.findByText('Sin coincidencias. Prueba otro nombre o código.')).toBeInTheDocument()
@@ -313,12 +411,12 @@ describe('AgendaPage consultation', () => {
     const form = screen.getByRole('form', { name: 'Agendar cita médica' })
     const search = within(form).getByRole('combobox', { name: 'Buscar paciente' })
     fireEvent.click(within(form).getByRole('button', { name: 'Desplegar pacientes' }))
-    await waitFor(() => expect(getPatients).toHaveBeenCalledWith({ page: 1 }, expect.any(AbortSignal)))
+    await waitFor(() => expect(getPatients).toHaveBeenCalledWith({}, expect.any(AbortSignal)))
     fireEvent.change(search, { target: { value: 'María' } })
     expect(await within(form).findByRole('alert')).toHaveTextContent('No fue posible buscar pacientes')
     fireEvent.click(within(form).getByRole('button', { name: 'Reintentar' }))
     expect(await within(form).findByRole('option', { name: /María Dos.*002/ })).toBeInTheDocument()
-    expect(within(form).getByText(/Se muestra la primera página/)).toBeInTheDocument()
+    expect(within(form).queryByText(/primera página/)).not.toBeInTheDocument()
     fireEvent.keyDown(search, { key: 'ArrowDown' })
     fireEvent.keyDown(search, { key: 'Enter' })
     expect(within(form).getByRole('status')).toHaveTextContent('María Dos · Código: 002')
@@ -388,7 +486,7 @@ describe('AgendaPage consultation', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
     fireEvent.click(screen.getByRole('button', { name: 'Mes siguiente' }))
     expect(screen.getByRole('button', { name: /Seleccionar 1 de noviembre/ })).toHaveAttribute('aria-pressed', 'false')
-    expect(screen.getByRole('button', { name: 'Seleccionar año y mes' })).toHaveTextContent('noviembre de 2026')
+    expect(screen.getByRole('button', { name: /seleccionar año y mes/i })).toHaveTextContent('noviembre de 2026')
     await waitFor(() => expect(getAgendaMonth).toHaveBeenCalledWith(11, 2026, expect.any(AbortSignal)))
   })
 
@@ -420,12 +518,16 @@ describe('AgendaPage consultation', () => {
     expect(vi.mocked(getAgendaMonth).mock.calls.length).toBeGreaterThanOrEqual(2)
   })
 
-  it('does not offer appointment creation to an assistant', async () => {
+  it('offers an assistant medical appointments only, without personal events or deletion', async () => {
     renderAgenda('asistente')
     selectOctober()
     fireEvent.click(screen.getByRole('button', { name: /Seleccionar 5 de octubre/ }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByRole('form', { name: 'Agendar cita médica' })).toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: /Actividad personal/ })).not.toBeInTheDocument()
+    fireEvent.keyDown(document, { key: 'Escape' })
     expect(await within(screen.getByRole('region', { name: 'Registros agendados' })).findByText('2 registros agendados')).toBeInTheDocument()
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Eliminar' })).not.toBeInTheDocument()
   })
 
   it.each([[409, 'Horario ocupado.'], [422, 'El código de paciente no existe.']] as const)('shows backend %s and keeps the appointment form open', async (status, message) => {

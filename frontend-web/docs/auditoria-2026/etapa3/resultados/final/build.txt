@@ -1,0 +1,59 @@
+
+> frontend-web@0.0.0 build
+> tsc -b && vite build
+
+[36mvite v8.3.0 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 2176 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                     0.62 kB │ gzip:   0.38 kB
+dist/assets/ActivitiesPage-CMpYTXUA.css             1.39 kB │ gzip:   0.36 kB
+dist/assets/AgendaPage-7kza1Cjw.css                 1.50 kB │ gzip:   0.45 kB
+dist/assets/MedicalAppointmentsPage-kG2WlUAf.css    1.76 kB │ gzip:   0.49 kB
+dist/assets/CashPage-DGHrPYjt.css                   2.95 kB │ gzip:   1.09 kB
+dist/assets/index-zQNwMCfq.css                    107.81 kB │ gzip:  22.37 kB
+dist/assets/plural-BI52Ye1g.js                      0.05 kB │ gzip:   0.07 kB
+dist/assets/iso-0mGckSVR.js                         0.09 kB │ gzip:   0.10 kB
+dist/assets/chevron-left-CU-JSd4B.js                0.15 kB │ gzip:   0.16 kB
+dist/assets/plus-Dwc3zK3I.js                        0.18 kB │ gzip:   0.16 kB
+dist/assets/search-DvOoiuc8.js                      0.20 kB │ gzip:   0.18 kB
+dist/assets/ellipsis-vertical-CfwP2aIl.js           0.29 kB │ gzip:   0.20 kB
+dist/assets/pagination-BLHFZgGm.js                  0.29 kB │ gzip:   0.18 kB
+dist/assets/appointmentStatus-CbHMcKAG.js           0.45 kB │ gzip:   0.28 kB
+dist/assets/SearchField-D6TCpLz7.js                 0.55 kB │ gzip:   0.31 kB
+dist/assets/EmptyState-Be5l9Se1.js                  0.62 kB │ gzip:   0.37 kB
+dist/assets/odontogramUnsavedChanges--Jf3TI5l.js    0.70 kB │ gzip:   0.43 kB
+dist/assets/IncrementalList-XS6Xx1qc.js             0.72 kB │ gzip:   0.44 kB
+dist/assets/serverValidation-DuM99vnr.js            0.76 kB │ gzip:   0.50 kB
+dist/assets/displayFormat-C3ajGCwZ.js               0.82 kB │ gzip:   0.42 kB
+dist/assets/patientService-C9l2D5y9.js              0.96 kB │ gzip:   0.48 kB
+dist/assets/patientLoadError-DSxEtEpO.js            0.98 kB │ gzip:   0.54 kB
+dist/assets/reportService-D9mFv60N.js               1.23 kB │ gzip:   0.60 kB
+dist/assets/activityService-zjFpIhY5.js             1.28 kB │ gzip:   0.54 kB
+dist/assets/ErrorState-BQxxEk2H.js                  1.76 kB │ gzip:   0.90 kB
+dist/assets/agendaService-CSQM5ajd.js               2.35 kB │ gzip:   0.88 kB
+dist/assets/ReportsPage-CwD2FbfP.js                 6.90 kB │ gzip:   2.23 kB
+dist/assets/PatientWorkspace-CCaQEd8c.js            7.31 kB │ gzip:   2.85 kB
+dist/assets/PatientAccountsSection-DVIISZXT.js      7.36 kB │ gzip:   2.90 kB
+dist/assets/PatientsPage-B9j3ED7Q.js                9.83 kB │ gzip:   3.56 kB
+dist/assets/PatientEvidenceSection-DkyTNbxv.js     12.67 kB │ gzip:   4.24 kB
+dist/assets/CatalogPage-CVuhVGUj.js                12.79 kB │ gzip:   3.52 kB
+dist/assets/ClinicalHistorySection-BoE0y6Rb.js     13.78 kB │ gzip:   3.82 kB
+dist/assets/UsersPage-B-J9KA0n.js                  15.98 kB │ gzip:   4.38 kB
+dist/assets/DashboardPage-JvPsiGxd.js              16.66 kB │ gzip:   4.95 kB
+dist/assets/PatientDiagnosisSection-BT8Xx-jS.js    17.01 kB │ gzip:   5.67 kB
+dist/assets/SystemActivityPage-yw1WiFBm.js         17.33 kB │ gzip:   5.02 kB
+dist/assets/CashPage-DKrpKC0D.js                   21.14 kB │ gzip:   6.85 kB
+dist/assets/ActivitiesPage-CkpqCpkZ.js             24.37 kB │ gzip:   7.15 kB
+dist/assets/AgendaPage-BQ5y5tz9.js                 28.64 kB │ gzip:   8.08 kB
+dist/assets/MedicalAppointmentsPage-uiNgzrw7.js    36.78 kB │ gzip:   9.47 kB
+dist/assets/index-DMtkNCTZ.js                     606.57 kB │ gzip: 189.91 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 541ms[39m
+exit=0

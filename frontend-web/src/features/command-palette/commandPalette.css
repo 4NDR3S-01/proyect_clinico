@@ -1,0 +1,32 @@
+/* Etapa 5.2 · Buscador global y paleta de comandos · diálogo, cargado en diferido (clases propias con prefijo command-) */
+
+.command-palette { display: flex; flex-direction: column; gap: 12px; margin: -8px -8px 0; }
+.command-search { position: relative; }
+.command-search-icon { position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--ds-action-primary); pointer-events: none; }
+.command-input { width: 100%; min-height: 50px; padding: 0 14px 0 44px; border: 1px solid var(--ds-border-strong); border-radius: 14px; color: var(--ds-text-primary); background: var(--ds-surface-raised); font-size: var(--ds-text-base); }
+.command-input::placeholder { color: var(--ds-text-meta); }
+.command-input:focus { border-color: var(--ds-blue-500); outline: 3px solid color-mix(in srgb, var(--ds-blue-500) 22%, transparent); outline-offset: 0; }
+.command-results { display: grid; gap: 10px; max-height: min(56dvh, 460px); overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
+.command-group { display: grid; gap: 2px; }
+.command-group-label { padding: 4px 10px; color: var(--ds-text-secondary); font-size: var(--ds-text-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.command-option { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 10px; border-radius: 12px; color: var(--ds-text-primary); cursor: pointer; }
+.command-option[aria-selected="true"] { background: var(--ds-blue-50); box-shadow: inset 0 0 0 1px var(--ds-blue-200); }
+.command-option-icon { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: var(--ds-action-primary); background: var(--ds-blue-50); }
+.command-option[aria-selected="true"] .command-option-icon { color: #fff; background: var(--ds-action-primary); }
+.command-option-text { display: grid; min-width: 0; flex: 1 1 auto; }
+.command-option-label { overflow: hidden; font-size: var(--ds-text-sm); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.command-option-hint { overflow: hidden; color: var(--ds-text-secondary); font-size: var(--ds-text-xs); text-overflow: ellipsis; white-space: nowrap; }
+.command-option-enter { flex: none; color: var(--ds-action-primary); }
+.command-state { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; color: var(--ds-text-secondary); font-size: var(--ds-text-sm); }
+.command-state-error { color: var(--ds-danger-text, var(--ds-danger-700)); }
+.command-retry { color: var(--ds-action-primary); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.command-footer { display: flex; flex-wrap: wrap; gap: 6px 16px; padding-top: 10px; border-top: 1px solid var(--ds-border); color: var(--ds-text-secondary); font-size: var(--ds-text-xs); }
+.command-footer kbd { margin-right: 4px; padding: 0 6px; border: 1px solid var(--ds-border); border-radius: 5px; background: var(--ds-surface-sunken); font: 600 11px/18px var(--ds-font-sans, inherit); }
+
+@media (max-width: 767px) {
+  .command-footer { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .command-option { transition: background-color 120ms ease, box-shadow 120ms ease; }
+}

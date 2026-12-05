@@ -1,0 +1,167 @@
+{
+  "modo": "carga",
+  "plazos": "originales",
+  "procesosCarga": 24,
+  "nucleos": 24,
+  "aprobadas": 670,
+  "total": 695,
+  "fallidas": 25,
+  "segundos": 66,
+  "pruebaMasLentaMs": 9222,
+  "pruebaMasLenta": "src\\features\\catalog\\CatalogPage.test.tsx > keeps all fetched services reachable while limiting the initial DOM",
+  "fallosPorPlazo": 25,
+  "fallosPorAsercion": 0,
+  "fallos": [
+    {
+      "kind": "plazo",
+      "test": "src\\app\\AppRouter.test.tsx > unmounts the previous account patient workspace when the session identity changes",
+      "ms": 2051,
+      "first": "Error: Unable to find role=\"heading\" and name \"Previous clinical identity\""
+    },
+    {
+      "kind": "plazo",
+      "test": "src\\app\\AppRouter.test.tsx > loads the real history section through the existing patient route for the doctor",
+      "ms": 1503,
+      "first": "Error: Unable to find an element with the text: Dato recibido. This could be because the text is broken up by multiple elements. In this case, you can provide a"
+    },
+    {
+      "kind": "plazo",
+      "test": "src\\app\\AppRouter.test.tsx > redirects authenticated users away from password recovery",
+      "ms": 1444,
+      "first": "Error: Unable to find role=\"heading\" and name \"Bienvenida, Doctora\""
+    },
+    {
+      "kind": "plazo",
+      "test": "src\\components\\ui\\IncrementalList.test.tsx > renders received records in bounded batches without truncating access to the remainder",
+      "ms": 5979,
+      "first": "Error: Test timed out in 5000ms."
+    },
+    {
+      "kind": "plazo",
+      "test": "src\\features\\activities\\ActivitiesPage.test.tsx > keeps a large server result accessible without mounting every row at once",
+      "ms": 5661,
+      "first": "Error: Test timed out in 5000ms."
+    },
+    {
+      "kind": "plazo",
+      "test": "src\\features\\activities\\ActivitiesPage.test.tsx > preserves the list scroll position when a new period is applied",
+      "ms": 6619,
+      "first": "Error: Test timed out in 5000ms."
+    },
+    {
+      "kind": "plazo",
+      "test": "src\\features\\agenda\\stage41Agenda.test.tsx > lists the occupied slots of the day, warns about overlaps and still lets the backend decide",
+      "ms": 6162,
+      "first": "Error: Test timed out in 5000ms."
+    },
+    {
+      "kind": "plazo",
+      "test": "src\\features\\agenda\\stage41Agenda.test.tsx > closes the record menu with Escape or an outside click",
+      "ms": 5117,
+      "first": "Error: Test timed out in 5000ms."
+    },
+    {
+      "kind": "plazo",
+      "test": "src\\features\\agenda\\stage41Agenda.test.tsx > confirms deletion with the current schedule and the same endpoint",
+      "ms": 8419,
+      "first": "Error: Test timed out in 5000ms."
+    },
+    {
+      "kind": "plazo",
+      "test": "src\\features\\agenda\\stage41Agenda.test.tsx > reads the occupied slots of another month on demand and never claims the day is free without data",
+      "ms": 5083,
+      "first": "Error: Test timed out in 5000ms."
+    },
+    {
+      "kind": "plazo",
+      "test": "src\\features\\agenda\\stage41Agenda.test.tsx > reports a failed lookup of another month and lets the user retry",
+      "ms": 6288,
+      "first": "Error: Test timed out in 5000ms."
+    },
+    {
+      "kind": "plazo",
+      "test": "src\\features\\audit\\SystemActivityPage.test.tsx > bounds the DOM for complete audit responses without dropping records",
+      "ms": 8459,
+      "first": "Error: Test timed out in 5000ms."
+    },
+    {
+      "kind": "plazo",
+      "test": "src\\features\\assistant\\PatientAccountsSection.test.tsx > renders a bounded first batch after the complete account scan",
+      "ms": 6504,
+      "first": "Error: Test timed out in 5000ms."
+    },
+    {
+      "kind": "plazo",
+      "test": "src\\features\\auth\\AuthContext.test.tsx > moves from login to the protected area after a successful response",
+      "ms": 1799,
+      "first": "Error: Unable to find role=\"heading\" and name \"Bienvenida, Doctora\""
+    },
+    {
+      "kind": "plazo",
+      "test": "src\\features\\auth\\AuthContext.test.tsx > returns to the public presentation after logout even if the server request fails",
+      "ms": 1266,
+      "first": "Error: Unable to find role=\"heading\" and name \"Bienvenida, Doctora\""
+    },
+    {
+      "kind": "plazo",
+      "test": "src\\features\\auth\\sessionExpiry.test.tsx > treats a stored token rejected with 401 on reload as an expired session",
+      "ms": 1285,
+      "first": "Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).toHaveTextContent()\u001b[22m"
+    },
+    {
+      "kind": "plazo",
+      "test": "src\\features\\cash\\stage45Cash.test.tsx > filtra por tipo y busca sin tildes sobre el período completo, sin tocar los totales del servidor",
+      "ms": 5710,
+      "first": "Error: Test timed out in 5000ms."
+    },
+    {
+      "kind": "plazo",
+      "test": "src\\features\\catalog\\CatalogPage.test.tsx > keeps all fetched services reachable while limiting the initial DOM",
+      "ms": 9222,
+      "first": "Error: Test timed out in 5000ms."
+    },
+    {
+      "kind": "plazo",
+      "test": "src\\features\\command-palette\\stage52CommandPalette.test.tsx > se abre con Ctrl + K y con el botón, enfoca la búsqueda y devuelve el foco al cerrar con Escape",
+      "ms": 3478,
+      "first": "Error: \u001b[2mexpect(\u001b[22m\u001b[31melement\u001b[39m\u001b[2m).not.toBeInTheDocument()\u001b[22m"
+    },
+    {
+      "kind": "plazo",
+      "test": "src\\features\\medical-appointments\\MedicalAppointmentsPage.test.tsx > identifies reservations in the cancel confirmation and uses their appointment ID",
+      "ms": 1938,
+      "first": "Error: Unable to find role=\"button\" and name \"Ver detalles\""
+    },
+    {
+      "kind": "plazo",
+      "test": "src\\features\\medical-appointments\\stage41MedicalAppointments.test.tsx > filters locally from the state shortcuts and keeps the select in sync",
+      "ms": 2070,
+      "first": "Error: Unable to find role=\"button\" and name \"Ver detalles\""
+    },
+    {
+      "kind": "plazo",
+      "test": "src\\features\\patients\\patientPages.test.tsx > redirects the old Resumen route into Historial clínico",
+      "ms": 1513,
+      "first": "Error: Unable to find role=\"heading\" and name \"Datos generales del paciente\""
+    },
+    {
+      "kind": "plazo",
+      "test": "src\\features\\patients\\stage43Clinical.test.tsx > descarta cambios solo tras confirmar y cuenta las piezas modificadas",
+      "ms": 5307,
+      "first": "Error: Test timed out in 5000ms."
+    },
+    {
+      "kind": "plazo",
+      "test": "src\\features\\patients\\stage7PatientCounters.test.tsx > distingue el total global del backend de los contadores de la página actual sin inventar totales",
+      "ms": 6139,
+      "first": "Error: Test timed out in 5000ms."
+    },
+    {
+      "kind": "plazo",
+      "test": "src\\features\\reports\\ReportsPage.test.tsx > shows only validated backend metrics and all twelve returned months",
+      "ms": 5153,
+      "first": "Error: Test timed out in 5000ms."
+    }
+  ],
+  "informe": "<scratchpad>\\vitest\\carga-originales.json"
+}

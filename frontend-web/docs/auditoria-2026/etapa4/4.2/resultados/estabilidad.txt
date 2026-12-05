@@ -1,0 +1,7 @@
+Estabilidad de Vitest (30-11-2026, Etapa 4.2)
+- Suite completa individual, caché de Vite caliente: 5/5 × 573/573 (tras la estabilización) y 3/3 × 585/585 (final).
+- Suite completa individual, caché de Vite en frío (rm -rf node_modules/.vite/vitest antes de cada ejecución): 3/3 × 585/585.
+- Estrés con 2 suites completas simultáneas: ronda 1 → 585/585 y 582/585 (AuthContext «moves from login…» y 2 de AppRouter, por saturación de CPU); ronda 2 → 585/585 y 585/585.
+- Estrés con 3 suites simultáneas: 17–25 fallos repartidos en muchos archivos (saturación generalizada; no atribuible a una prueba concreta).
+- Pruebas focalizadas (ActivitiesPage + AuthContext): 5/5 × 49/49.
+- Validación final (tras completar la etapa): 3/3 × 588/588 (573 originales + 15 nuevas).

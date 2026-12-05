@@ -1,0 +1,18 @@
+/* Base global: tipografía, foco visible y movimiento reducido. Consume tokens.css. */
+:root { font-family: var(--ds-font-sans); color: var(--ds-text-body); background: var(--ds-surface-page); font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+* { box-sizing: border-box; }
+html { min-width: 320px; background: var(--ds-surface-page); }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+/* Etapa 3: el reset de controles vive en @layer base para que las utilidades tipográficas de Tailwind
+   (text-sm, font-semibold…) se apliquen como están escritas. Antes, sin capa, las anulaba en todos los controles. */
+@layer base {
+  button, input, select, textarea { font: inherit; }
+}
+/* Campos ≥ 16 px en móvil: evita el zoom automático de iOS al enfocar. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea { font-size: max(16px, 1em); }
+}
+button, a { -webkit-tap-highlight-color: transparent; }
+/* Indicador de foco sólido (WCAG 2.4.7): contraste ≥ 3:1 frente a fondos claros. */
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: var(--ds-focus-width) solid var(--ds-focus-color); outline-offset: var(--ds-focus-offset); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }

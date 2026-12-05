@@ -1,0 +1,16 @@
+{
+  "modo": "carga",
+  "plazos": "actuales",
+  "procesosCarga": 24,
+  "nucleos": 24,
+  "aprobadas": 695,
+  "total": 695,
+  "fallidas": 0,
+  "segundos": 88,
+  "pruebaMasLentaMs": 11407,
+  "pruebaMasLenta": "src\\features\\catalog\\CatalogPage.test.tsx > keeps all fetched services reachable while limiting the initial DOM",
+  "fallosPorPlazo": 0,
+  "fallosPorAsercion": 0,
+  "fallos": [],
+  "informe": "<scratchpad>\\vitest\\carga-actuales.json"
+}

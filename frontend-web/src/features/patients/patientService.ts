@@ -37,9 +37,10 @@ export async function getPatients(params: { buscar?: string; page?: number } = {
   return patientPageSchema.parse(data)
 }
 
-export async function getPatient(id: string): Promise<Patient> {
+export async function getPatient(id: string, signal?: AbortSignal): Promise<Patient> {
   requireApiBaseUrl()
-  const { data } = await apiClient.get<unknown>(`/pacientes/${encodeURIComponent(id)}`)
+  const url = `/pacientes/${encodeURIComponent(id)}`
+  const { data } = signal ? await apiClient.get<unknown>(url, { signal }) : await apiClient.get<unknown>(url)
   return z.object({ data: patientSchema }).parse(data).data
 }
 

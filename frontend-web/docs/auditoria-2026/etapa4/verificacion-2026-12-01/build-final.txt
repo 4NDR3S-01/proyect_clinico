@@ -1,0 +1,67 @@
+
+> frontend-web@0.0.0 build
+> tsc -b && vite build
+
+[36mvite v8.3.0 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 2194 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                     0.71 kB │ gzip:   0.41 kB
+dist/assets/CashPage-DGHrPYjt.css                   2.95 kB │ gzip:   1.09 kB
+dist/assets/MedicalAppointmentsPage-Phapj3EW.css   10.96 kB │ gzip:   2.46 kB
+dist/assets/patients-BildeE4m.css                  11.16 kB │ gzip:   2.39 kB
+dist/assets/agenda-Dt4t2sCc.css                    12.09 kB │ gzip:   2.69 kB
+dist/assets/ActivitiesPage-CbYkrbE5.css            14.45 kB │ gzip:   2.64 kB
+dist/assets/clinical-DaagK5Av.css                  26.11 kB │ gzip:   4.75 kB
+dist/assets/index-DrW-Kev_.css                     99.54 kB │ gzip:  20.71 kB
+dist/assets/plural-BI52Ye1g.js                      0.05 kB │ gzip:   0.07 kB
+dist/assets/iso-DnwX-kmJ.js                         0.09 kB │ gzip:   0.10 kB
+dist/assets/plus-CfF1pGwF.js                        0.18 kB │ gzip:   0.17 kB
+dist/assets/search-Buq6Bd0-.js                      0.20 kB │ gzip:   0.19 kB
+dist/assets/StatusBadge-C2PrYNtT.js                 0.25 kB │ gzip:   0.20 kB
+dist/assets/ellipsis-vertical-C-25yoXj.js           0.29 kB │ gzip:   0.21 kB
+dist/assets/pagination-DShG5yR0.js                  0.30 kB │ gzip:   0.18 kB
+dist/assets/pencil-C8gkvGnc.js                      0.31 kB │ gzip:   0.24 kB
+dist/assets/heart-pulse-CUxKMCel.js                 0.36 kB │ gzip:   0.28 kB
+dist/assets/clipboard-plus-DZFzXoAL.js              0.37 kB │ gzip:   0.26 kB
+dist/assets/trash-BYxbHBAm.js                       0.38 kB │ gzip:   0.25 kB
+dist/assets/calendar-plus-CaRN9GG4.js               0.39 kB │ gzip:   0.25 kB
+dist/assets/images-wvUOjeLk.js                      0.40 kB │ gzip:   0.29 kB
+dist/assets/sliders-horizontal-DSXnPYhN.js          0.45 kB │ gzip:   0.26 kB
+dist/assets/SearchField-Cq2VTmOD.js                 0.55 kB │ gzip:   0.32 kB
+dist/assets/calendar-check-2-BMDdWEe2.js            0.59 kB │ gzip:   0.30 kB
+dist/assets/EmptyState-B2zxYnks.js                  0.63 kB │ gzip:   0.38 kB
+dist/assets/IncrementalList-CdJa4YE-.js             0.73 kB │ gzip:   0.44 kB
+dist/assets/odontogramUnsavedChanges-BnGWUxul.js    0.73 kB │ gzip:   0.45 kB
+dist/assets/serverValidation-DCb8DTbW.js            0.77 kB │ gzip:   0.50 kB
+dist/assets/refresh-cw-Cezz375z.js                  0.82 kB │ gzip:   0.43 kB
+dist/assets/displayFormat-C3ajGCwZ.js               0.82 kB │ gzip:   0.42 kB
+dist/assets/FormField-Bdw1zyTt.js                   0.86 kB │ gzip:   0.42 kB
+dist/assets/patientService-B0pzBGW6.js              0.97 kB │ gzip:   0.49 kB
+dist/assets/ErrorState-HBylVKBj.js                  1.14 kB │ gzip:   0.67 kB
+dist/assets/reportService-Bo5nxRS1.js               1.24 kB │ gzip:   0.60 kB
+dist/assets/activityService-BREK0wbj.js             1.28 kB │ gzip:   0.54 kB
+dist/assets/Notice-Ik_-XnWp.js                      1.38 kB │ gzip:   0.66 kB
+dist/assets/appointmentStatus-D_5uCOh1.js           2.54 kB │ gzip:   0.95 kB
+dist/assets/patientLoadError-Dm8a6cMg.js            3.20 kB │ gzip:   1.43 kB
+dist/assets/agenda-uSm2NCfl.js                      4.82 kB │ gzip:   2.10 kB
+dist/assets/ReportsPage-D6kdkZqe.js                 6.95 kB │ gzip:   2.25 kB
+dist/assets/PatientAccountsSection-XVoNRrh_.js      7.39 kB │ gzip:   2.91 kB
+dist/assets/PatientWorkspace-CX3Zs--V.js            7.49 kB │ gzip:   2.95 kB
+dist/assets/PatientsPage-DwohZvTE.js               11.40 kB │ gzip:   4.15 kB
+dist/assets/CatalogPage--YbE_Orh.js                12.82 kB │ gzip:   3.53 kB
+dist/assets/ClinicalHistorySection-BxMG2KdT.js     13.55 kB │ gzip:   4.52 kB
+dist/assets/UsersPage-wFzOXkXA.js                  16.05 kB │ gzip:   4.40 kB
+dist/assets/DashboardPage-BYqeGamA.js              16.16 kB │ gzip:   4.78 kB
+dist/assets/SystemActivityPage-DZYxF5ET.js         17.38 kB │ gzip:   5.03 kB
+dist/assets/PatientEvidenceSection-BTerxg92.js     18.83 kB │ gzip:   6.48 kB
+dist/assets/PatientDiagnosisSection-Mxu3SHrx.js    20.33 kB │ gzip:   7.11 kB
+dist/assets/CashPage-Cg6VPZWV.js                   20.90 kB │ gzip:   6.73 kB
+dist/assets/ActivitiesPage-Bx6npZcL.js             25.94 kB │ gzip:   7.79 kB
+dist/assets/AgendaPage-E5T7Ax4d.js                 34.87 kB │ gzip:   9.67 kB
+dist/assets/MedicalAppointmentsPage-B20co3Ia.js    40.95 kB │ gzip:  10.53 kB
+dist/assets/jsx-runtime-BPEjYyL2.js               162.88 kB │ gzip:  51.37 kB
+dist/assets/index-MuP30aqZ.js                     446.28 kB │ gzip: 140.07 kB
+
+[32m✓ built in 653ms[39m

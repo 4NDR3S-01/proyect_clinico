@@ -1,7 +1,20 @@
-import type { InputHTMLAttributes } from 'react'
+import type { InputHTMLAttributes, Ref } from 'react'
 
-type FormFieldProps = InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string }
+type FormFieldProps = InputHTMLAttributes<HTMLInputElement> & { id: string; label: string; error?: string; hint?: string; ref?: Ref<HTMLInputElement>; fieldClassName?: string }
 
-export function FormField({ id, label, error, className = '', ...props }: FormFieldProps) {
-  return <label className="block text-sm font-medium text-slate-700" htmlFor={id}>{label}<input aria-describedby={error ? `${id}-error` : undefined} aria-invalid={Boolean(error)} className={`mt-2 block h-11 w-full rounded-lg border bg-white px-3 text-[15px] text-slate-950 shadow-sm transition placeholder:text-slate-400 ${error ? 'border-red-400' : 'border-slate-300 hover:border-slate-400 focus:border-clinic-500'} ${className}`} id={id} {...props}/>{error ? <span className="mt-1.5 block text-sm font-normal text-red-600" id={`${id}-error`}>{error}</span> : null}</label>
+/**
+ * Campo de texto con etiqueta, ayuda y error asociados por aria-describedby.
+ * La ayuda y el error quedan fuera de <label> para no duplicarse en el nombre accesible del campo,
+ * y el asterisco de obligatorio es decorativo (el campo ya expone `required`).
+ */
+export function FormField({ id, label, error, hint, className = '', fieldClassName = '', required, ...props }: FormFieldProps) {
+  const describedBy = [hint ? `${id}-hint` : '', error ? `${id}-error` : ''].filter(Boolean).join(' ') || undefined
+  return (
+    <div className={['admin-field', fieldClassName].filter(Boolean).join(' ')}>
+      <div className="admin-field-head"><label className="admin-field-label" htmlFor={id}>{label}</label>{required ? <span aria-hidden="true" className="admin-field-required">*</span> : null}</div>
+      <input aria-describedby={describedBy} aria-invalid={Boolean(error)} className={`admin-input mt-2 block w-full text-[15px] ${className}`} id={id} required={required} {...props}/>
+      {hint ? <span className="admin-field-hint" id={`${id}-hint`}>{hint}</span> : null}
+      {error ? <span className="admin-field-error" id={`${id}-error`}>{error}</span> : null}
+    </div>
+  )
 }

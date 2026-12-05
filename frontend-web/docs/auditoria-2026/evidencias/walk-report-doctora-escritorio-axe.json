@@ -1,0 +1,356 @@
+{
+  "pid": "01a21020-336e-709f-9f1a-8edb808ac44f",
+  "runs": [
+    {
+      "role": "doctora",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "loginMs": 702,
+      "pages": [
+        {
+          "route": "/",
+          "finalUrl": "/",
+          "ms": 3239,
+          "h1": "Bienvenida, Doctora",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "n": 4,
+              "help": "Elements must meet minimum color contrast ratio thresholds",
+              "sample": ".tracking-\\[0\\.18em\\]"
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".gap-2"
+            }
+          ]
+        },
+        {
+          "route": "/agenda",
+          "finalUrl": "/agenda",
+          "ms": 1821,
+          "h1": "Agenda",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 2,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".text-slate-600"
+            }
+          ]
+        },
+        {
+          "route": "/citas-medicas",
+          "finalUrl": "/citas-medicas",
+          "ms": 2112,
+          "h1": "Citas médicas",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".px-1"
+            }
+          ]
+        },
+        {
+          "route": "/actividades",
+          "finalUrl": "/actividades",
+          "ms": 2252,
+          "h1": "Actividades",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "n": 2,
+              "help": "Elements must meet minimum color contrast ratio thresholds",
+              "sample": "li:nth-child(1) > .col-span-2.lg\\:col-span-1.lg\\:col-start-3 > .admin-meta.mt-0\\.5.text-xs"
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".px-1"
+            }
+          ]
+        },
+        {
+          "route": "/caja",
+          "finalUrl": "/caja",
+          "ms": 2078,
+          "h1": "Caja",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".px-1"
+            }
+          ]
+        },
+        {
+          "route": "/pacientes",
+          "finalUrl": "/pacientes",
+          "ms": 2039,
+          "h1": "Pacientes",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "n": 3,
+              "help": "Elements must meet minimum color contrast ratio thresholds",
+              "sample": ".admin-directory-labels > span:nth-child(1)"
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".px-1"
+            }
+          ]
+        },
+        {
+          "route": "/pacientes/01a21020-336e-709f-9f1a-8edb808ac44f/historial",
+          "finalUrl": "/pacientes/01a21020-336e-709f-9f1a-8edb808ac44f/historial",
+          "ms": 3928,
+          "h1": "Andrés Mock Zambrano",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "n": 10,
+              "help": "Elements must meet minimum color contrast ratio thresholds",
+              "sample": ".admin-tab.py-4.focus-visible\\:outline-offset-\\[-3px\\]:nth-child(2)"
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".px-1"
+            }
+          ]
+        },
+        {
+          "route": "/pacientes/01a21020-336e-709f-9f1a-8edb808ac44f/diagnosticos",
+          "finalUrl": "/pacientes/01a21020-336e-709f-9f1a-8edb808ac44f/diagnosticos",
+          "ms": 3042,
+          "h1": "Andrés Mock Zambrano",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "n": 2,
+              "help": "Elements must meet minimum color contrast ratio thresholds",
+              "sample": ".admin-tab.py-4.focus-visible\\:outline-offset-\\[-3px\\]:nth-child(1)"
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".text-slate-600"
+            }
+          ]
+        },
+        {
+          "route": "/pacientes/01a21020-336e-709f-9f1a-8edb808ac44f/diagnosticos?apartado=odontograma",
+          "finalUrl": "/pacientes/01a21020-336e-709f-9f1a-8edb808ac44f/diagnosticos?apartado=odontograma",
+          "ms": 3012,
+          "h1": "Andrés Mock Zambrano",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "n": 2,
+              "help": "Elements must meet minimum color contrast ratio thresholds",
+              "sample": ".admin-tab.py-4.focus-visible\\:outline-offset-\\[-3px\\]:nth-child(1)"
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".text-slate-600"
+            }
+          ]
+        },
+        {
+          "route": "/pacientes/01a21020-336e-709f-9f1a-8edb808ac44f/radiografias",
+          "finalUrl": "/pacientes/01a21020-336e-709f-9f1a-8edb808ac44f/radiografias",
+          "ms": 2963,
+          "h1": "Andrés Mock Zambrano",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "n": 2,
+              "help": "Elements must meet minimum color contrast ratio thresholds",
+              "sample": ".admin-tab.py-4.focus-visible\\:outline-offset-\\[-3px\\]:nth-child(1)"
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".px-1"
+            }
+          ]
+        },
+        {
+          "route": "/servicios",
+          "finalUrl": "/servicios",
+          "ms": 2482,
+          "h1": "Mis servicios",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".px-1"
+            }
+          ]
+        },
+        {
+          "route": "/reportes",
+          "finalUrl": "/reportes",
+          "ms": 3240,
+          "h1": "Reportes",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "n": 12,
+              "help": "Elements must meet minimum color contrast ratio thresholds",
+              "sample": "section[aria-labelledby=\"_r_2_\"] > .mt-5 > .sm\\:grid-cols-3 > .rounded-xl.border.border-\\[\\#e0e9f4\\]:nth-child(1) > dt"
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".gap-2"
+            }
+          ]
+        },
+        {
+          "route": "/usuarios",
+          "finalUrl": "/usuarios",
+          "ms": 2263,
+          "h1": "Usuarios",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".px-1"
+            }
+          ]
+        },
+        {
+          "route": "/configuracion",
+          "finalUrl": "/configuracion",
+          "ms": 1399,
+          "h1": "Configuración",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must meet minimum color contrast ratio thresholds",
+              "sample": "label"
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".gap-2"
+            }
+          ]
+        }
+      ],
+      "console": [],
+      "failed": [
+        "FAILED http://127.0.0.1:5180/favicon.svg net::ERR_ABORTED"
+      ],
+      "apiCalls": [
+        "POST /auth/login 200",
+        "GET /user 200",
+        "GET /agenda?mes=11&anio=2026 200",
+        "GET /agenda?estado=pendiente 200",
+        "GET /reportes/dashboard 200",
+        "GET /actividades?mes=11&anio=2026 200",
+        "GET /actividades/resumen?periodo=mes&mes=11&anio=2026 200",
+        "GET /reportes/caja?periodo=dia&fecha=2026-11-24 200",
+        "GET /pacientes?page=1 200",
+        "GET /pacientes/01a21020-336e-709f-9f1a-8edb808ac44f 200",
+        "GET /historiales-clinicos/paciente/01a21020-336e-709f-9f1a-8edb808ac44f 200",
+        "GET /odontogramas/paciente/01a21020-336e-709f-9f1a-8edb808ac44f 200",
+        "GET /evidencias-clinicas/paciente/01a21020-336e-709f-9f1a-8edb808ac44f 200",
+        "GET /categorias-servicios 200",
+        "GET /servicios-consultorio 200",
+        "GET /reportes/clinicos 200",
+        "GET /reportes/economicos 200",
+        "GET /reportes/ingresos 200",
+        "GET /reportes/financieros?anio=2026 200",
+        "GET /usuarios/asistentes 200"
+      ]
+    }
+  ]
+}

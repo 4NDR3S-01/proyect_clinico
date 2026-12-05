@@ -1,0 +1,37 @@
+# PHPUnit: 23 pruebas solo-PostgreSQL contra BD desechable clinica_test (cluster QA temporal, 127.0.0.1:55432)
+
+Agenda Concurrencia (Tests\Feature\AgendaConcurrencia)
+ ✔ Race after availability check returns 409 without partial changes with data set 0
+ ✘ Race after availability check returns 409 without partial changes with data set 1
+   ├ PDOException: SQLSTATE[42703]: Undefined column: 7 ERROR:  column "nombre_reserva" of relation "agenda" does not exist
+   ├ #68 <backend-temporal>\tests\Feature\AgendaConcurrenciaTest.php(131): Illuminate\Foundation\Testing\TestCase->postJson()
+   ├ #69 <backend-temporal>\vendor\phpunit\phpunit\src\Framework\TestCase.php(1667): Tests\Feature\AgendaConcurrenciaTest->test_race_after_availability_check_returns_409_without_partial_changes()
+   ├ Next Illuminate\Database\QueryException: SQLSTATE[42703]: Undefined column: 7 ERROR:  column "nombre_reserva" of relation "agenda" does not exist
+   ├ #66 <backend-temporal>\tests\Feature\AgendaConcurrenciaTest.php(131): Illuminate\Foundation\Testing\TestCase->postJson()
+   ├ #67 <backend-temporal>\vendor\phpunit\phpunit\src\Framework\TestCase.php(1667): Tests\Feature\AgendaConcurrenciaTest->test_race_after_availability_check_returns_409_without_partial_changes()
+   ├ SQLSTATE[42703]: Undefined column: 7 ERROR:  column "nombre_reserva" of relation "agenda" does not exist
+   │ <backend-temporal>\tests\Feature\AgendaConcurrenciaTest.php:137
+ ✔ Race after availability check returns 409 without partial changes with data set 2
+ ✔ Race after availability check returns 409 without partial changes with data set 3
+ ✔ Database rejects overlaps even without service with data set 0
+ ✔ Database rejects overlaps even without service with data set 1
+ ✔ Database rejects overlaps even without service with data set 2
+ ✔ Adjacent slots other dates and nonblocking states are allowed
+ ✔ Migration rejects existing overlaps without changing records
+ ✔ Unrelated database errors propagate and roll back with data set 0
+ ✔ Unrelated database errors propagate and roll back with data set 1
+ ✔ Concurrent insert waits for commit or rollback with data set 0
+ ✔ Concurrent insert waits for commit or rollback with data set 1
+ ✔ Concurrent insert waits for commit or rollback with data set 2
+ ✔ Concurrent insert waits for commit or rollback with data set 3
+ ✔ Pending request race returns conflict and keeps one request
+ ✔ Pending requests are per patient and allow requests after state changes
+ ✔ Pending migration rejects duplicates without changing records
+ ✔ Pending request does not hide unrelated database errors
+Esquemas Trazabilidad (Tests\Feature\EsquemasTrazabilidad)
+ ✔ Tables are organized by area
+ ✔ Changes are traced with user ip and previous values
+ ✔ History never stores passwords and skips touch only updates
+ ✔ History cannot be altered
+FAILURES!
+Tests: 23, Assertions: 103, Failures: 1.

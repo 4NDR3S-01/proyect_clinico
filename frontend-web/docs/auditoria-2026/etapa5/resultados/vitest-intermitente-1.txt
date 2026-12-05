@@ -1,0 +1,677 @@
+
+ RUN  v5.0.1 <frontend-web>
+
+ ❯ src/features/auth/AuthContext.test.tsx (11 tests | 1 failed) 4525ms
+   ❯ AuthProvider (11)
+     × moves from login to the protected area after a successful response 1183ms
+ ❯ src/features/catalog/CatalogPage.test.tsx (6 tests | 1 failed) 7408ms
+   ❯ CatalogPage (6)
+     × keeps all fetched services reachable while limiting the initial DOM 5333ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/auth/AuthContext.test.tsx > AuthProvider > moves from login to the protected area after a successful response
+TestingLibraryElementError: Unable to find role="heading" and name "Bienvenida, Doctora"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"login-layout"[39m
+    [36m>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Clínica Dental"[39m
+        [33mclass[39m=[32m"login-visual"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"login-tooth-effect"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"login-tooth-float"[39m
+          [36m/>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"login-tooth-sheen"[39m
+          [36m/>[39m
+        [36m</span>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"login-dental-orbit"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mviewBox[39m=[32m"0 0 520 520"[39m
+        [36m>[39m
+          [36m<circle[39m
+            [33mclass[39m=[32m"login-orbit-ring-cover"[39m
+            [33mcx[39m=[32m"84"[39m
+            [33mcy[39m=[32m"95"[39m
+            [33mr[39m=[32m"9"[39m
+          [36m/>[39m
+          [36m<g[39m
+            [33mclass[39m=[32m"login-orbit-arcs"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-width[39m=[32m"1"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M145 280a245 245 0 0 1 245-245"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M145 280a245 245 0 0 0 109 205"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M185 280a205 205 0 0 1 205-205"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M185 280a205 205 0 0 0 92 171"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M225 280a165 165 0 0 1 165-165"[39m
+            [36m/>[39m
+          [36m</g>[39m
+          [36m<g[39m
+            [33mclass[39m=[32m"login-orbit-guides"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-width[39m=[32m"1"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M170 120h25l30 20"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M170 210h25l30 15"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M170 300h25l30-8"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M170 390h25l30-15"[39m
+            [36m/>[39m
+          [36m</g>[39m
+          [36m<g[39m
+            [33mclass[39m=[32m"login-orbit-nodes"[39m
+            [33mfill[39m=[32m"currentColor"[39m
+          [36m>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"195"[39m
+              [33mcy[39m=[32m"120"[39m
+              [33mr[39m=[32m"2"[39m
+            [36m/>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"195"[39m
+              [33mcy[39m=[32m"210"[39m
+              [33mr[39m=[32m"2"[39m
+            [36m/>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"195"[39m
+              [33mcy[39m=[32m"300"[39m
+              [33mr[39m=[32m"2"[39m
+            [36m/>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"195"[39m
+              [33mcy[39m=[32m"390"[39m
+              [33mr[39m=[32m"2"[39m
+            [36m/>[39m
+          [36m</g>[39m
+          [36m<g[39m
+            [33mclass[39m=[32m"login-orbit-labels"[39m
+            [33mfill[39m=[32m"currentColor"[39m
+          [36m>[39m
+            [36m<text[39m
+              [33mtext-anchor[39m=[32m"end"[39m
+              [33mx[39m=[32m"160"[39m
+              [33my[39m=[32m"125"[39m
+            [36m>[39m
+              [0mSALUD[0m
+            [36m</text>[39m
+            [36m<text[39m
+              [33mtext-anchor[39m=[32m"end"[39m
+              [33mx[39m=[32m"160"[39m
+              [33my[39m=[32m"215"[39m
+            [36m>[39m
+              [0mPLANIFICACIÓN[0m
+            [36m</text>[39m
+            [36m<text[39m
+              [33mtext-anchor[39m=[32m"end"[39m
+              [33mx[39m=[32m"160"[39m
+              [33my[39m=[32m"305"[39m
+            [36m>[39m
+              [0mTRATAMIENTO[0m
+            [36m</text>[39m
+            [36m<text[39m
+              [33mtext-anchor[39m=[32m"end"[39m
+              [33mx[39m=[32m"160"[39m
+              [33my[39m=[32m"395"[39m
+            [36m>[39m
+              [0mEVOLUCIÓN[0m
+            [36m</text>[39m
+          [36m</g>[39m
+        [36m</svg>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"login-visual-content"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"login-brand"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"login-brand-mark"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mviewBox[39m=[32m"0 0 64 72"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M32 10C24 10 19 5 12 8 4 11 5 23 8 33c3 11 8 30 13 31 5 1 6-18 11-18s6 19 11 18c5-1 10-20 13-31 3-10 4-22-4-25-7-3-12 2-20 2Z"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"5"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [36m<div>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"login-brand-name"[39m
+              [36m>[39m
+                [0mClínica [0m
+                [36m<strong>[39m
+                  [0mDental[0m
+                [36m</strong>[39m
+              [36m</p>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"login-brand-description"[39m
+              [36m>[39m
+                [0mHistorial clínico odontológico[0m
+              [36m</p>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"login-visual-copy"[39m
+          [36m>[39m
+            [36m<h2>[39m
+              [0mGestión clínica odontológica[0m
+            [36m</h2>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"login-visual-summary"[39m
+            [36m>[39m
+              [0mInformación organizada para el trabajo diario del consultorio.[0m
+            [36m</p>[39m
+            [36m<ul[39m
+              [33mclass[39m=[32m"login-clinical-areas"[39m
+            [36m>[39m
+              [36m<li>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-clipboard-list"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<rect[39m
+                    [33mheight[39m=[32m"4"[39m
+                    [33mrx[39m=[32m"1"[39m
+                    [33mry[39m=[32m"1"[39m
+                    [33mwidth[39m=[32m"8"[39m
+                    [33mx[39m=[32m"8"[39m
+                    [33my[39m=[32m"2"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M12 11h4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M12 16h4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M8 11h.01"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M8 16h.01"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+                [36m<div>[39m
+                  [36m<h3>[39m
+                    [0mHistorial clínico[0m
+                  [36m</h3>[39m
+                  [36m<p>[39m
+                    [0mInformación clínica centralizada por paciente.[0m
+                  [36m</p>[39m
+                [36m</div>[39m
+              [36m</li>[39m
+              [36m<li>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-scan"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M3 7V5a2 2 0 0 1 2-2h2"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M17 3h2a2 2 0 0 1 2 2v2"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M21 17v2a2 2 0 0 1-2 2h-2"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M7 21H5a2 2 0 0 1-2-2v-2"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+                [36m<div>[39m
+                  [36m<h3>[39m
+                    [0mOdontograma y archivos[0m
+                  [36m</h3>[39m
+                  [36m<p>[39m
+                    [0mAcceso al odontograma, radiografías y documentos asociados.[0m
+                  [36m</p>[39m
+                [36m</div>[39m
+              [36m</li>[39m
+              [36m<li>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-file-text"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M14 2v5a1 1 0 0 0 1 1h5"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M10 9H8"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M16 13H8"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M16 17H8"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+                [36m<div>[39m
+                  [36m<h3>[39m
+                    [0mTratamientos y evolución[0m
+                  [36m</h3>[39m
+                  [36m<p>[39m
+                    [0mConsulta de tratamientos y seguimiento clínico registrado.[0m
+                  [36m</p>[39m
+                [36m</div>[39m
+              [36m</li>[39m
+            [36m</ul>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33mclass[39m=[32m"login-form-area"[39m
+      [36m/>[39m
+    [36m</main>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"login-layout"[39m
+    [36m>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Clínica Dental"[39m
+        [33mclass[39m=[32m"login-visual"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"login-tooth-effect"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"login-tooth-float"[39m
+          [36m/>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"login-tooth-sheen"[39m
+          [36m/>[39m
+        [36m</span>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"login-dental-orbit"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mviewBox[39m=[32m"0 0 520 520"[39m
+        [36m>[39m
+          [36m<circle[39m
+            [33mclass[39m=[32m"login-orbit-ring-cover"[39m
+            [33mcx[39m=[32m"84"[39m
+            [33mcy[39m=[32m"95"[39m
+            [33mr[39m=[32m"9"[39m
+          [36m/>[39m
+          [36m<g[39m
+            [33mclass[39m=[32m"login-orbit-arcs"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-width[39m=[32m"1"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M145 280a245 245 0 0 1 245-245"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M145 280a245 245 0 0 0 109 205"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M185 280a205 205 0 0 1 205-205"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M185 280a205 205 0 0 0 92 171"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M225 280a165 165 0 0 1 165-165"[39m
+            [36m/>[39m
+          [36m</g>[39m
+          [36m<g[39m
+            [33mclass[39m=[32m"login-orbit-guides"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-width[39m=[32m"1"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M170 120h25l30 20"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M170 210h25l30 15"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M170 300h25l30-8"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M170 390h25l30-15"[39m
+            [36m/>[39m
+          [36m</g>[39m
+          [36m<g[39m
+            [33mclass[39m=[32m"login-orbit-nodes"[39m
+            [33mfill[39m=[32m"currentColor"[39m
+          [36m>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"195"[39m
+              [33mcy[39m=[32m"120"[39m
+              [33mr[39m=[32m"2"[39m
+            [36m/>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"195"[39m
+              [33mcy[39m=[32m"210"[39m
+              [33mr[39m=[32m"2"[39m
+            [36m/>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"195"[39m
+              [33mcy[39m=[32m"300"[39m
+              [33mr[39m=[32m"2"[39m
+            [36m/>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"195"[39m
+              [33mcy[39m=[32m"390"[39m
+              [33mr[39m=[32m"2"[39m
+            [36m/>[39m
+          [36m</g>[39m
+          [36m<g[39m
+            [33mclass[39m=[32m"login-orbit-labels"[39m
+            [33mfill[39m=[32m"currentColor"[39m
+          [36m>[39m
+            [36m<text[39m
+              [33mtext-anchor[39m=[32m"end"[39m
+              [33mx[39m=[32m"160"[39m
+              [33my[39m=[32m"125"[39m
+            [36m>[39m
+              [0mSALUD[0m
+            [36m</text>[39m
+            [36m<text[39m
+              [33mtext-anchor[39m=[32m"end"[39m
+              [33mx[39m=[32m"160"[39m
+              [33my[39m=[32m"215"[39m
+            [36m>[39m
+              [0mPLANIFICACIÓN[0m
+            [36m</text>[39m
+            [36m<text[39m
+              [33mtext-anchor[39m=[32m"end"[39m
+              [33mx[39m=[32m"160"[39m
+              [33my[39m=[32m"305"[39m
+            [36m>[39m
+              [0mTRATAMIENTO[0m
+            [36m</text>[39m
+            [36m<text[39m
+              [33mtext-anchor[39m=[32m"end"[39m
+              [33mx[39m=[32m"160"[39m
+              [33my[39m=[32m"395"[39m
+            [36m>[39m
+              [0mEVOLUCIÓN[0m
+            [36m</text>[39m
+          [36m</g>[39m
+        [36m</svg>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"login-visual-content"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"login-brand"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"login-brand-mark"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mviewBox[39m=[32m"0 0 64 72"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M32 10C24 10 19 5 12 8 4 11 5 23 8 33c3 11 8 30 13 31 5 1 6-18 11-18s6 19 11 18c5-1 10-20 13-31 3-10 4-22-4-25-7-3-12 2-20 2Z"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"5"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [36m<div>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"login-brand-name"[39m
+              [36m>[39m
+                [0mClínica [0m
+                [36m<strong>[39m
+                  [0mDental[0m
+                [36m</strong>[39m
+              [36m</p>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"login-brand-description"[39m
+              [36m>[39m
+                [0mHistorial clínico odontológico[0m
+              [36m</p>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"login-visual-copy"[39m
+          [36m>[39m
+            [36m<h2>[39m
+              [0mGestión clínica odontológica[0m
+            [36m</h2>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"login-visual-summary"[39m
+            [36m>[39m
+              [0mInformación organizada para el trabajo diario del consultorio.[0m
+            [36m</p>[39m
+            [36m<ul[39m
+              [33mclass[39m=[32m"login-clinical-areas"[39m
+            [36m>[39m
+              [36m<li>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-clipboard-list"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<rect[39m
+                    [33mheight[39m=[32m"4"[39m
+                    [33mrx[39m=[32m"1"[39m
+                    [33mry[39m=[32m"1"[39m
+                    [33mwidth[39m=[32m"8"[39m
+                    [33mx[39m=[32m"8"[39m
+                    [33my[39m=[32m"2"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M12 11h4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M12 16h4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M8 11h.01"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M8 16h.01"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+                [36m<div>[39m
+                  [36m<h3>[39m
+                    [0mHistorial clínico[0m
+                  [36m</h3>[39m
+                  [36m<p>[39m
+                    [0mInformación clínica centralizada por paciente.[0m
+                  [36m</p>[39m
+                [36m</div>[39m
+              [36m</li>[39m
+              [36m<li>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-scan"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M3 7V5a2 2 0 0 1 2-2h2"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M17 3h2a2 2 0 0 1 2 2v2"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M21 17v2a2 2 0 0 1-2 2h-2"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M7 21H5a2 2 0 0 1-2-2v-2"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+                [36m<div>[39m
+                  [36m<h3>[39m
+                    [0mOdontograma y archivos[0m
+                  [36m</h3>[39m
+                  [36m<p>[39m
+                    [0mAcceso al odontograma, radiografías y documentos asociados.[0m
+                  [36m</p>[39m
+                [36m</div>[39m
+              [36m</li>[39m
+              [36m<li>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-file-text"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M14 2v5a1 1 0 0 0 1 1h5"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M10 9H8"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M16 13H8"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M16 17H8"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+                [36m<div>[39m
+                  [36m<h3>[39m
+                    [0mTratamientos y evolución[0m
+                  [36m</h3>[39m
+                  [36m<p>[39m
+                    [0mConsulta de tratamientos y seguimiento clínico registrado.[0m
+                  [36m</p>[39m
+                [36m</div>[39m
+              [36m</li>[39m
+            [36m</ul>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33mclass[39m=[32m"login-form-area"[39m
+      [36m/>[39m
+    [36m</main>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/features/auth/AuthContext.test.tsx:83:25
+     81|     fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión…
+     82|
+     83|     expect(await screen.findByRole('heading', { name: 'Bienvenida, Doc…
+       |                         ^
+     84|     expect(getAccessToken()).toBe('token-confirmado')
+     85|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/features/catalog/CatalogPage.test.tsx > CatalogPage > keeps all fetched services reachable while limiting the initial DOM
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/features/catalog/CatalogPage.test.tsx:13:3
+     11|
+     12| describe('CatalogPage', () => {
+     13|   it('keeps all fetched services reachable while limiting the initial …
+       |   ^
+     14|     vi.mocked(getServices).mockResolvedValue(Array.from({ length: 120 …
+     15|     render(<MemoryRouter><CatalogPage/></MemoryRouter>)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 69 passed (71)
+      Tests  2 failed | 674 passed (676)
+   Start at  14:56:18
+   Duration  33.82s (tests 44%, environment 38%, setup 10%, transform 4%, import 3%)
+
+Environment  jsdom was created 71 times · 241.20s total, 38% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
