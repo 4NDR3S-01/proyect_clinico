@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\AccionRegistrada;
 use App\Models\SesionRegistrada;
 use App\Models\User;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 class AuditoriaService
@@ -39,8 +40,9 @@ class AuditoriaService
     }
 
     public function listarAcciones(
-        array $filtros
-    ) {
+        array $filtros,
+        int $porPagina = 20
+    ): LengthAwarePaginator {
         $query = AccionRegistrada::query()
             ->where('visible', true);
 
@@ -53,12 +55,13 @@ class AuditoriaService
 
         return $query
             ->orderByDesc('created_at')
-            ->get();
+            ->paginate($porPagina);
     }
 
     public function listarSesiones(
-        array $filtros
-    ) {
+        array $filtros,
+        int $porPagina = 20
+    ): LengthAwarePaginator {
         $query = SesionRegistrada::query();
 
         if (!empty($filtros['fecha'])) {
@@ -70,7 +73,7 @@ class AuditoriaService
 
         return $query
             ->orderByDesc('created_at')
-            ->get();
+            ->paginate($porPagina);
     }
 
     public function ocultarAccion(

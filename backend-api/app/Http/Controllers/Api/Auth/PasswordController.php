@@ -71,4 +71,39 @@ class PasswordController extends Controller
             'message' => 'Contraseña restablecida correctamente.',
         ]);
     }
+    
+    public function cambiarPassword(
+        Request $request
+    ): JsonResponse {
+        $datos = $request->validate([
+            'password_actual' => [
+                'required',
+                'string',
+            ],
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'max:72',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (is_string($value) && strlen($value) > 72) {
+                        $fail('La contraseña no puede superar 72 bytes.');
+                    }
+                },
+                'confirmed',
+            ],
+        ]);
+
+        $this
+            ->passwordService
+            ->cambiarPassword(
+                $request->user(),
+                $datos['password_actual'],
+                $datos['password']
+            );
+
+        return response()->json([
+            'message' => 'Contraseña cambiada correctamente. Se cerraron tus otras sesiones.',
+        ]);
+    }
 }

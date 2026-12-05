@@ -1,21 +1,20 @@
 <#
-  Laptop 3: abre los dos procesos de la arquitectura orientada a eventos, cada uno en su ventana.
-    - Laravel Reverb: servidor de WebSockets al que publican backend1 y backend2 (puerto REVERB_PORT).
-    - Worker de la cola "eventos": consumidor asíncrono que escribe storage\logs\eventos.log.
-  Requisitos: en backend-api\.env BROADCAST_CONNECTION=reverb y las variables REVERB_* (ver .env.example).
+  Laptop 3: abre los procesos en segundo plano del backend, cada uno en su ventana.
+    - Worker de la cola "eventos": consumidores asíncronos de CitaCambioEstado
+      (bitácora storage\logs\eventos.log y notificaciones).
+    - Programador de tareas: ejecuta caja:cerrar (cierres de caja de días,
+      semanas, meses y años terminados).
+  Deben correr en UNA sola laptop, no en cada instancia del backend.
   Uso: .\eventos.ps1
 #>
-. "$PSScriptRoot\..\..\infraestructura\comun.ps1"
-$red = Import-Red
 $backend = (Resolve-Path "$PSScriptRoot\..").Path
 $shell = (Get-Process -Id $PID).Path
-$puerto = if ($red.REVERB_PORT) { $red.REVERB_PORT } else { '8085' }
 
-$reverb = "Set-Location '$backend'; `$Host.UI.RawUI.WindowTitle = 'Eventos - Reverb :$puerto'; php artisan reverb:start --host=0.0.0.0 --port=$puerto --debug"
 $worker = "Set-Location '$backend'; `$Host.UI.RawUI.WindowTitle = 'Eventos - worker de la cola'; php artisan queue:work --queue=eventos,default --sleep=1"
+$programador = "Set-Location '$backend'; `$Host.UI.RawUI.WindowTitle = 'Tareas programadas - cierres de caja'; php artisan schedule:work"
 
-foreach ($comando in $reverb, $worker) {
+foreach ($comando in $worker, $programador) {
     Start-Process $shell -ArgumentList '-NoExit', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', $comando
 }
-Write-Host "Reverb (puerto $puerto) y el worker de eventos se abrieron en dos ventanas."
-Write-Host 'Para la prueba de resiliencia, cierra la ventana de Reverb: las citas se siguen guardando.'
+Write-Host 'Se abrieron dos ventanas: el worker de eventos y el programador de tareas.'
+Write-Host 'Para la prueba de resiliencia, cierra la ventana del worker: las citas se siguen guardando.'

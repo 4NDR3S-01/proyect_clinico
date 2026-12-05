@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Events\CitaCambioEstado;
+use App\Listeners\NotificarPacienteCambioDeCita;
 use App\Listeners\RegistrarEventoDeCita;
 use App\Models\Agenda;
 use App\Observers\AgendaObserver;
@@ -14,6 +15,10 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use App\Listeners\NotificarDoctoraSolicitudDeCita;
+use App\Models\Actividad;
+use App\Models\Egreso;
+use App\Observers\CajaObserver;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -52,6 +57,13 @@ class AppServiceProvider extends ServiceProvider
         // y cada consumidor se suscribe aquí, sin que el productor lo conozca.
         Agenda::observe(AgendaObserver::class);
         Event::listen(CitaCambioEstado::class, RegistrarEventoDeCita::class);
+        Event::listen(CitaCambioEstado::class, NotificarPacienteCambioDeCita::class);
+        Event::listen(CitaCambioEstado::class, NotificarDoctoraSolicitudDeCita::class);
+        
+        // Cierres de caja: recalcula si se corrige una actividad o un egreso del pasado.
+        Actividad::observe(CajaObserver::class);
+        Egreso::observe(CajaObserver::class);
+
 
         RateLimiter::for('password-forgot', function (Request $request): array {
             $email = $request->input('email');
@@ -87,5 +99,31 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('auth-register', function (Request $request): Limit {
             return Limit::perHour(3)->by($request->ip());
         });
+
+        RateLimiter::for('verify-email', function (Request $request): array {
+            $email = $request->input('email');
+            $key = hash('sha256', is_string($email) ? Str::lower(trim($email)) : '');
+
+            return [
+                Limit::perMinute(10)->by('verify-ip:'.$request->ip()),
+                Limit::perMinute(5)->by('verify-email:'.$key),
+            ];
+        });
+
+        RateLimiter::for('resend-verification', function (Request $request): array {
+            $email = $request->input('email');
+            $key = hash('sha256', is_string($email) ? Str::lower(trim($email)) : '');
+
+            return [
+                Limit::perMinute(10)->by('resend-ip:'.$request->ip()),
+                Limit::perHour(5)->by('resend-email:'.$key),
+            ];
+        });
+        
+        RateLimiter::for('password-change', function (Request $request): Limit {
+            return Limit::perMinute(5)->by('password-change:'.$request->user()?->id);
+        });
+
+
     }
 }

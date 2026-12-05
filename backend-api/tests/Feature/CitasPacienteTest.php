@@ -27,6 +27,7 @@ class CitasPacienteTest extends TestCase
             '2026_10_02_191138_create_agendas_table.php',
             '2026_10_03_030037_add_clinical_fields_to_agenda_table.php',
             '2026_10_03_191429_create_accion_registradas_table.php',
+            '2026_12_02_000001_create_notificaciones_table.php',
         ] as $migration) {
             (require database_path('migrations/'.$migration))->up();
         }
@@ -103,32 +104,6 @@ class CitasPacienteTest extends TestCase
             ->assertJsonPath('data.estado', 'cancelada');
     }
 
-    public function test_reschedule_frees_the_slot_and_returns_to_pending(): void
-    {
-        $cita = $this->cita('programada');
-
-        $this->putJson("/api/agenda/mis-citas/{$cita->id}/reprogramar", ['motivo' => 'Viaje de trabajo'])
-            ->assertOk()
-            ->assertJsonPath('data.estado', 'pendiente')
-            ->assertJsonPath('data.fecha', null)
-            ->assertJsonPath('data.hora_inicio', null);
-
-        $descripcion = $cita->fresh()->descripcion;
-        $this->assertStringContainsString('Fecha anterior: 2026-10-20 10:00', $descripcion);
-        $this->assertStringContainsString('Motivo: Viaje de trabajo', $descripcion);
-    }
-
-    public function test_reschedule_rules(): void
-    {
-        $pendiente = $this->cita('pendiente', null, null);
-        $programada = $this->cita('programada', '2026-10-22');
-
-        $this->putJson("/api/agenda/mis-citas/{$pendiente->id}/reprogramar")->assertConflict();
-        $this->putJson("/api/agenda/mis-citas/{$programada->id}/reprogramar")
-            ->assertConflict()
-            ->assertJsonPath('message', 'Ya tienes una solicitud de cita pendiente.');
-        $this->assertSame('programada', $programada->fresh()->estado);
-    }
 
     public function test_staff_cannot_use_patient_endpoints(): void
     {

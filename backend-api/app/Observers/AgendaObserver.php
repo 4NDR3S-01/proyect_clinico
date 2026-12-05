@@ -5,6 +5,7 @@ namespace App\Observers;
 use App\Events\CitaCambioEstado;
 use App\Models\Agenda;
 use Illuminate\Contracts\Events\ShouldHandleEventsAfterCommit;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * Productor de eventos: convierte cada cambio relevante de una cita médica en
@@ -25,7 +26,7 @@ class AgendaObserver implements ShouldHandleEventsAfterCommit
             return;
         }
 
-        $this->publicar($cita, $cita->estado === 'pendiente' ? 'solicitada' : 'creada');
+        $this->publicar($cita, $cita->estado === 'pendiente' ? 'solicitada' : 'creada', null);
     }
 
     public function updated(Agenda $cita): void
@@ -34,7 +35,12 @@ class AgendaObserver implements ShouldHandleEventsAfterCommit
             return;
         }
 
-        $this->publicar($cita, $this->tipoDeCambio($cita));
+        // getPrevious() solo trae los campos que cambiaron: si el estado no cambió, sigue igual.
+        $estadoAnterior = $cita->wasChanged('estado')
+            ? ($cita->getPrevious()['estado'] ?? null)
+            : $cita->estado;
+
+        $this->publicar($cita, $this->tipoDeCambio($cita), $estadoAnterior);
     }
 
     private function tipoDeCambio(Agenda $cita): string
@@ -59,10 +65,15 @@ class AgendaObserver implements ShouldHandleEventsAfterCommit
         return $cita->tipo === 'cita_medica' && $cita->paciente_id !== null;
     }
 
-    private function publicar(Agenda $cita, string $tipo): void
+    private function publicar(Agenda $cita, string $tipo, ?string $estadoAnterior): void
     {
         $cita->loadMissing('paciente');
 
-        event(CitaCambioEstado::desdeCita($cita, $tipo));
+        event(CitaCambioEstado::desdeCita(
+            $cita,
+            $tipo,
+            $estadoAnterior,
+            Auth::user()?->role ?? 'sistema',
+        ));
     }
 }

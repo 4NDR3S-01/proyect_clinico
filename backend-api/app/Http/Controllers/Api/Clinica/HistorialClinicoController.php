@@ -14,15 +14,19 @@ class HistorialClinicoController extends Controller
     ) {
     }
 
-    public function index(): JsonResponse
-    {
-        $historiales = $this
-            ->historialClinicoService
-            ->listar();
-
-        return response()->json([
-            'data' => $historiales,
+    public function index(
+        Request $request
+    ): JsonResponse {
+        $request->validate([
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
+
+        return response()->json(
+            $this
+                ->historialClinicoService
+                ->listar($this->porPagina($request))
+        );
     }
 
     public function porPaciente(

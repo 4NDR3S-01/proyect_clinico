@@ -34,6 +34,7 @@ class ConsultaCajaTest extends TestCase
             '2026_10_03_050424_create_egresos_table.php',
             '2026_10_03_191429_create_accion_registradas_table.php',
             '2026_10_29_000001_add_agenda_id_to_actividades_table.php',
+            '2026_12_02_000001_create_notificaciones_table.php',
         ] as $migration) {
             (require database_path('migrations/'.$migration))->up();
         }

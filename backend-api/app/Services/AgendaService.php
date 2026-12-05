@@ -9,6 +9,7 @@ use Carbon\Carbon;
 use Closure;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use App\Rules\HorarioDeAtencion;
 
 class AgendaService
 {
@@ -93,7 +94,7 @@ class AgendaService
         }
     }
 
-    public function listar(array $filtros)
+    public function listar(array $filtros, ?User $user = null): \Illuminate\Support\Collection
     {
         $query = Agenda::query()
             ->with('paciente')
@@ -121,6 +122,23 @@ class AgendaService
                 );
         }
 
+        // Sin filtro de fecha: el mes actual, más las solicitudes pendientes
+        // (que aún no tienen fecha). Así nunca se carga todo el historial.
+        if (
+            empty($filtros['fecha']) &&
+            (empty($filtros['mes']) || empty($filtros['anio']))
+        ) {
+            $hoy = Carbon::today();
+
+            $query->where(function ($q) use ($hoy) {
+                $q->where(function ($mes) use ($hoy) {
+                    $mes->whereMonth('fecha', $hoy->month)
+                        ->whereYear('fecha', $hoy->year);
+                })
+                    ->orWhereNull('fecha');
+            });
+        }
+
         if (!empty($filtros['tipo'])) {
             $query->where(
                 'tipo',
@@ -135,14 +153,39 @@ class AgendaService
             );
         }
 
-        return $query->get();
+        return $query->get()
+            ->each(fn (Agenda $registro) => $this->ocultarSiEsPersonal($registro, $user));
     }
 
     public function obtenerPorId(
-        string $id
+        string $id,
+        ?User $user = null
     ): ?Agenda {
-        return Agenda::with('paciente')
+        $registro = Agenda::with('paciente')
             ->find($id);
+
+        if ($registro) {
+            $this->ocultarSiEsPersonal($registro, $user);
+        }
+
+        return $registro;
+    }
+
+    /**
+     * La asistente ve los eventos personales de la doctora solo como
+     * "Ocupado": sabe que el horario no está libre, pero no el detalle.
+     * No se guarda en la base: solo cambia lo que se responde.
+     */
+    private function ocultarSiEsPersonal(
+        Agenda $registro,
+        ?User $user
+    ): void {
+        if (
+            $user?->role === 'asistente' &&
+            $registro->tipo === 'personal'
+        ) {
+            $registro->setAttribute('descripcion', 'Ocupado');
+        }
     }
 
     public function crearPersonal(
@@ -449,6 +492,24 @@ class AgendaService
                         'estado' => 'hora_invalida',
                         'registro' => $registro,
                     ];
+                }
+
+                // El horario de atención solo aplica a citas por atender.
+                // Una cita completada puede corregirse aunque su fecha ya pasó.
+                if (
+                    $cambiaHorario &&
+                    $registro->tipo === 'cita_medica' &&
+                    in_array($registro->estado, ['pendiente', 'programada'], true)
+                ) {
+                    $motivo = HorarioDeAtencion::verificar($fecha, $horaInicio, $horaFin);
+
+                    if ($motivo) {
+                        return [
+                            'estado' => 'fuera_de_horario',
+                            'registro' => $registro,
+                            'motivo' => $motivo,
+                        ];
+                    }
                 }
 
                 if (
@@ -803,6 +864,26 @@ class AgendaService
         );
     }
 
+    private function faltanMenosDe24Horas(
+        Agenda $registro
+    ): bool {
+        if (
+            !$registro->fecha ||
+            !$registro->hora_inicio
+        ) {
+            return false;
+        }
+
+        $inicio = Carbon::parse(
+            $registro->fecha->format('Y-m-d')
+                . ' '
+                . $registro->hora_inicio,
+            config('app.timezone')
+        );
+
+        return now()->diffInMinutes($inicio, false) < 24 * 60;
+    }
+
     public function cancelarMiCita(
         string $id,
         User $user
@@ -849,6 +930,18 @@ class AgendaService
                     ];
                 }
 
+                // Una cita programada solo se cancela con más de 24 horas de anticipación.
+                // Una solicitud pendiente (sin fecha) se puede cancelar en cualquier momento.
+                if (
+                    $registro->estado === 'programada' &&
+                    $this->faltanMenosDe24Horas($registro)
+                ) {
+                    return [
+                        'estado' => 'menos_de_24_horas',
+                        'registro' => $registro,
+                    ];
+                }
+
                 $registro->update([
                     'estado' => 'cancelada',
                 ]);
@@ -866,140 +959,6 @@ class AgendaService
                 ];
             }
         );
-    }
-
-    public function reprogramarMiCita(
-        string $id,
-        User $user,
-        ?string $motivo = null
-    ): array {
-        if (!$user->paciente_id) {
-            return [
-                'estado' => 'sin_paciente',
-                'registro' => null,
-            ];
-        }
-
-        try {
-            return DB::transaction(
-                function () use (
-                    $id,
-                    $user,
-                    $motivo
-                ) {
-                    $registro =
-                        $this->citaDelPaciente(
-                            $id,
-                            $user
-                        );
-
-                    if (!$registro) {
-                        return [
-                            'estado' => 'no_encontrado',
-                            'registro' => null,
-                        ];
-                    }
-
-                    if (
-                        $registro->estado !==
-                        'programada'
-                    ) {
-                        return [
-                            'estado' => 'no_programada',
-                            'registro' => $registro,
-                        ];
-                    }
-
-                    if ($this->yaInicio($registro)) {
-                        return [
-                            'estado' => 'ya_inicio',
-                            'registro' => $registro,
-                        ];
-                    }
-
-                    $pendiente = Agenda::where(
-                        'paciente_id',
-                        $user->paciente_id
-                    )
-                        ->where(
-                            'tipo',
-                            'cita_medica'
-                        )
-                        ->where(
-                            'estado',
-                            'pendiente'
-                        )
-                        ->exists();
-
-                    if ($pendiente) {
-                        return [
-                            'estado' =>
-                                'solicitud_existente',
-                            'registro' => $registro,
-                        ];
-                    }
-
-                    $nota =
-                        'Reprogramación solicitada por el paciente. Fecha anterior: '
-                        . $registro->fecha->format(
-                            'Y-m-d'
-                        )
-                        . ' '
-                        . substr(
-                            $registro->hora_inicio,
-                            0,
-                            5
-                        )
-                        . '.';
-
-                    if ($motivo) {
-                        $nota .=
-                            " Motivo: {$motivo}";
-                    }
-
-                    $registro->update([
-                        'fecha' => null,
-                        'hora_inicio' => null,
-                        'hora_fin' => null,
-                        'estado' => 'pendiente',
-                        'descripcion' => trim(
-                            ($registro->descripcion ?? '')
-                                . "\n"
-                                . $nota
-                        ),
-                    ]);
-
-                    AuditoriaService::registrarAccion(
-                        $user,
-                        'agenda',
-                        'reprogramar_cita_paciente',
-                        'Solicitaste reprogramar tu cita médica.'
-                    );
-
-                    return [
-                        'estado' =>
-                            'reprogramacion_solicitada',
-                        'registro' =>
-                            $registro->fresh(),
-                    ];
-                }
-            );
-        } catch (QueryException $exception) {
-            if (
-                !$this->violaRestriccion(
-                    $exception,
-                    '23505',
-                    'agenda_paciente_pendiente_unico'
-                )
-            ) {
-                throw $exception;
-            }
-
-            return [
-                'estado' => 'solicitud_existente',
-                'registro' => null,
-            ];
-        }
     }
 
     public function eliminar(

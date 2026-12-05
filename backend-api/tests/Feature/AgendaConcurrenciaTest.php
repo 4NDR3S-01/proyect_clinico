@@ -57,6 +57,7 @@ class AgendaConcurrenciaTest extends TestCase
             '2026_10_03_191429_create_accion_registradas_table.php',
             basename(self::MIGRATION),
             basename(self::PENDING_MIGRATION),
+            '2026_12_02_000001_create_notificaciones_table.php',
         ] as $migration) {
             (require database_path('migrations/'.$migration))->up();
         }
