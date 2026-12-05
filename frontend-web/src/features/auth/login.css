@@ -1,9 +1,9 @@
 .login-layout {
-  --login-accent: #1168db;
-  --login-accent-dark: #0847ad;
+  --login-accent: #087f82;
+  --login-accent-dark: #065f66;
   --login-ink: var(--color-ink-950);
   --login-muted: #63708a;
-  --login-line: #dce5f1;
+  --login-line: #d6e6e5;
   --login-control-height: 54px;
   --login-control-radius: 10px;
   --login-card-padding: 48px;
@@ -15,14 +15,26 @@
 }
 
 .login-visual {
-  --login-art: linear-gradient(90deg, rgb(4 25 59 / .25), rgb(4 25 59 / .12) 36%, transparent 61%), url('/images/auth/dental-login-visual.webp');
+  /* Columna sólida azul petróleo (color de la portada de inicio) detrás del texto, que se funde con la imagen. */
+  --login-art: linear-gradient(90deg, #062b3a 0%, #062b3a 46%, rgb(6 43 58 / .7) 57%, rgb(6 43 58 / 0) 72%), url('/images/auth/dental-login-visual.webp');
   min-width: 0;
   position: relative;
   color: white;
-  background-color: #0b315f;
+  background-color: #062b3a;
   background-image: var(--login-art);
   background-size: cover;
-  background-position: 52% center;
+  background-position: 80% center;
+}
+
+/* Tiñe la imagen azul con el verde azulado de la portada de inicio (conserva luces y sombras). */
+.login-visual::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: #0f6c74;
+  mix-blend-mode: color;
+  pointer-events: none;
 }
 
 .login-tooth-effect {
@@ -37,10 +49,10 @@
 .login-tooth-float {
   background-image: var(--login-art);
   background-size: cover;
-  background-position: 52% center;
+  background-position: 80% center;
 }
 .login-tooth-sheen {
-  background: linear-gradient(110deg, transparent 41%, rgb(211 241 255 / .14) 50%, transparent 59%);
+  background: linear-gradient(110deg, transparent 41%, rgb(200 255 240 / .16) 50%, transparent 59%);
   opacity: 0;
   transform: translateX(-30%);
 }
@@ -52,14 +64,14 @@
   left: 47%;
   width: 52%;
   height: auto;
-  color: #a3e4ff;
+  color: #a4f2de;
   pointer-events: none;
 }
-.login-orbit-ring-cover { fill: #004695; }
+.login-orbit-ring-cover { fill: #0a5f66; }
 .login-orbit-arcs { opacity: .19; }
 .login-orbit-guides { opacity: .5; }
 .login-orbit-nodes { opacity: .65; }
-.login-orbit-labels { color: #c7efff; font-size: 14px; font-weight: 600; letter-spacing: 1.1px; opacity: .94; }
+.login-orbit-labels { color: #c9f5ea; font-size: 14px; font-weight: 600; letter-spacing: 1.1px; opacity: .94; }
 
 .login-visual-content {
   position: relative;
@@ -94,6 +106,11 @@
   73% { opacity: 0; transform: translateX(32%); }
 }
 
+/* En pantallas grandes se conserva la posición original de la imagen para que las órbitas y el brillo animado sigan alineados con el diente. */
+@media (min-width: 1440px) {
+  .login-visual, .login-tooth-float { background-position: 52% center; }
+}
+
 @media (prefers-reduced-motion: no-preference) and (min-width: 1440px) {
   .login-orbit-arcs path { stroke-dasharray: 1000; animation: login-arc-draw 1.55s ease-out .18s both; }
   .login-orbit-labels text { animation: login-label-enter .42s ease-out both; }
@@ -115,21 +132,22 @@
 }
 
 .login-brand { display: flex; align-items: center; gap: 24px; }
-.login-brand-mark { width: 84px; height: 95px; flex: none; color: #b5e3ff; }
+.login-brand-mark { width: 84px; height: 95px; flex: none; color: #a4efda; }
 .login-brand-name { margin: 0; font-size: clamp(32px, 2.8vw, 46px); line-height: 1.15; letter-spacing: -1.4px; font-weight: 400; }
 .login-brand-name strong { font-weight: 700; }
-.login-brand-description { margin: 6px 0 0; font-size: clamp(16px, 1.34vw, 22px); line-height: 1.5; letter-spacing: .2px; color: #c6dbef; }
+.login-brand-description { margin: 6px 0 0; font-size: clamp(16px, 1.34vw, 22px); line-height: 1.5; letter-spacing: .2px; color: #cfe6e6; }
 
 .login-visual-copy { position: relative; isolation: isolate; width: min(440px, 100%); margin-top: 25px; }
-.login-visual-copy::before { content: ''; display: block; width: 34px; height: 2px; margin-bottom: 21px; background: #58b9ed; }
-.login-visual-copy::after { content: ''; position: absolute; z-index: -1; inset: -18px -28px -30px calc(-1 * clamp(40px, 6vw, 108px)); background: linear-gradient(90deg, rgb(3 24 59 / .36), rgb(3 24 59 / .14) 76%, transparent); -webkit-mask-image: linear-gradient(180deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(180deg, transparent, #000 10%, #000 90%, transparent); pointer-events: none; }
+.login-visual-copy::before { content: ''; display: block; width: 34px; height: 2px; margin-bottom: 21px; background: #5fd4c4; }
+/* El texto ya está sobre la columna sólida: no necesita la sombra extra detrás. */
+.login-visual-copy::after { display: none; }
 .login-visual-copy h2 { margin: 0; color: #f8fcff; font-size: clamp(29px, 1.9vw, 31px); font-weight: 600; line-height: 1.3; letter-spacing: -.3px; }
 .login-visual-summary { display: none; }
 .login-clinical-areas { display: grid; gap: 28px; margin: 48px 0 0; padding: 0; list-style: none; }
 .login-clinical-areas li { display: flex; align-items: flex-start; gap: 16px; }
-.login-clinical-areas svg { width: 38px; height: 38px; flex: none; color: #7dd3fc; stroke-width: 1.6; }
+.login-clinical-areas svg { width: 38px; height: 38px; flex: none; color: #a4f2de; stroke-width: 1.6; }
 .login-clinical-areas h3 { margin: 0; color: #f8fcff; font-size: 20px; line-height: 1.35; font-weight: 600; }
-.login-clinical-areas p { margin: 4px 0 0; color: #e2f1fb; font-size: 17px; line-height: 1.5; }
+.login-clinical-areas p { margin: 4px 0 0; color: #cfe6e6; font-size: 17px; line-height: 1.5; }
 
 .login-form-area {
   position: relative;
@@ -140,7 +158,7 @@
   min-width: 0;
   padding: calc(52px + 7vh) 36px 36px 72px;
   overflow: hidden;
-  background: #fafcfe;
+  background: #f7faf9;
 }
 
 /* Las curvas pertenecen al panel claro de la referencia; no forman parte del arte clínico. */
@@ -150,7 +168,7 @@
   z-index: -1;
   width: 65%;
   height: 190px;
-  background: #edf5fd;
+  background: #e6f4f1;
   pointer-events: none;
 }
 .login-form-area::before { right: -10%; top: -100px; border-radius: 0 0 0 90%; transform: rotate(14deg); }
@@ -161,14 +179,14 @@
 .login-card {
   width: 100%;
   padding: 64px var(--login-card-padding) 48px;
-  border: 1px solid #f0f4f9;
+  border: 1px solid #e8f1f0;
   border-radius: 26px;
   background: #fff;
-  box-shadow: 0 8px 38px rgb(38 81 133 / .055);
+  box-shadow: 0 8px 38px rgb(15 66 76 / .07);
 }
-.login-title { margin: 0; font-size: clamp(35px, 2.85vw, 46px); line-height: 1.17; font-weight: 800; letter-spacing: -1.6px; }
+.login-title { margin: 0; color: #102b3d; font-size: clamp(35px, 2.85vw, 46px); line-height: 1.17; font-weight: 800; letter-spacing: -1.6px; }
 .login-title span { color: var(--login-accent-dark); }
-.login-description { margin: 13px 0 0; color: #58657c; font-size: 22px; line-height: 1.45; }
+.login-description { margin: 13px 0 0; color: #5d737f; font-size: 22px; line-height: 1.45; }
 .login-form { margin-top: 44px; }
 .login-field + .login-field { margin-top: 27px; }
 .login-field label { display: block; font-size: 20px; line-height: 1.4; font-weight: 400; }
@@ -185,23 +203,23 @@
   line-height: 1.4;
   transition: border-color .15s, box-shadow .15s;
 }
-.login-input::placeholder { color: #7c879b; }
-.login-input:hover { border-color: #9eb9dc; }
+.login-input::placeholder { color: #788a91; }
+.login-input:hover { border-color: #9fd3cd; }
 .login-input:focus-visible { border-color: var(--login-accent); outline: 3px solid var(--login-accent); outline-offset: 2px; }
 .login-input[aria-invalid='true'] { border-color: #b42318; }
 .login-password-input { padding-right: 54px; }
-.login-input-icon { position: absolute; top: 50%; left: 20px; width: 23px; height: 23px; transform: translateY(-50%); color: #7887a0; pointer-events: none; stroke-width: 1.6; }
-.login-password-toggle { position: absolute; top: 50%; right: 7px; display: grid; place-items: center; width: 40px; height: 40px; transform: translateY(-50%); border-radius: 6px; color: #64738f; cursor: pointer; }
+.login-input-icon { position: absolute; top: 50%; left: 20px; width: 23px; height: 23px; transform: translateY(-50%); color: #6f8a90; pointer-events: none; stroke-width: 1.6; }
+.login-password-toggle { position: absolute; top: 50%; right: 7px; display: grid; place-items: center; width: 40px; height: 40px; transform: translateY(-50%); border-radius: 6px; color: #5f7a80; cursor: pointer; }
 .login-password-toggle svg { width: 23px; height: 23px; stroke-width: 1.7; }
-.login-password-toggle:hover { background: #eef5fc; color: var(--login-accent-dark); }
+.login-password-toggle:hover { background: #e6f5f2; color: var(--login-accent-dark); }
 .login-password-toggle:focus-visible, .login-recovery a:focus-visible { outline: 3px solid var(--login-accent); outline-offset: 3px; }
 .login-recovery { display: flex; justify-content: flex-end; margin-top: 16px; }
 .login-recovery a { color: var(--login-accent); font-size: 17px; line-height: 1.5; text-decoration: underline; text-underline-offset: 3px; border-radius: 2px; }
 .login-recovery a:hover { color: var(--login-accent-dark); text-decoration-thickness: 2px; }
 .login-error { margin: 8px 0 0; color: #b42318; font-size: 14px; line-height: 1.5; }
-.login-submit { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; min-height: 58px; margin-top: 38px; padding: 12px 20px; border: 1px solid #1674e9; border-radius: 12px; background: linear-gradient(180deg, #217eec, #0b63d6); color: white; box-shadow: 0 10px 20px rgb(25 114 222 / .2); font-size: 18px; font-weight: 600; line-height: 1.4; cursor: pointer; transition: box-shadow .15s, background .15s; }
+.login-submit { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; min-height: 58px; margin-top: 38px; padding: 12px 20px; border: 1px solid #087f82; border-radius: 12px; background: linear-gradient(180deg, #0f9a98, #076c78); color: white; box-shadow: 0 10px 20px rgb(5 109 117 / .22); font-size: 18px; font-weight: 600; line-height: 1.4; cursor: pointer; transition: box-shadow .15s, background .15s; }
 .login-submit svg { width: 22px; height: 22px; stroke-width: 1.8; }
-.login-submit:hover:not(:disabled) { background: linear-gradient(180deg, #146ddb, #084eae); box-shadow: 0 12px 24px rgb(25 114 222 / .3); }
+.login-submit:hover:not(:disabled) { background: linear-gradient(180deg, #0b8584, #064c5b); box-shadow: 0 12px 24px rgb(5 109 117 / .32); }
 .login-submit:focus-visible { outline: 3px solid var(--login-accent-dark); outline-offset: 4px; }
 .login-submit:disabled { background: #8b99ad; border-color: #8b99ad; box-shadow: none; cursor: not-allowed; }
 
@@ -235,7 +253,7 @@
   .login-visual-copy::before { display: none; }
   .login-visual-copy::after { display: none; }
   .login-visual-copy h2 { font-size: 20px; }
-  .login-visual-summary { display: block; margin: 6px 0 0; max-width: 300px; font-size: 15px; line-height: 1.45; color: #d3e3f3; }
+  .login-visual-summary { display: block; margin: 6px 0 0; max-width: 300px; font-size: 15px; line-height: 1.45; color: #d3ecea; }
   .login-clinical-areas { display: none; }
   .login-dental-orbit { display: none; }
   .login-form-area { padding: 36px 32px; }

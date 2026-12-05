@@ -102,7 +102,7 @@ describe('AppRouter', () => {
     expect(screen.getByRole('heading', { name: 'Tu salud dental merece una atención cercana.' })).toBeInTheDocument()
     expect(within(screen.getByRole('navigation', { name: 'Navegación pública' })).getByRole('link', { name: /Portal del personal/ })).toHaveAttribute('href', '/acceso')
     expect(screen.getByRole('link', { name: 'Contactar por WhatsApp' })).toHaveAttribute('href', expect.stringContaining('wa.me/593979141915'))
-    expect(screen.getByText(/Jordy Rosado, Jereny Vera, Andrés Garcías, Willian Cabrera y Luis/)).toBeInTheDocument()
+    for (const name of ['Jordy Franco', 'Jeremy Vera', 'Cristopher Garcia', 'William Cabrera', 'Luiz Mendoza']) expect(screen.getByText(name)).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Bienvenido de nuevo' })).not.toBeInTheDocument()
   })
 
