@@ -1,0 +1,62 @@
+# Integración continua del backend (práctica 4.2, IS-803).
+# Se ejecuta en cada push y en cada pull request: instala dependencias,
+# revisa la sintaxis de PHP y corre las pruebas de Laravel.
+name: CI backend Laravel
+
+on:
+  push:
+  pull_request:
+
+# El flujo solo necesita leer el código; no publica nada ni usa secretos.
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    name: Instalar y probar la API
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: backend-api
+
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@v4
+
+      - name: Instalar PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          # ftp lo exige league/flysystem-ftp; pdo_sqlite es la base de las pruebas.
+          extensions: mbstring, dom, fileinfo, ftp, pdo_sqlite, sqlite3
+          tools: composer:v2
+          coverage: none
+
+      - name: Reutilizar la caché de Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ runner.os }}-${{ hashFiles('backend-api/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Validar composer.json y composer.lock
+        run: composer validate --no-check-publish
+
+      - name: Instalar dependencias
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Preparar el entorno de Laravel
+        # .env no está en el repositorio: se crea desde la plantilla y se genera
+        # una APP_KEY nueva que solo existe dentro de esta ejecución.
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Revisar la sintaxis de PHP
+        run: find app bootstrap config database routes tests -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+
+      - name: Ejecutar las pruebas
+        # phpunit.xml usa SQLite en memoria, así que no hace falta otra base de datos.
+        run: php artisan test
