@@ -21,7 +21,7 @@ El instalador hace lo siguiente:
 
 | Archivo | Contenido |
 |---|---|
-| `clinica.conf.template` | Upstreams, log con instancia y `req_id`, límite de intentos en `/api/auth/`, 503 JSON si caen las dos instancias |
+| `clinica.conf.template` | Upstreams con estado compartido entre procesos (`zone`), log con instancia y `req_id`, límite de intentos en `/api/auth/`, 503 JSON si caen las dos instancias |
 | `clinica-backend.conf.template` | Proxy hacia el backend: timeouts, reintento solo si no se pudo conectar, cabeceras `X-Forwarded-*` |
 
 ## Acceso público para la web en Vercel (opcional)

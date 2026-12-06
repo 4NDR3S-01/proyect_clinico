@@ -12,7 +12,11 @@ log_format clinica '$remote_addr [$time_local] "$request" $status '
 
 # Dos instancias del backend (PHP) en la Laptop 3.
 # Si una falla 2 veces seguidas, se aparta 15 s y las peticiones van a la otra.
+# zone: los procesos de NGINX comparten el estado de las instancias. Sin ella cada
+# proceso lleva su propia cuenta: reparte mal con pocas peticiones y cada uno tiene
+# que descubrir por separado que una instancia cayó.
 upstream clinica_backend {
+    zone clinica_backend 64k;
     least_conn;
     server ${BACKEND_IP}:${BACKEND1_PORT} max_fails=2 fail_timeout=15s;
     server ${BACKEND_IP}:${BACKEND2_PORT} max_fails=2 fail_timeout=15s;

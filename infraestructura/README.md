@@ -248,6 +248,8 @@ Desde cualquier equipo con Tailscale:
    ```
    Debe terminar con `RESULTADO: TODO CORRECTO`.
 
+   El registro del paciente exige verificar el correo y la prueba no lee correos. Por eso necesita `VERIFICAR_CMD`, el comando que marca como verificado el correo de prueba; lo ejecuta Jordy en la Laptop 3 (está en el encabezado de `e2e.py`). Con una instancia detenida la prueba pasa todos los flujos y solo falla la última comprobación, la del reparto.
+
 ---
 
 ## 8. Problemas frecuentes
@@ -277,12 +279,19 @@ Cada nodo tiene sus logs:
 
 ## 9. Pruebas de fallo para la defensa
 
+Cómo se observa la caída de una instancia (medido en el laboratorio del 6 de diciembre de 2026):
+
+- **Respuestas:** el cliente no recibe errores. Las peticiones que NGINX intentó enviar a la instancia caída pasan a la otra en menos de 1 ms.
+- **Control de salud:** `/api/health` por el balanceador sigue en `ok`, porque responde la instancia viva. Para saber cuál cayó hay que mirar la cabecera `X-Backend-Instance` (solo aparece una) o consultar cada instancia desde la Laptop 1: `curl http://100.92.238.94:8001/api/health` y `curl http://100.92.238.94:8002/api/health`.
+- **Registros:** en `clinica_error.log` aparecen `connect() failed (111: Connection refused)` y `upstream server temporarily disabled`; en `clinica_access.log`, las líneas con dos direcciones en `upstream=` y `upstream_status=502, 200`.
+- **Recuperación:** al levantar la instancia, vuelve a recibir peticiones cuando vence el apartado de 15 s.
+
 Guía interactiva: `infraestructura/pruebas/fallos.sh` (la ejecuta Andrés y va indicando a cada uno qué hacer).
 
 | Prueba | Quién | Comando | Qué debe pasar |
 |---|---|---|---|
 | Cae una instancia | Jordy | `.\detener.ps1 -Numero 2` | Todo sigue funcionando con backend1 |
-| Recuperar instancia | Jordy | `.\instancia.ps1 -Numero 2` | En ~15 s vuelve a repartir entre las dos |
+| Recuperar instancia | Jordy | `.\instancia.ps1 -Numero 2` | Vuelve a repartir entre las dos en 15 s como máximo |
 | Cae el FTP | Andriw | `.\detener.ps1` | `/api/health` → "degradado"; todo funciona salvo los archivos (503 con mensaje) |
 | Cae la base de datos | Luis | `Get-Service postgresql* \| Stop-Service` | 503 "La base de datos no está disponible" en menos de 1 s |
 | Puerto mal configurado | Jordy | `DB_PORT=5499` en `.env` y reiniciar instancias | `/api/health` lo señala; el log dice el puerto que falló |
@@ -319,6 +328,6 @@ Guía interactiva: `infraestructura/pruebas/fallos.sh` (la ejecuta Andrés y va 
 | PostgreSQL | 5433 | Backend (y `-AdminIP` durante el mantenimiento) |
 | FTP | 2121, 60000-60100 | Backend |
 
-**Ante fallos:** NGINX aparta durante 15 s una instancia que no responde. Las peticiones GET que fallan al conectar se reintentan en la otra; POST, PUT y DELETE no se reintentan, para no duplicar citas ni pagos. Si caen las dos instancias, NGINX responde 503 en JSON.
+**Ante fallos:** NGINX aparta durante 15 s una instancia que falla dos veces seguidas y los procesos de NGINX comparten ese estado (`zone`). Si no logra conectar con una instancia, pasa la petición a la otra, sea GET o POST, porque todavía no se envió nada. Una petición POST, PUT o DELETE que ya se envió y no obtuvo respuesta no se reintenta, para no duplicar citas ni pagos. Si caen las dos instancias, NGINX responde 503 en JSON.
 
 **Sin contenedores:** las bases (sección 2) piden para la Laptop 3 "dos instancias o contenedores". Son dos procesos PHP independientes, cada uno con su puerto, su ventana y su log, y se reinician solos. La sección 4 menciona la contenerización del backend como obligatoria; esta decisión hay que justificarla ante el docente.

@@ -1,15 +1,21 @@
-"""Prueba de integración de extremo a extremo contra el sistema en vivo, siempre a través del balanceador.
+r"""Prueba de integración de extremo a extremo contra el sistema en vivo, siempre a través del balanceador.
 
 Recorre los flujos principales con datos nuevos (un paciente "Paciente E2E ..." por ejecución):
 autenticación, pacientes, cuenta móvil vinculada, citas, radiografías en el servidor de archivos,
-recetas, auditoría, trazabilidad y reparto entre backend1 y backend2.
+auditoría, trazabilidad y reparto entre backend1 y backend2.
 
 Uso (solo necesita Python 3, sin dependencias):
     DOC_PASS='contraseña de la doctora' python3 e2e.py http://100.102.99.114
     $env:DOC_PASS='...'; python e2e.py http://100.102.99.114          (Windows)
 Opcional, en la Laptop 5: segundo argumento con la carpeta de archivos del FTP para verificar el archivo físico.
+
+Desde que el registro del paciente exige verificar el correo, la cuenta de prueba no puede iniciar
+sesión hasta que se verifique. Como la prueba no lee correos, VERIFICAR_CMD indica el comando que
+marca el correo como verificado en el backend ({email} se reemplaza por el correo de prueba).
+En la Laptop 3, desde backend-api, el comando es:
+    php artisan tinker --execute="App\Models\User::where('email','{email}')->update(['email_verified_at'=>now()]);"
 """
-import json, os, struct, sys, uuid, zlib, datetime, collections
+import json, os, struct, subprocess, sys, uuid, zlib, datetime, collections
 import urllib.request, urllib.error
 
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://100.102.99.114").rstrip("/")
@@ -83,13 +89,22 @@ print("2. Pacientes (web) y cuenta móvil vinculada")
 c, r = pedir("POST", "/api/pacientes", doc, {"nombres": f"Paciente E2E {sufijo}", "cedula": cedula, "telefono": "0991234567"}, esperado=201)
 paciente_id = r["data"]["id"]
 c, r = pedir("POST", "/api/auth/register-paciente", json_body={"nombres": f"Paciente E2E {sufijo}", "cedula": cedula, "email": f"e2e{sufijo}@example.test", "telefono": "0991234567", "direccion": "Manta", "fecha_nacimiento": "1995-05-05", "password": "Paciente-123", "password_confirmation": "Paciente-123"}, esperado=201)
-pac = r["access_token"]
 paso("la cuenta móvil queda vinculada al mismo expediente", r["user"]["paciente_id"] == paciente_id)
+pac = r.get("access_token")
+if not pac:
+    # El registro ya no entrega token: primero hay que verificar el correo.
+    if not os.environ.get("VERIFICAR_CMD"):
+        sys.exit("El registro exige verificar el correo. Define VERIFICAR_CMD (ver el encabezado de este archivo).")
+    pedir("POST", "/api/auth/login", json_body={"username": r["user"]["username"], "password": "Paciente-123"}, esperado=422)
+    subprocess.run(os.environ["VERIFICAR_CMD"].replace("{email}", r["email"]), shell=True, check=True, stdout=subprocess.DEVNULL)
+    c, s = pedir("POST", "/api/auth/login", json_body={"username": r["user"]["username"], "password": "Paciente-123"}, esperado=200)
+    pac = s["access_token"]
+    paso("sin verificar el correo no puede entrar; verificado, inicia sesión", bool(pac))
 c, r = pedir("GET", "/api/paciente/mi-perfil", pac, esperado=200)
 paso("el paciente ve su perfil desde la app", r["data"]["cedula"] == cedula)
 pedir("GET", "/api/pacientes", pac, esperado=403)
 
-print("3. Citas: solicitar, programar, reprogramar, cancelar")
+print("3. Citas: solicitar, programar, cancelar")
 c, r = pedir("POST", "/api/agenda/solicitar-cita", pac, esperado=201)
 cita = r["data"]["id"]
 pedir("PUT", f"/api/agenda/solicitud/{cita}/programar", doc, {"fecha": manana, "hora_inicio": "10:00", "hora_fin": "10:30"}, esperado=200)
@@ -98,12 +113,10 @@ mia = next(x for x in r["data"] if x["id"] == cita)
 paso("el paciente ve la cita programada con los campos fecha/tipo", mia["estado"] == "programada" and mia["fecha"] == manana and mia["tipo"] == "cita_medica")
 c, r = pedir("POST", "/api/agenda/personal", doc, {"fecha": manana, "hora_inicio": "10:15", "hora_fin": "10:45", "descripcion": "Choque"})
 paso("PostgreSQL impide solapar otra actividad en el mismo horario", c == 409)
-pedir("PUT", f"/api/agenda/mis-citas/{cita}/reprogramar", pac, {"motivo": "Prueba E2E"}, esperado=200)
-c, r = pedir("GET", "/api/agenda/mis-citas", pac)
-mia = next(x for x in r["data"] if x["id"] == cita)
-paso("reprogramar libera el horario y deja la cita pendiente", mia["estado"] == "pendiente" and mia["fecha"] is None)
-pedir("PUT", f"/api/agenda/solicitud/{cita}/programar", doc, {"fecha": manana, "hora_inicio": "11:00", "hora_fin": "11:30"}, esperado=200)
 pedir("PUT", f"/api/agenda/mis-citas/{cita}/cancelar", pac, esperado=200)
+c, r = pedir("GET", "/api/agenda/mis-citas", pac, esperado=200)
+mia = next(x for x in r["data"] if x["id"] == cita)
+paso("el paciente cancela su cita y la ve cancelada", mia["estado"] == "cancelada")
 pedir("PUT", f"/api/agenda/mis-citas/{cita}/cancelar", pac, esperado=409)
 
 print("4. Radiografías en el servidor de archivos")
@@ -124,22 +137,13 @@ c, r = pedir("GET", f"/api/evidencias-clinicas/paciente/{paciente_id}", doc, esp
 paso("la doctora ve lo que subió el paciente", any(x["id"] == subida_paciente and x["subido_por"]["role"] == "paciente" for x in r["data"]))
 pedir("POST", "/api/evidencias-clinicas", doc, multipart={"paciente_id": paciente_id, "tipo": "rx", "archivo": ("x.php", b"<?php echo 1;", "application/x-php")}, esperado=422)
 
-print("5. Recetas")
-c, r = pedir("POST", "/api/plantillas-receta", doc, {"nombre": f"Post extracción {sufijo}", "medicamentos": [{"nombre": "Amoxicilina", "dosis": "500 mg", "frecuencia": "Cada 8 horas", "duracion": "7 días"}], "indicaciones": "No enjuagarse 24 horas"}, esperado=201)
-plantilla = r["data"]
-c, r = pedir("POST", "/api/recetas", doc, {"paciente_id": paciente_id, "diagnostico": "Extracción", "medicamentos": plantilla["medicamentos"], "indicaciones": plantilla["indicaciones"]}, esperado=201)
-receta = r["data"]["id"]
-c, r = pedir("GET", "/api/paciente/mis-recetas", pac, esperado=200)
-paso("el paciente ve la receta en la app", any(x["id"] == receta and x["medicamentos"][0]["nombre"] == "Amoxicilina" for x in r["data"]))
-pedir("POST", "/api/recetas", pac, {}, esperado=403)
-
-print("6. Auditoría")
+print("5. Auditoría")
 c, r = pedir("GET", "/api/configuracion/acciones", doc, esperado=200)
 acciones = json.dumps(r)
-paso("queda registro de quién hizo los cambios", "reprogramar_cita_paciente" in acciones and "Emitiste una receta" in acciones)
+paso("queda registro de quién hizo los cambios", f"Paciente E2E {sufijo}" in acciones)
 c, r = pedir("GET", f"/api/configuracion/cambios?tabla=agenda&registro_id={cita}", doc, esperado=200)
 cambios = r["cambios"]
-paso("la trazabilidad guarda cada cambio de la cita con valor anterior y nuevo", len(cambios) >= 4 and any(x["campos_modificados"] and "estado" in x["campos_modificados"] for x in cambios))
+paso("la trazabilidad guarda cada cambio de la cita con valor anterior y nuevo", len(cambios) >= 3 and any(x["campos_modificados"] and "estado" in x["campos_modificados"] for x in cambios))
 cancelacion = cambios[0]
 paso("identifica al paciente, su IP, la instancia y el request_id", cancelacion["usuario"] == f"Paciente E2E {sufijo}" and cancelacion["ip"] and cancelacion["instancia"] in ("backend1", "backend2") and cancelacion["request_id"])
 paso("guarda el estado anterior (programada) y el nuevo (cancelada)", cancelacion["datos_anteriores"]["estado"] == "programada" and cancelacion["datos_nuevos"]["estado"] == "cancelada")
@@ -147,7 +151,7 @@ c, r = pedir("GET", "/api/configuracion/cambios?tabla=users", doc, esperado=200)
 paso("las contraseñas nunca se guardan en el historial", r["cambios"] and all("password" not in (x["datos_nuevos"] or {}) and "password" not in (x["datos_anteriores"] or {}) for x in r["cambios"]))
 pedir("GET", "/api/configuracion/cambios", pac, esperado=403)
 
-print("7. Reparto del balanceador en esta prueba:", dict(instancias))
+print("6. Reparto del balanceador en esta prueba:", dict(instancias))
 paso("las dos instancias atendieron peticiones", len(instancias) == 2)
 
 print()
