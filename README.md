@@ -56,6 +56,31 @@ Proyecto integrador IS-803 (ULEAM 2026-2). Es un sistema distribuido en cinco la
 
 En Windows, si PowerShell no deja ejecutar scripts, ejecuta antes: `Set-ExecutionPolicy -Scope Process Bypass`.
 
+## Flujo automático de validación
+
+Cada cambio que se sube al repositorio pasa por el flujo `.github/workflows/validacion.yml` (GitHub Actions).
+Sus ejecuciones se ven en la pestaña **Actions** del repositorio.
+
+| Pregunta | Respuesta |
+|---|---|
+| ¿Qué cambio lo activa? | Cualquier `push` a cualquier rama y los pull request hacia `master`. |
+| ¿Cómo se instalan las dependencias? | Backend: `composer install` según `composer.lock`. Web: `npm ci` según `package-lock.json`. Ninguna dependencia se sube al repositorio. |
+| ¿Qué pruebas se ejecutan? | Backend: sintaxis de PHP y `php artisan test` (SQLite en memoria). Web: `oxlint`, `vitest` y la compilación de producción. Imagen: `docker build` de `backend-api` y arranque de Artisan dentro del contenedor. |
+| ¿Qué condición permite desplegar? | Que los trabajos `backend`, `web` e `imagen` terminen en verde **y** que el cambio sea un `push` a `master`. Solo entonces corre `despliegue`, que guarda el paquete `despliegue-<commit>` con la imagen del backend y el sitio web compilado. |
+
+Reglas del equipo:
+
+1. Nadie trabaja directo en `master`: cada cambio va en su rama y entra por pull request.
+2. Un pull request solo se fusiona si el flujo está en verde.
+3. Las laptops despliegan únicamente desde `master` (`git pull` y el instalador de su carpeta, o el paquete de despliegue).
+
+Antes de subir un cambio conviene ejecutar lo mismo en el equipo propio:
+
+```bash
+cd backend-api  && composer install && php artisan test
+cd frontend-web && npm ci && npm run lint && npm test && npm run build
+```
+
 ## Desarrollo local de cada parte
 
 ```bash

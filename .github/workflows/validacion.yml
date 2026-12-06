@@ -1,0 +1,166 @@
+# Flujo automático de validación del proyecto clínico (Proyecto de Aula 4.2, IS-803).
+#
+#   Qué lo activa      cualquier push a cualquier rama y los pull request hacia master.
+#   Dependencias       backend: composer install (según composer.lock)
+#                      web:     npm ci (según package-lock.json)
+#   Pruebas            backend: sintaxis de PHP y php artisan test (SQLite en memoria)
+#                      web:     oxlint, vitest y compilación de producción
+#                      imagen:  docker build de backend-api y arranque de Artisan
+#   Condición para     los tres trabajos anteriores en verde Y que el cambio sea un push
+#   desplegar          a master. Solo entonces se genera el paquete de despliegue.
+name: Validación y despliegue
+
+on:
+  push:
+  pull_request:
+    branches: [master]
+
+# Solo lectura del código: el flujo no publica nada fuera de GitHub ni usa secretos.
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend · dependencias y pruebas
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend-api
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@v4
+
+      - name: Instalar PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          # ftp lo exige league/flysystem-ftp; pdo_sqlite es la base de las pruebas.
+          extensions: mbstring, dom, fileinfo, ftp, pdo_sqlite, sqlite3
+          tools: composer:v2
+          coverage: none
+
+      - name: Reutilizar la caché de Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ runner.os }}-${{ hashFiles('backend-api/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Validar composer.json y composer.lock
+        run: composer validate --no-check-publish
+
+      - name: Instalar dependencias
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Preparar el entorno de Laravel
+        # .env no está en el repositorio: se crea desde la plantilla con una APP_KEY
+        # que solo existe dentro de esta ejecución.
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Revisar la sintaxis de PHP
+        run: find app bootstrap config database routes tests -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+
+      - name: Ejecutar las pruebas
+        # phpunit.xml usa SQLite en memoria: no hace falta levantar PostgreSQL.
+        run: php artisan test
+
+  web:
+    name: Web · dependencias, pruebas y compilación
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend-web
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@v4
+
+      - name: Instalar Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend-web/package-lock.json
+
+      - name: Instalar dependencias
+        # npm ci instala exactamente lo que dice package-lock.json y falla si no coincide.
+        run: npm ci --no-audit --no-fund
+
+      - name: Revisar el código
+        run: npm run lint
+
+      - name: Ejecutar las pruebas
+        run: npm test
+
+      - name: Compilar para producción
+        run: npm run build
+
+  imagen:
+    name: Imagen · construir el contenedor del backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: backend
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@v4
+
+      - name: Construir la imagen
+        run: docker build -t clinica-api:${{ github.sha }} backend-api
+
+      - name: Comprobar que la imagen arranca
+        run: |
+          docker run --rm clinica-api:${{ github.sha }} php artisan --version
+          test "$(docker run --rm clinica-api:${{ github.sha }} id -un)" = "www-data"
+
+  despliegue:
+    name: Despliegue · paquete para las laptops
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Condición de despliegue: todo lo anterior en verde y push a master.
+    needs: [backend, web, imagen]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@v4
+
+      - name: Instalar Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend-web/package-lock.json
+
+      - name: Empaquetar la imagen del backend
+        run: |
+          mkdir paquete
+          docker build -t clinica-api:${{ github.sha }} backend-api
+          docker save clinica-api:${{ github.sha }} | gzip > paquete/clinica-api.tar.gz
+
+      - name: Empaquetar el sitio web
+        working-directory: frontend-web
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          tar -czf ../paquete/frontend-web.tar.gz -C dist .
+
+      - name: Anotar qué versión es
+        run: |
+          {
+            echo "commit=${{ github.sha }}"
+            echo "rama=${{ github.ref_name }}"
+            echo "ejecucion=${{ github.run_id }}"
+            echo "fecha=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          } > paquete/VERSION.txt
+          ls -lh paquete
+
+      - name: Guardar el paquete de despliegue
+        # Las laptops están en la red Tailscale del grupo y GitHub no llega a ellas:
+        # el responsable de cada nodo descarga este paquete o hace git pull de master.
+        uses: actions/upload-artifact@v4
+        with:
+          name: despliegue-${{ github.sha }}
+          path: paquete
+          retention-days: 7
