@@ -159,6 +159,8 @@ class PasswordRecoveryTest extends TestCase
         $this->travel(61)->seconds();
         $this->responses->reset();
         $this->responses->append(new Response(401, [], '{"message":"sensitive provider details"}'));
+        // El middleware registra cada solicitud atendida (práctica 4.4).
+        Log::shouldReceive('info')->with('Solicitud atendida', \Mockery::type('array'));
         Log::shouldReceive('error')->once()->with('password_reset_mail_failed', [
             'provider' => 'brevo_api', 'http_status' => 401, 'reason' => 'invalid_api_key',
         ]);
@@ -246,6 +248,8 @@ class PasswordRecoveryTest extends TestCase
     {
         $this->responses->reset();
         $this->responses->append(new Response($status, [], $body));
+        // El middleware registra cada solicitud atendida (práctica 4.4).
+        Log::shouldReceive('info')->with('Solicitud atendida', \Mockery::type('array'));
         Log::shouldReceive('error')->once()->with('password_reset_mail_failed', [
             'provider' => 'brevo_api', 'http_status' => $status >= 400 ? $status : null, 'reason' => $reason,
         ]);

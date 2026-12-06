@@ -33,7 +33,8 @@ use App\Http\Controllers\Api\Sistema\SaludController;
 
 
 // Estado de la instancia (usado por el balanceador y las pruebas de fallo)
-Route::get('/health', SaludController::class);
+Route::get('/health', [SaludController::class, 'vida']);
+Route::get('/ready', [SaludController::class, 'preparacion']);
 
 Route::get('/user', function (Request $request) {
     return $request->user();

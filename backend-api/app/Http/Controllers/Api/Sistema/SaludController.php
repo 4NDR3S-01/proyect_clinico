@@ -12,11 +12,26 @@ use Throwable;
 class SaludController extends Controller
 {
     /**
-     * Estado de la instancia y de los servicios de los que depende.
-     * Responde 503 si la base de datos no está disponible; el servidor de
-     * archivos caído solo degrada el servicio.
+     * Prueba de vida (liveness): si PHP responde, la instancia está viva.
+     * No consulta dependencias, así una caída de PostgreSQL no hace que se
+     * reinicie o se saque del balanceo una instancia que está bien.
      */
-    public function __invoke(): JsonResponse
+    public function vida(): JsonResponse
+    {
+        return response()->json([
+            'estado' => 'up',
+            'instancia' => config('app.instancia'),
+            'fecha' => now()->toIso8601String(),
+        ]);
+    }
+
+    /**
+     * Prueba de preparación (readiness): la instancia puede atender peticiones
+     * solo si llega a la base de datos. Responde 503 si PostgreSQL no está
+     * disponible; el servidor de archivos caído solo degrada el servicio.
+     * No incluye mensajes de error ni datos de conexión en la respuesta.
+     */
+    public function preparacion(): JsonResponse
     {
         $baseDatos = $this->verificar('base_datos', function () {
             DB::select('select 1');
@@ -35,6 +50,7 @@ class SaludController extends Controller
         };
 
         return response()->json([
+            'listo' => $estado !== 'error',
             'estado' => $estado,
             'instancia' => config('app.instancia'),
             'fecha' => now()->toIso8601String(),

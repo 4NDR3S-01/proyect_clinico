@@ -42,7 +42,7 @@ El instalador hace lo siguiente:
 ```
 
 Cada ventana muestra en vivo las peticiones que atiende esa instancia. Los logs están en:
-- `storage\logs\laravel-<fecha>.log`: cada línea incluye `instancia` y `request_id`.
+- `storage\logs\laravel-<fecha>.log`: cada línea incluye `instancia` y `correlation_id`.
 - `storage\logs\backendN-servidor.log`.
 
 ## Variables principales (`backend-api\.env`)

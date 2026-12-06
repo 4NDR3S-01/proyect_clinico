@@ -7,8 +7,8 @@ set -uo pipefail
 URL="${1:-http://100.102.99.114}"
 
 estado() {
-    echo "--- GET $URL/api/health"
-    curl -s -i --max-time 10 "$URL/api/health" | grep -iE '^HTTP|^X-Backend-Instance|^\{' || echo "(sin respuesta)"
+    echo "--- GET $URL/api/ready"
+    curl -s -i --max-time 10 "$URL/api/ready" | grep -iE '^HTTP|^X-Backend-Instance|^\{' || echo "(sin respuesta)"
     echo
 }
 
@@ -49,8 +49,8 @@ estado
 paso "4. Dirección o puerto inválido" \
      "En la Laptop 3: cambiar DB_PORT=5499 en backend-api\\.env y reiniciar las dos ventanas de instancias (.\\detener.ps1 y .\\iniciar.ps1)"
 estado
-echo "Diagnóstico: /api/health muestra base_datos \"caido\" y el log de Laravel"
-echo "(backend-api\\storage\\logs\\ en la Laptop 3) registra el error de conexión con la instancia y el request_id."
+echo "Diagnóstico: /api/ready muestra base_datos \"caido\" y el log de Laravel"
+echo "(backend-api\\storage\\logs\\ en la Laptop 3) registra el error de conexión con la instancia y el correlation_id."
 paso "   Recuperación" "Restaurar DB_PORT=5433 y reiniciar las dos instancias (.\\detener.ps1 y .\\iniciar.ps1)."
 estado
 
