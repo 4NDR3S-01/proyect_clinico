@@ -233,8 +233,13 @@ Desde cualquier equipo con Tailscale:
    | `"error"`, base_datos `"caido"` | La base de Luis no responde o `DB_PASSWORD` está mal |
    | "El servicio no está disponible…" | Ninguna instancia del backend de Jordy responde |
    | La página no carga | El balanceador de Andrés no está levantado, o tu Tailscale está desconectado |
-3. **Balanceo:** `infraestructura/pruebas/balanceo.sh` en Linux o `infraestructura\pruebas\balanceo.ps1` en Windows. Deben aparecer backend1 y backend2.
-4. **Prueba completa de extremo a extremo** (crea un paciente de prueba):
+3. **Conexiones entre los cinco nodos**, desde un equipo que no sea uno de ellos (no usa credenciales):
+   ```bash
+   infraestructura/pruebas/conexiones.sh
+   ```
+   Comprueba el balanceador, la web por el proxy, el backend con la base de datos y los archivos, el reparto entre las dos instancias y que los puertos internos estén cerrados para el cliente. Debe terminar con `RESULTADO: TODAS LAS CONEXIONES CORRECTAS`.
+4. **Balanceo:** `infraestructura/pruebas/balanceo.sh` en Linux o `infraestructura\pruebas\balanceo.ps1` en Windows. Deben aparecer backend1 y backend2.
+5. **Prueba completa de extremo a extremo** (crea un paciente de prueba):
    ```bash
    DOC_PASS='contraseña de la doctora' python3 infraestructura/pruebas/e2e.py
    ```
@@ -301,6 +306,7 @@ Guía interactiva: `infraestructura/pruebas/fallos.sh` (la ejecuta Andrés y va 
 |---|---|
 | `red.tailscale.env.example` / `red.env.example` | IPs y puertos de casa (Tailscale) y del aula (switch) |
 | `comun.ps1` / `comun.sh` | Funciones de los instaladores de Windows y Linux |
+| `pruebas/conexiones.sh` | Prueba desde el cliente de las conexiones entre los cinco nodos |
 | `pruebas/balanceo.sh`, `pruebas/balanceo.ps1` | Reparto entre backend1 y backend2 |
 | `pruebas/fallos.sh` | Guía de pruebas de fallo |
 | `pruebas/e2e.py` | Prueba de integración de extremo a extremo |
