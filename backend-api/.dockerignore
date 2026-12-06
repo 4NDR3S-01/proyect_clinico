@@ -1,0 +1,46 @@
+# Lo que NO entra al contexto de construcción de la imagen.
+
+# Variables de entorno y credenciales: se pasan al ejecutar, nunca dentro de la imagen.
+.env
+.env.*
+!.env.example
+!.env.docker.example
+auth.json
+*.key
+*.pem
+storage/*.key
+
+# Dependencias: se instalan dentro de la imagen con composer install --no-dev.
+vendor
+node_modules
+
+# Archivos generados en el equipo de desarrollo.
+storage/logs/*
+!storage/logs/.gitignore
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+!storage/framework/*/.gitignore
+bootstrap/cache/*.php
+database/*.sqlite
+public/hot
+public/storage
+
+# No hacen falta para ejecutar la API.
+.git
+.gitignore
+.gitattributes
+.editorconfig
+tests
+phpunit.xml
+.phpunit.cache
+.phpunit.result.cache
+despliegue
+docs
+Dockerfile
+.dockerignore
+README.md
+contenedor
+backend.env
+postgres.env
+seed.env

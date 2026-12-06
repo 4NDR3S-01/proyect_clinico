@@ -20,7 +20,7 @@ class UserSeeder extends Seeder
             throw new RuntimeException('Define DOCTORA_PASSWORD (mínimo 8 caracteres) antes de ejecutar el seeder.');
         }
 
-        User::firstOrCreate(
+        $doctora = User::firstOrCreate(
             ['username' => env('DOCTORA_USERNAME', 'doctora')],
             [
                 'name' => env('DOCTORA_NOMBRE', 'Doctora'),
@@ -30,5 +30,11 @@ class UserSeeder extends Seeder
                 'paciente_id' => null,
             ]
         );
+
+        // La cuenta inicial la crea quien instala el sistema, no un registro público:
+        // se marca como verificada; si no, el login la rechaza y nadie puede entrar.
+        if (! $doctora->email_verified_at) {
+            $doctora->forceFill(['email_verified_at' => now()])->save();
+        }
     }
 }
