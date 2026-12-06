@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Agenda;
 use App\Models\Paciente;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -24,9 +25,15 @@ class AgendaHorariosTest extends TestCase
             '2026_10_02_043042_create_actividads_table.php',
             '2026_10_29_000001_add_agenda_id_to_actividades_table.php',
             '2026_12_02_000001_create_notificaciones_table.php',
+            '2026_12_02_204748_create_notificaciones_clinica_table.php',
+            '2026_12_02_231655_create_cierres_caja_table.php',
         ] as $migration) {
             (require database_path('migrations/'.$migration))->up();
         }
+
+        // Las pruebas usan fechas fijas de octubre de 2026: se fija "hoy" antes de ellas
+        // para que no queden en el pasado cuando se ejecutan más tarde.
+        Carbon::setTestNow(Carbon::parse('2026-10-01 08:00', 'America/Guayaquil'));
 
         Sanctum::actingAs(User::create([
             'name' => 'Doctora de prueba',
@@ -34,6 +41,13 @@ class AgendaHorariosTest extends TestCase
             'password' => 'password-prueba',
             'role' => 'doctora',
         ]));
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+
+        parent::tearDown();
     }
 
     private function paciente(): Paciente

@@ -161,9 +161,11 @@ class EvidenciasArchivosTest extends TestCase
         $this->getJson("/api/paciente/mis-evidencias/{$ajena->id}/archivo")->assertNotFound();
         $this->getJson("/api/evidencias-clinicas/{$ajena->id}/archivo")->assertForbidden();
 
+        // Desde el 2026-12-02 el paciente también puede subir casos clínicos
+        // (in:caso_clinico,rx,documento); un tipo fuera de esa lista se rechaza.
         $this->postJson('/api/paciente/mis-evidencias', [
-            'tipo' => 'caso_clinico',
-            'archivo' => UploadedFile::fake()->image('caso.jpg'),
+            'tipo' => 'receta',
+            'archivo' => UploadedFile::fake()->image('receta.jpg'),
         ])->assertUnprocessable()->assertJsonValidationErrors('tipo');
     }
 }
