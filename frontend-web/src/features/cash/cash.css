@@ -90,3 +90,12 @@
 .cash-closure-kind[data-period="mes"], .cash-closure-kind[data-period="anio"] { color: var(--ds-brand-800); background: var(--ds-brand-50); }
 .cash-closure-recalc { color: var(--ds-text-meta); font-size: var(--ds-text-xs); }
 .cash-closures-pagination { margin-top: var(--ds-space-3); }
+
+/* Coherencia con Actividades y Reportes: control de período plano y tarjetas con acento lateral. */
+.cash-period-switch .cash-period-active { background: var(--ds-action-primary); box-shadow: var(--ds-shadow-xs); }
+.cash-period-switch button:hover:not(.cash-period-active) { background: transparent; color: var(--ds-action-primary); }
+.cash-kpi-income, .cash-kpi-expense, .cash-kpi-balance { background: var(--ds-surface, #fff); border-color: var(--ds-border); border-left-width: 3px; }
+.cash-kpi-income { border-left-color: var(--ds-success-700); }
+.cash-kpi-expense { border-left-color: var(--ds-danger-600); }
+.cash-kpi-balance { border-left-color: var(--ds-action-primary); }
+.cash-kpi-balance .cash-kpi-value { color: var(--ds-text-primary); }

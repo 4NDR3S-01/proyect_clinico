@@ -158,3 +158,6 @@
   .medical-filters-extra { animation: none !important; }
   .medical-appointment-card { transition: none; }
 }
+
+/* Recepción: aviso de paciente en espera dentro del detalle de la cita. */
+.medical-arrival-note { display: flex; align-items: center; gap: var(--ds-space-2); margin-top: var(--ds-space-3); border: 1px solid var(--ds-warning-200); border-radius: var(--ds-radius-md, 12px); background: var(--ds-warning-50); padding: var(--ds-space-2) var(--ds-space-3); color: var(--ds-warning-700); font-size: var(--ds-text-sm); font-weight: var(--ds-weight-semibold); }

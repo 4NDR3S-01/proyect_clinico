@@ -27,12 +27,16 @@ class Agenda extends Model
         'diagnostico',
         'tratamiento',
         'observacion',
+        'llegada_en',
+        'no_asistio',
     ];
 
     protected function casts(): array
     {
         return [
             'fecha' => 'date:Y-m-d',
+            'llegada_en' => 'datetime',
+            'no_asistio' => 'boolean',
         ];
     }
 

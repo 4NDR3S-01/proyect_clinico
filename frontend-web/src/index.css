@@ -202,3 +202,15 @@
 }
 
 
+
+/* Sin citas hoy: siguientes citas programadas, con acceso directo a cada una. */
+.dashboard-upcoming { border-top: 1px solid var(--ds-border); padding: var(--ds-space-4) var(--ds-space-5) var(--ds-space-5); }
+.dashboard-upcoming h3 { margin-bottom: var(--ds-space-2); color: var(--ds-text-meta); font-size: var(--ds-text-xs); font-weight: var(--ds-weight-bold); letter-spacing: .08em; text-transform: uppercase; }
+.dashboard-upcoming ul { display: grid; gap: var(--ds-space-2); }
+.dashboard-upcoming-row { display: grid; grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; gap: var(--ds-space-3); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-md); padding: var(--ds-space-3) var(--ds-space-4); color: var(--ds-text-secondary); font-size: var(--ds-text-sm); transition: border-color .2s, background .2s; }
+.dashboard-upcoming-row:hover { border-color: var(--ds-brand-200); background: var(--ds-brand-50); }
+.dashboard-upcoming-row:focus-visible { outline: var(--ds-focus-width) solid var(--ds-focus-color); outline-offset: 2px; }
+.dashboard-upcoming-row time { white-space: nowrap; color: var(--ds-info-700); font-weight: var(--ds-weight-semibold); font-variant-numeric: tabular-nums; }
+.dashboard-upcoming-row strong { overflow: hidden; color: var(--ds-text-primary); text-overflow: ellipsis; white-space: nowrap; }
+.dashboard-upcoming-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 639px) { .dashboard-upcoming-row { grid-template-columns: minmax(0, 1fr) auto; } .dashboard-upcoming-row span { display: none; } .dashboard-upcoming-row time { grid-column: 1 / -1; } }

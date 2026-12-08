@@ -364,6 +364,10 @@ Route::prefix('agenda')->group(function () {
 
         Route::put('/{id}/cancelar', [AgendaController::class, 'cancelarCita']);
 
+        // Recepción: llegada del paciente e inasistencia
+        Route::put('/{id}/llegada', [AgendaController::class, 'registrarLlegada']);
+        Route::put('/{id}/no-asistio', [AgendaController::class, 'marcarNoAsistio']);
+
         Route::get('/{id}', [AgendaController::class, 'show']);
 
         Route::put('/{id}', [AgendaController::class, 'update']);

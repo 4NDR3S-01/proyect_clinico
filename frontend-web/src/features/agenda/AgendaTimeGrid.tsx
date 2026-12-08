@@ -7,7 +7,7 @@ import { durationMinutes, entryTone, formatDuration, timeRange, weekdayOf } from
 import { formatMinutes, layoutDay, splitByTime, visibleRange } from './agendaPeriod'
 import type { AgendaEntry } from './agendaService'
 import { appointmentLinkState } from './appointmentLink'
-import { appointmentStatusLabels, appointmentStatusTones } from './appointmentStatus'
+import { appointmentStatusLabel, appointmentStatusTone } from './appointmentStatus'
 import type { DayStatus } from './useAgendaRange'
 import { CLOSING_TIME, OPENING_TIME, isWeekend } from './clinicHours'
 
@@ -23,7 +23,7 @@ const typeLabel = (entry: AgendaEntry) => entry.tipo === 'personal' ? 'Actividad
 const entryTitle = (entry: AgendaEntry) => entry.tipo === 'personal'
   ? entry.descripcion || 'Actividad personal'
   : entry.paciente?.nombres ?? entry.nombre_reserva ?? entry.descripcion ?? 'Cita médica'
-const statusText = (entry: AgendaEntry) => entry.tipo === 'personal' ? 'Bloqueo de horario' : entry.estado ? appointmentStatusLabels[entry.estado] : 'Sin estado'
+const statusText = (entry: AgendaEntry) => entry.tipo === 'personal' ? 'Bloqueo de horario' : appointmentStatusLabel(entry) ?? 'Sin estado'
 
 type GridProps = {
   view: 'week' | 'day'
@@ -123,7 +123,7 @@ export function AgendaEntryDetail({ entry, canEdit, canDelete, canAttend = false
   const minutes = durationMinutes(entry.hora_inicio, entry.hora_fin)
   const Icon = entry.tipo === 'personal' ? Coffee : Stethoscope
   return <div className="agenda-tones">
-    <div className="agenda-context mb-4" data-agenda-tone={entryTone(entry)}><span className="agenda-context-icon"><Icon aria-hidden="true" size={18}/></span><div className="min-w-0"><p className="agenda-context-label">{typeLabel(entry)}</p><p className="break-words text-sm font-semibold text-ink-950">{entryTitle(entry)}</p></div>{entry.estado ? <span className={`admin-pill admin-pill-dot admin-pill-${appointmentStatusTones[entry.estado]} ml-auto shrink-0`}>{appointmentStatusLabels[entry.estado]}</span> : null}</div>
+    <div className="agenda-context mb-4" data-agenda-tone={entryTone(entry)}><span className="agenda-context-icon"><Icon aria-hidden="true" size={18}/></span><div className="min-w-0"><p className="agenda-context-label">{typeLabel(entry)}</p><p className="break-words text-sm font-semibold text-ink-950">{entryTitle(entry)}</p></div>{entry.estado ? <span className={`admin-pill admin-pill-dot admin-pill-${appointmentStatusTone(entry)} ml-auto shrink-0`}>{appointmentStatusLabel(entry)}</span> : null}</div>
     <dl className="agenda-detail-list">
       <div><dt>Fecha</dt><dd>{entry.fecha ? <><span className="capitalize">{weekdayOf(entry.fecha)}</span>, {formatDate(entry.fecha)}</> : 'No registrada'}</dd></div>
       <div><dt>Horario</dt><dd>{entry.hora_inicio && entry.hora_fin ? `${timeRange(entry)}${minutes ? ` · ${formatDuration(minutes)}` : ''}` : 'Horario incompleto'}</dd></div>

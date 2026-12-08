@@ -427,6 +427,80 @@ class AgendaController extends Controller
     }
 
     /**
+     * Recepción: registrar o deshacer la llegada del paciente.
+     */
+    public function registrarLlegada(
+        Request $request,
+        string $id
+    ): JsonResponse {
+        $datos = $request->validate([
+            'presente' => ['sometimes', 'boolean'],
+        ]);
+
+        $presente = (bool) ($datos['presente'] ?? true);
+
+        $resultado = $this
+            ->agendaService
+            ->registrarLlegada(
+                $id,
+                $presente,
+                $request->user()
+            );
+
+        return match ($resultado['estado']) {
+            'no_encontrado' => response()->json([
+                'message' => 'Cita no encontrada.',
+            ], 404),
+            'no_programada' => response()->json([
+                'message' => 'Solo se registra la llegada en citas médicas programadas.',
+            ], 409),
+            'otro_dia' => response()->json([
+                'message' => 'La llegada solo se registra el día de la cita.',
+            ], 409),
+            'ya_registrada' => response()->json([
+                'message' => 'La llegada del paciente ya estaba registrada.',
+            ], 409),
+            default => response()->json([
+                'message' => $presente
+                    ? 'Llegada del paciente registrada.'
+                    : 'Se deshizo el registro de llegada.',
+                'data' => $resultado['registro'],
+            ]),
+        };
+    }
+
+    /**
+     * Cerrar una cita a la que el paciente no se presentó.
+     */
+    public function marcarNoAsistio(
+        Request $request,
+        string $id
+    ): JsonResponse {
+        $resultado = $this
+            ->agendaService
+            ->marcarNoAsistio(
+                $id,
+                $request->user()
+            );
+
+        return match ($resultado['estado']) {
+            'no_encontrado' => response()->json([
+                'message' => 'Cita no encontrada.',
+            ], 404),
+            'no_programada' => response()->json([
+                'message' => 'Solo una cita médica programada puede marcarse como inasistencia.',
+            ], 409),
+            'aun_no_inicia' => response()->json([
+                'message' => 'La cita aún no empieza. Si el paciente avisó que no vendrá, cancélala.',
+            ], 409),
+            default => response()->json([
+                'message' => 'Cita cerrada por inasistencia del paciente.',
+                'data' => $resultado['registro'],
+            ]),
+        };
+    }
+
+    /**
      * Atender la cita en un solo paso: datos clínicos, completar y cobro.
      */
     public function atenderCita(

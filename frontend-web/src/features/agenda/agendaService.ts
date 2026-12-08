@@ -10,6 +10,9 @@ const agendaEntrySchema = z.object({
   paciente: z.object({ codigo_paciente: z.string(), nombres: z.string() }).nullable(),
   // Servicio del catálogo vinculado a la cita: de él salen la duración, la actividad y el precio.
   servicio_id: z.string().nullable().optional(),
+  // Recepción: hora de llegada del paciente e inasistencia (la cita queda cancelada con esta marca).
+  llegada_en: z.string().nullable().optional(),
+  no_asistio: z.boolean().nullable().optional(),
   servicio: z.object({ id: z.string(), nombre: z.string(), precio: z.string().nullable(), duracion_minutos: z.number().nullable() }).nullable().optional(),
 })
 const listSchema = z.object({ data: z.array(agendaEntrySchema) })
@@ -64,7 +67,7 @@ async function post(path: string, values: PersonalEntryPayload | MedicalAppointm
   return messageSchema.parse(data).message
 }
 
-async function put(path: string, values?: AgendaSlot | AgendaUpdatePayload | ClinicalDataPayload | CompleteAppointmentPayload | AttendAppointmentPayload): Promise<string> {
+async function put(path: string, values?: { presente: boolean } | AgendaSlot | AgendaUpdatePayload | ClinicalDataPayload | CompleteAppointmentPayload | AttendAppointmentPayload): Promise<string> {
   requireApiBaseUrl()
   const { data } = values === undefined ? await apiClient.put<unknown>(path) : await apiClient.put<unknown>(path, values)
   return messageSchema.parse(data).message
@@ -75,6 +78,8 @@ export const createMedicalAppointment = (values: MedicalAppointmentPayload) => p
 export const programRequest = (id: string, values: AgendaSlot) => put(`/agenda/solicitud/${encodeURIComponent(id)}/programar`, values)
 export const updateAgendaEntry = (id: string, values: AgendaUpdatePayload) => put(`/agenda/${encodeURIComponent(id)}`, values)
 export const cancelAppointment = (id: string) => put(`/agenda/${encodeURIComponent(id)}/cancelar`)
+export const registerArrival = (id: string, presente = true) => put(`/agenda/${encodeURIComponent(id)}/llegada`, { presente })
+export const markNoShow = (id: string) => put(`/agenda/${encodeURIComponent(id)}/no-asistio`)
 export const completeAppointment = (id: string, values: CompleteAppointmentPayload) => put(`/agenda/${encodeURIComponent(id)}/completar`, values)
 export const attendAppointment = (id: string, values: AttendAppointmentPayload) => put(`/agenda/${encodeURIComponent(id)}/atender`, values)
 export async function registerClinicalData(id: string, values: ClinicalDataPayload): Promise<string> {

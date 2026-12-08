@@ -469,7 +469,7 @@ describe('AgendaPage consultation', () => {
     expect(bookings).toHaveTextContent('Control recibido')
     expect(bookings).toHaveTextContent('Paciente recibido')
     expect(bookings).toHaveTextContent('10:00 – 11:00')
-    expect(within(bookings).getByLabelText('Estado: programada')).toHaveTextContent('programada')
+    expect(within(bookings).getByLabelText('Estado: programada')).toHaveTextContent('Programada')
     expect(within(bookings).getAllByRole('heading', { level: 3, name: '5 de octubre de 2026' })).toHaveLength(1)
     expect(within(bookings).getByText('2 registros')).toBeInTheDocument()
     expect(getPendingRequests).not.toHaveBeenCalled()
