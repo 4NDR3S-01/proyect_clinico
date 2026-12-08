@@ -279,8 +279,9 @@ Route::prefix('categorias-servicios')->group(function () {
 // Servicios del consultorio
 Route::prefix('servicios-consultorio')->group(function () {
 
-    // Consulta para pacientes
-    Route::middleware('auth:sanctum', 'role:paciente')->group(function () {
+    // Consulta del catálogo activo: el paciente lo ve en la app y el
+    // consultorio lo usa para agendar y atender citas.
+    Route::middleware('auth:sanctum', 'role:paciente,doctora,asistente')->group(function () {
 
         Route::get('/activos', [ServicioConsultorioController::class, 'activos']);
 
@@ -376,6 +377,8 @@ Route::prefix('agenda')->group(function () {
         Route::post('/personal', [AgendaController::class, 'crearPersonal']);
 
         Route::put('/{id}/datos-clinicos', [AgendaController::class, 'registrarDatosClinicos']);
+
+        Route::put('/{id}/atender', [AgendaController::class, 'atenderCita']);
 
         Route::put('/{id}/completar', [AgendaController::class, 'completarCita']);
 

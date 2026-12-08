@@ -199,7 +199,7 @@ export function AppLayout() {
       <aside className={`fixed inset-y-0 left-0 z-30 hidden lg:block ${sidebarCompact ? 'admin-sidebar-compact-width w-[72px]' : 'w-[264px]'} motion-safe:transition-[width] motion-safe:duration-200 ${sidebarCollapsed && !sidebarCompact ? 'shadow-2xl' : ''}`} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSidebarFocused(false) }} onFocus={(event) => { if (!(event.target instanceof HTMLElement) || event.target.dataset.sidebarToggle !== 'true') setSidebarFocused(true) }} onMouseEnter={() => setSidebarHovered(true)} onMouseLeave={() => { setSidebarHovered(false); setSidebarHoverSuppressed(false) }} onMouseMove={() => setSidebarHoverSuppressed(false)}><Sidebar collapsed={sidebarCollapsed} compact={sidebarCompact} toggleCollapse={() => { setSidebarCollapsed((value) => !value); setSidebarFocused(false); setSidebarHoverSuppressed(true) }}/></aside>
       {open ? (
         <div aria-label="Menú de navegación" aria-modal="true" className="fixed inset-0 z-40 lg:hidden" ref={drawerRef} role="dialog">
-          <button aria-label="Cerrar navegación" className="admin-drawer-backdrop absolute inset-0 bg-[#04112c]/60" onClick={closeMenu} tabIndex={-1} type="button"/>
+          <button aria-label="Cerrar navegación" className="admin-drawer-backdrop absolute inset-0 bg-ink-950/60" onClick={closeMenu} tabIndex={-1} type="button"/>
           <aside className="admin-drawer-panel relative h-full w-[288px] max-w-[85vw] shadow-2xl"><Sidebar close={closeMenu}/></aside>
         </div>
       ) : null}

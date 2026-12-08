@@ -15,7 +15,7 @@ import { StatusBadge } from '../components/ui/StatusBadge'
 import { Tooltip } from '../components/ui/Tooltip'
 
 // Textos de ejemplo del catálogo interno: no representan pacientes ni datos reales.
-const swatches = ['--ds-blue-50', '--ds-blue-100', '--ds-blue-200', '--ds-blue-500', '--ds-blue-600', '--ds-blue-700', '--ds-navy-950', '--ds-slate-100', '--ds-slate-200', '--ds-slate-500', '--ds-slate-600', '--ds-danger-600', '--ds-success-700', '--ds-warning-700', '--ds-info-700']
+const swatches = ['--ds-brand-50', '--ds-brand-100', '--ds-brand-200', '--ds-brand-500', '--ds-brand-600', '--ds-brand-700', '--ds-ink-950', '--ds-slate-100', '--ds-slate-200', '--ds-slate-500', '--ds-slate-600', '--ds-danger-600', '--ds-success-700', '--ds-warning-700', '--ds-info-700']
 const radii = ['--ds-radius-sm', '--ds-radius-md', '--ds-radius-lg', '--ds-radius-panel', '--ds-radius-pill']
 const shadows = ['--ds-shadow-xs', '--ds-shadow-sm', '--ds-shadow-surface', '--ds-shadow-raised']
 const spaces = ['--ds-space-1', '--ds-space-2', '--ds-space-3', '--ds-space-4', '--ds-space-6', '--ds-space-8', '--ds-space-12']
@@ -55,7 +55,7 @@ export function DesignSystemPage() {
               <p className="admin-meta text-xs">Metadato · 12 px</p>
             </div>
             <div className="grid gap-4">
-              <div className="flex flex-wrap items-end gap-3">{spaces.map((name) => <span className="grid justify-items-center gap-1 text-[11px]" key={name}><span className="block bg-[color:var(--ds-blue-200)]" style={{ width: `var(${name})`, height: `var(${name})` }}/><code className="admin-meta">{name.replace('--ds-space-', '')}</code></span>)}</div>
+              <div className="flex flex-wrap items-end gap-3">{spaces.map((name) => <span className="grid justify-items-center gap-1 text-[11px]" key={name}><span className="block bg-[color:var(--ds-brand-200)]" style={{ width: `var(${name})`, height: `var(${name})` }}/><code className="admin-meta">{name.replace('--ds-space-', '')}</code></span>)}</div>
               <div className="flex flex-wrap gap-3">{radii.map((name) => <span className="grid size-16 place-items-center border border-[color:var(--ds-border-strong)] bg-[color:var(--ds-surface-tint)] text-[10px]" key={name} style={{ borderRadius: `var(${name})` }}>{name.replace('--ds-radius-', '')}</span>)}</div>
               <div className="flex flex-wrap gap-4">{shadows.map((name) => <span className="grid h-14 w-24 place-items-center rounded-[14px] bg-white text-[10px]" key={name} style={{ boxShadow: `var(${name})` }}>{name.replace('--ds-shadow-', '')}</span>)}</div>
             </div>

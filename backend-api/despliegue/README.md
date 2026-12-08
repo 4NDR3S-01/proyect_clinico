@@ -1,6 +1,6 @@
 # Laptop 3 · Backend (2 instancias)
 
-Responsable: **jordyalex32** (Windows), IP Tailscale `100.92.238.94`.
+Responsable: **jordyalex32** (Windows), IP Tailscale `100.80.244.47`.
 
 Son dos procesos PHP independientes con el mismo código:
 - `backend1`, en el puerto 8001.

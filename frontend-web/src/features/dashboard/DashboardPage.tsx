@@ -2,6 +2,7 @@ import { isAxiosError } from 'axios'
 import { ArrowRight, CalendarDays, CalendarPlus, ChevronRight, ClipboardList, ClipboardPlus, ReceiptText, UserPlus, Wallet, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { appointmentLinkState } from '../agenda/appointmentLink'
 import { useClinicalQuery } from '../../services/clinicalQuery'
 import { formatCurrency, formatDate } from '../../utils/displayFormat'
 import { getActivityPage } from '../activities/activityService'
@@ -186,7 +187,7 @@ export function DashboardPage() {
         <div className="dashboard-agenda-patient"><span aria-hidden="true" className="dashboard-patient-avatar">{patientInitials(entry.paciente?.nombres ?? entry.nombre_reserva ?? undefined)}</span><span className="min-w-0"><strong>{name}</strong>{entry.paciente?.codigo_paciente || entry.id === nextId ? <small>{entry.paciente?.codigo_paciente ? `Código ${entry.paciente.codigo_paciente}` : null}{entry.id === nextId ? <span className="dashboard-next-tag">Próxima</span> : null}</small> : null}<PatientRecordLink name={name} patientId={entry.paciente_id}/></span></div>
         <p className="dashboard-agenda-description">{entry.descripcion ?? 'Sin descripción'}</p>
         <span className="dashboard-agenda-status">{entry.estado ? <StatusBadge tone={appointmentStatusTones[entry.estado]}>{appointmentStatusLabels[entry.estado]}</StatusBadge> : 'Sin estado'}</span>
-        <Link aria-label={`Ver cita de ${name}`} className="dashboard-row-action" to="/citas-medicas"><ChevronRight aria-hidden="true" size={18}/></Link>
+        <Link aria-label={`Ver cita de ${name}`} className="dashboard-row-action" state={appointmentLinkState(entry)} to="/citas-medicas"><ChevronRight aria-hidden="true" size={18}/></Link>
       </li>
     })}</ul></div> : <PanelState empty="No hay citas médicas registradas para hoy." onRetry={() => { void agendaQuery.refetch() }} state={data.agenda}/>}
   </section> : null

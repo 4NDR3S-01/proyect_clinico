@@ -18,7 +18,7 @@
 /* Barra de acciones fija al pie mientras hay cambios (edición larga sin perder los botones). */
 .clinical-actionbar { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-space-3); margin-inline: calc(var(--ds-space-5) * -1); padding: var(--ds-space-3) var(--ds-space-5); background: rgb(255 255 255 / 94%); border-top: 1px solid var(--ds-border); backdrop-filter: blur(6px); }
 @media (min-width: 640px) { .clinical-actionbar { margin-inline: calc(var(--ds-space-8) * -1); padding-inline: var(--ds-space-8); } }
-.clinical-actionbar.is-dirty { position: sticky; bottom: 0; box-shadow: 0 -8px 20px rgb(15 42 82 / 7%); }
+.clinical-actionbar.is-dirty { position: sticky; bottom: 0; box-shadow: 0 -8px 20px rgb(20 47 47 / 7%); }
 .clinical-actionbar-status { display: inline-flex; align-items: center; gap: var(--ds-space-2); color: var(--ds-text-meta); font-size: var(--ds-text-sm); }
 .clinical-actionbar.is-dirty .clinical-actionbar-status { color: var(--ds-warning-700); font-weight: var(--ds-weight-semibold); }
 .clinical-actionbar-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ds-space-2); margin-left: auto; }
@@ -29,8 +29,8 @@
 /* ——— Estados dentales: color + inicial + texto ——— */
 .clinical-tooth-sano { --tooth-fg: #0f766e; --tooth-bg: #ecfdf8; --tooth-line: #8fd8c8; }
 .clinical-tooth-caries { --tooth-fg: #b4232f; --tooth-bg: #fff1f2; --tooth-line: #f4a9b1; }
-.clinical-tooth-restauracion { --tooth-fg: #075fc4; --tooth-bg: #eef6ff; --tooth-line: #93c4fa; }
-.clinical-tooth-ausente { --tooth-fg: #5b6b80; --tooth-bg: #f2f5f9; --tooth-line: #b8c4d3; }
+.clinical-tooth-restauracion { --tooth-fg: #0d6d6f; --tooth-bg: #e2fafa; --tooth-line: #1bd5d8; }
+.clinical-tooth-ausente { --tooth-fg: #536f6f; --tooth-bg: #f0f6f6; --tooth-line: #adc8c8; }
 .clinical-tooth-pendiente { --tooth-fg: #9a5b00; --tooth-bg: #fff7e8; --tooth-line: #f0c983; }
 
 /* ——— Odontograma ——— */
@@ -45,7 +45,7 @@
 .clinical-odontogram-layout { display: grid; gap: var(--ds-space-4); }
 @media (min-width: 1180px) { .clinical-odontogram-layout { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; } .clinical-tooth-panel { position: sticky; top: 88px; } }
 
-.clinical-chart { container-type: inline-size; min-width: 0; padding: var(--ds-space-3) var(--ds-space-2); background: linear-gradient(180deg, #fbfdff, #f6faff); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-xl); }
+.clinical-chart { container-type: inline-size; min-width: 0; padding: var(--ds-space-3) var(--ds-space-2); background: linear-gradient(180deg, #f8fefe, #effcfc); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-xl); }
 @media (min-width: 640px) { .clinical-chart { padding: var(--ds-space-5); } }
 .clinical-chart-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-space-2); margin-bottom: var(--ds-space-3); padding-inline: var(--ds-space-1); }
 .clinical-chart-title { color: var(--ds-text-primary); font-size: var(--ds-text-sm); font-weight: var(--ds-weight-semibold); }
@@ -53,14 +53,14 @@
 .clinical-chart-hint { display: none; margin-top: var(--ds-space-3); color: var(--ds-text-meta); font-size: var(--ds-text-xs); text-align: center; }
 @media (hover: hover) and (pointer: fine) { .clinical-chart-hint { display: block; } }
 .clinical-arcade { display: grid; gap: var(--ds-space-2); }
-.clinical-arcade-lower { margin-top: var(--ds-space-4); padding-top: var(--ds-space-4); border-top: 1px dashed #c7d6e8; }
+.clinical-arcade-lower { margin-top: var(--ds-space-4); padding-top: var(--ds-space-4); border-top: 1px dashed #b6dcdc; }
 .clinical-arcade-label { color: var(--ds-text-meta); font-size: var(--ds-text-2xs, 11px); font-weight: var(--ds-weight-bold); letter-spacing: var(--ds-tracking-kicker); text-align: center; text-transform: uppercase; }
 .clinical-arch { display: grid; gap: var(--ds-space-3); width: 100%; max-width: 34rem; margin-inline: auto; }
 .clinical-quadrant { min-width: 0; }
 .clinical-quadrant-caption { margin-bottom: 4px; color: var(--ds-text-meta); font-size: var(--ds-text-xs); font-weight: var(--ds-weight-semibold); text-align: center; }
 .clinical-quadrant-teeth { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; }
 
-.clinical-tooth { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; width: 100%; min-width: 0; min-height: 3.5rem; padding: 5px 0 4px; color: var(--tooth-fg, var(--ds-text-secondary)); background: var(--tooth-bg, var(--ds-surface-raised)); border: 1px solid var(--tooth-line, #dbe6f2); border-radius: 10px; transition: transform var(--ds-duration-fast) var(--ds-ease-out), box-shadow var(--ds-duration-fast) ease, border-color var(--ds-duration-fast) ease, background-color var(--ds-duration-fast) ease; }
+.clinical-tooth { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; width: 100%; min-width: 0; min-height: 3.5rem; padding: 5px 0 4px; color: var(--tooth-fg, var(--ds-text-secondary)); background: var(--tooth-bg, var(--ds-surface-raised)); border: 1px solid var(--tooth-line, #d3e9e9); border-radius: 10px; transition: transform var(--ds-duration-fast) var(--ds-ease-out), box-shadow var(--ds-duration-fast) ease, border-color var(--ds-duration-fast) ease, background-color var(--ds-duration-fast) ease; }
 .clinical-tooth:hover { border-color: var(--ds-border-action); transform: translateY(-1px); box-shadow: var(--ds-shadow-xs); }
 .clinical-tooth:focus-visible { outline: var(--ds-focus-width) solid var(--ds-focus-color); outline-offset: 2px; }
 .clinical-tooth.is-selected { z-index: 1; border-color: var(--ds-action-primary); box-shadow: 0 0 0 2px var(--ds-action-primary-bright), var(--ds-shadow-sm); transform: translateY(-2px); }
@@ -77,7 +77,7 @@
   .clinical-orientation { display: flex; justify-content: space-between; width: 100%; color: var(--ds-text-meta); font-size: var(--ds-text-xs); }
   .clinical-chart-head { flex-direction: column; align-items: stretch; }
   .clinical-arch { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; max-width: 54rem; }
-  .clinical-quadrant:first-child { padding-right: var(--ds-space-2); border-right: 2px solid #c7d6e8; }
+  .clinical-quadrant:first-child { padding-right: var(--ds-space-2); border-right: 2px solid #b6dcdc; }
   .clinical-quadrant:last-child { padding-left: var(--ds-space-2); }
   .clinical-arcade-lower .clinical-quadrant-caption { order: 2; margin: 4px 0 0; }
   .clinical-arcade-lower .clinical-quadrant { display: flex; flex-direction: column; }
@@ -117,7 +117,7 @@
 .clinical-history-absent { display: flex; align-items: center; gap: var(--ds-space-3); padding: var(--ds-space-4); color: var(--ds-text-secondary); background: var(--ds-surface-sunken); border: 1px dashed var(--ds-border-strong); border-radius: var(--ds-radius-lg); font-size: var(--ds-text-sm); }
 .clinical-history-absent svg { flex: none; color: var(--ds-action-primary); }
 .clinical-history-view { display: grid; gap: var(--ds-space-5); margin-top: var(--ds-space-6); }
-.clinical-history-general { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--ds-space-3) var(--ds-space-6); padding: var(--ds-space-4) var(--ds-space-5); background: var(--ds-surface-tint); border: 1px solid #e0ecfa; border-radius: var(--ds-radius-lg); }
+.clinical-history-general { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--ds-space-3) var(--ds-space-6); padding: var(--ds-space-4) var(--ds-space-5); background: var(--ds-surface-tint); border: 1px solid #d3f0f1; border-radius: var(--ds-radius-lg); }
 .clinical-history-general dt { color: var(--ds-text-meta); font-size: var(--ds-text-xs); font-weight: var(--ds-weight-semibold); letter-spacing: .02em; }
 .clinical-history-general dd { margin-top: 2px; color: var(--ds-text-primary); font-weight: var(--ds-weight-semibold); overflow-wrap: anywhere; }
 .clinical-history-blocks { display: grid; gap: var(--ds-space-4); }
@@ -152,7 +152,7 @@
 @media (max-width: 420px) { .clinical-segments { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; } .clinical-segment { padding-inline: 6px; } }
 .clinical-evaluation-body { margin-top: var(--ds-space-5); padding-top: var(--ds-space-5); border-top: 1px solid var(--ds-border); }
 
-.clinical-kind-diagnosis { --kind: var(--ds-blue-700); --kind-bg: var(--ds-blue-50); --kind-line: var(--ds-blue-200); }
+.clinical-kind-diagnosis { --kind: var(--ds-brand-700); --kind-bg: var(--ds-brand-50); --kind-line: var(--ds-brand-200); }
 .clinical-kind-treatment { --kind: #0f766e; --kind-bg: #ecfdf8; --kind-line: #a7e3d6; }
 .clinical-timeline { position: relative; display: grid; gap: var(--ds-space-4); margin-top: var(--ds-space-4); }
 .clinical-timeline::before { content: ''; position: absolute; top: 8px; bottom: 8px; left: 27px; width: 2px; background: var(--ds-border); }
@@ -176,9 +176,9 @@
 .clinical-evidence-filters { margin-top: var(--ds-space-5); }
 .clinical-segment-count { margin-left: 4px; padding: 0 6px; color: var(--ds-text-meta); background: var(--ds-surface-raised); border-radius: var(--ds-radius-pill); font-size: var(--ds-text-xs); font-variant-numeric: tabular-nums; }
 .clinical-evidence-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--ds-space-4); margin-top: var(--ds-space-5); }
-.clinical-evidence-rx { --type: var(--ds-blue-700); --type-bg: var(--ds-blue-50); --type-line: var(--ds-blue-200); }
+.clinical-evidence-rx { --type: var(--ds-brand-700); --type-bg: var(--ds-brand-50); --type-line: var(--ds-brand-200); }
 .clinical-evidence-caso_clinico { --type: #6d28d9; --type-bg: #f5f3ff; --type-line: #ddd6fe; }
-.clinical-evidence-documento { --type: #475569; --type-bg: #f1f5f9; --type-line: #cbd5e1; }
+.clinical-evidence-documento { --type: #405859; --type-bg: #eff6f6; --type-line: #c2d8d9; }
 .clinical-evidence-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: var(--ds-surface-raised); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-xl); box-shadow: var(--ds-shadow-xs); transition: box-shadow var(--ds-duration-base) ease, border-color var(--ds-duration-base) ease, transform var(--ds-duration-base) var(--ds-ease-out); animation: admin-fade var(--ds-duration-base) ease-out both; }
 .clinical-evidence-card:hover { border-color: var(--type-line); box-shadow: var(--ds-shadow-hover); transform: translateY(-2px); }
 .clinical-evidence-media { position: relative; display: grid; aspect-ratio: 16 / 9; background: var(--type-bg); border-bottom: 1px solid var(--ds-border); }
@@ -205,8 +205,8 @@
 
 .clinical-evidence-form { display: grid; gap: var(--ds-space-5); }
 .clinical-dropzone-wrap { display: grid; gap: var(--ds-space-2); }
-.clinical-dropzone { display: grid; justify-items: center; gap: 6px; padding: var(--ds-space-6) var(--ds-space-4); color: var(--ds-action-primary); text-align: center; background: var(--ds-surface-tint); border: 2px dashed var(--ds-blue-300); border-radius: var(--ds-radius-lg); cursor: pointer; transition: background-color var(--ds-duration-fast) ease, border-color var(--ds-duration-fast) ease, transform var(--ds-duration-fast) var(--ds-ease-out); }
-.clinical-dropzone:hover, .clinical-dropzone.is-dragging { background: var(--ds-blue-50); border-color: var(--ds-action-primary-bright); }
+.clinical-dropzone { display: grid; justify-items: center; gap: 6px; padding: var(--ds-space-6) var(--ds-space-4); color: var(--ds-action-primary); text-align: center; background: var(--ds-surface-tint); border: 2px dashed var(--ds-brand-300); border-radius: var(--ds-radius-lg); cursor: pointer; transition: background-color var(--ds-duration-fast) ease, border-color var(--ds-duration-fast) ease, transform var(--ds-duration-fast) var(--ds-ease-out); }
+.clinical-dropzone:hover, .clinical-dropzone.is-dragging { background: var(--ds-brand-50); border-color: var(--ds-action-primary-bright); }
 .clinical-dropzone.is-dragging { transform: scale(1.01); }
 .clinical-dropzone.has-file { padding-block: var(--ds-space-4); }
 .clinical-dropzone.is-busy { cursor: progress; opacity: .7; }

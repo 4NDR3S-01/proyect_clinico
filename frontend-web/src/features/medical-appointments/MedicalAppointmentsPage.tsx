@@ -10,12 +10,14 @@ import { formatDate } from '../../utils/displayFormat'
 import { AlertTriangle, CalendarClock, CalendarDays, CalendarX2, ChevronLeft, ChevronRight, ClipboardList, Clock3, FileText, HeartPulse, Inbox, MoreVertical, Pencil, Save, Search, SlidersHorizontal, Stethoscope, Trash2, X } from 'lucide-react'
 import { StatusBadge } from '../../components/ui/StatusBadge'
 import { appointmentStatusLabels, appointmentStatusTones } from '../agenda/appointmentStatus'
-import { cancelAppointment, completeAppointment, deleteAgendaEntry, getAgendaMonth, getPendingRequests, programRequest, registerClinicalData, updateAgendaEntry, type AgendaEntry, type AgendaSlot, type ClinicalDataPayload, type CompleteAppointmentPayload } from '../agenda/agendaService'
+import { attendAppointment, cancelAppointment, deleteAgendaEntry, getAgendaMonth, getPendingRequests, programRequest, registerClinicalData, updateAgendaEntry, type AgendaEntry, type AgendaSlot, type AttendAppointmentPayload, type ClinicalDataPayload } from '../agenda/agendaService'
 import { durationMinutes, entryTone, formatDuration, initialsOf, summarizeEntries, weekdayOf } from '../agenda/agendaDisplay'
 import { BusySlots, ClinicHoursHint, ScheduleHint } from '../agenda/AgendaScheduleHints'
 import { agendaUpdatePayload, slotChanged } from '../agenda/agendaPayload'
 import { medicalSlotIssue } from '../agenda/clinicHours'
 import { useDaySchedule } from '../agenda/useDaySchedule'
+import { ServiceSelect } from '../agenda/ServiceSelect'
+import { addMinutes } from '../agenda/agendaDisplay'
 import { markClinicalQueriesStale, useClinicalQuery } from '../../services/clinicalQuery'
 import { useClinicalViewState } from '../../services/clinicalViewState'
 import '../agenda/agenda.css'
@@ -23,25 +25,23 @@ import './medical-appointments.css'
 import { PatientRecordLink } from '../patients/PatientRecordLink'
 import { useAuth } from '../auth/authContext'
 import { canAgenda } from '../auth/roleAccess'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { readAppointmentFocus } from '../agenda/appointmentLink'
 
 type PageState = { kind: 'loading' } | { kind: 'ready'; entries: AgendaEntry[]; pending: AgendaEntry[] } | { kind: 'error'; message: string }
-type DialogKind = 'program' | 'edit' | 'clinical' | 'cancel' | 'complete' | 'delete'
+type DialogKind = 'program' | 'edit' | 'clinical' | 'cancel' | 'attend' | 'delete'
 type DialogState = { kind: DialogKind; entry: AgendaEntry }
 type StatusFilter = 'todos' | NonNullable<AgendaEntry['estado']>
-type AppointmentValues = AgendaSlot & { descripcion?: string | null }
+type AppointmentValues = AgendaSlot & { descripcion?: string | null; servicio_id?: string | null }
 const inputClass = 'admin-input mt-1 w-full text-sm'
 const dialogTitles: Record<DialogKind, string> = {
   program: 'Programar solicitud', edit: 'Editar cita médica', clinical: 'Datos clínicos',
-  cancel: 'Cancelar cita médica', complete: 'Completar cita médica', delete: 'Eliminar registro',
+  cancel: 'Cancelar cita médica', attend: 'Atender cita', delete: 'Eliminar registro',
 }
-const hasClinicalData = (entry: AgendaEntry) => Boolean(entry.diagnostico?.trim() && entry.tratamiento?.trim())
-const clinicalActionLabel = (entry: AgendaEntry) => entry.estado === 'completada' || hasClinicalData(entry) ? 'Editar datos clínicos' : 'Registrar datos clínicos'
-const primaryAction = (entry: AgendaEntry): 'clinical' | 'complete' | null => {
-  if (!entry.paciente_id) return entry.estado === 'programada' ? 'complete' : null
-  if (entry.estado === 'completada') return 'clinical'
-  if (entry.estado !== 'programada') return null
-  return hasClinicalData(entry) ? 'complete' : 'clinical'
+// Una cita programada se atiende en un solo paso (datos clínicos + cobro). Ya completada, solo se corrigen los datos clínicos.
+const primaryAction = (entry: AgendaEntry): 'clinical' | 'attend' | null => {
+  if (entry.estado === 'programada') return 'attend'
+  return entry.estado === 'completada' && entry.paciente_id ? 'clinical' : null
 }
 const two = (value: number) => String(value).padStart(2, '0')
 const dateKey = (date: Date) => `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`
@@ -129,7 +129,12 @@ function AppointmentDialogForm({ dialog, busy, error, onSave, onCancel }: {
   const [inicio, setInicio] = useState(dialog.entry.hora_inicio?.slice(0, 5) ?? '')
   const [fin, setFin] = useState(dialog.entry.hora_fin?.slice(0, 5) ?? '')
   const [descripcion, setDescripcion] = useState(dialog.entry.descripcion ?? '')
+  const [serviceId, setServiceId] = useState(dialog.entry.servicio_id ?? '')
+  const [serviceMinutes, setServiceMinutes] = useState<number | null>(dialog.entry.servicio?.duracion_minutos ?? null)
   const [validation, setValidation] = useState<string | null>(null)
+  // Con un servicio elegido, la hora de fin se calcula sola a partir de su duración (sigue siendo editable).
+  const changeStart = (value: string) => { setInicio(value); if (serviceMinutes && value) setFin(addMinutes(value, serviceMinutes) ?? fin) }
+  const serviceChanged = serviceId !== (dialog.entry.servicio_id ?? '')
   const confirmation = ['cancel', 'delete'].includes(dialog.kind)
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -143,7 +148,7 @@ function AppointmentDialogForm({ dialog, busy, error, onSave, onCancel }: {
     const issue = dialog.kind === 'edit' && slotChanged(dialog.entry, { fecha, hora_inicio: inicio, hora_fin: fin }) ? medicalSlotIssue(fecha, inicio, fin) : null
     if (issue) { setValidation(issue); return }
     setValidation(null)
-    void onSave({ fecha, hora_inicio: inicio, hora_fin: fin, ...(dialog.kind === 'edit' ? { descripcion: descripcion.trim() || null } : {}) })
+    void onSave({ fecha, hora_inicio: inicio, hora_fin: fin, ...(dialog.kind === 'edit' ? { descripcion: descripcion.trim() || null } : {}), ...(serviceChanged ? { servicio_id: serviceId || null } : {}) })
   }
   const schedule = useDaySchedule(confirmation ? '' : fecha, dialog.entry.id)
   return <form aria-label={dialog.kind === 'program' ? 'Programar solicitud' : 'Datos de agenda'} className={`medical-appointment-form${dialog.kind === 'edit' ? ' medical-appointment-edit' : ''}`} noValidate onSubmit={submit}>
@@ -151,7 +156,8 @@ function AppointmentDialogForm({ dialog, busy, error, onSave, onCancel }: {
     {confirmation ? <div className="space-y-3"><AppointmentContext entry={dialog.entry} showPatient={!dialog.entry.nombre_reserva}/><div className="agenda-confirm"><AlertTriangle aria-hidden="true" className="shrink-0" size={20}/><div><p className="text-sm font-semibold">{dialog.kind === 'delete' ? '¿Eliminar este registro de agenda?' : '¿Cancelar esta cita médica?'}</p><p className="mt-1 text-sm">{dialog.kind === 'delete' ? 'Esta acción no se puede deshacer.' : 'La cita quedará como cancelada y su horario se liberará.'}</p></div></div></div> : <div className="grid gap-4 sm:grid-cols-2">
       {dialog.kind === 'edit' ? <><div className="flex min-w-0 items-center gap-3 rounded-xl border border-[color:var(--ds-border)] bg-[color:var(--ds-surface-tint)] px-3 py-2.5 sm:col-span-2"><span aria-hidden="true" className="medical-avatar">{initialsOf(patientName(dialog.entry))}</span><div className="min-w-0"><p className="truncate text-sm font-semibold text-ink-950">{patientName(dialog.entry)}</p><p className="admin-muted text-xs">{dialog.entry.paciente_id ? `Código: ${dialog.entry.paciente?.codigo_paciente ?? 'No disponible'}` : 'Reserva sin registro'}</p></div>{dialog.entry.estado ? <StatusBadge className="ml-auto shrink-0" tone={appointmentStatusTones[dialog.entry.estado]}>{appointmentStatusLabels[dialog.entry.estado]}</StatusBadge> : null}</div><p className="admin-muted text-sm sm:col-span-2">Reprograma la fecha o el horario, o actualiza la descripción de la cita.</p><label className="text-sm font-medium text-ink-950 sm:col-span-2">Fecha de la cita *<input className={inputClass} data-dialog-initial onChange={(event) => setFecha(event.target.value)} required type="date" value={fecha}/></label></> : <><div className="sm:col-span-2"><AppointmentContext entry={dialog.entry}/></div><ProgramRequestCalendar onChange={setFecha} value={fecha}/></>}
       <div className="sm:col-span-2"><BusySlots schedule={schedule}/></div>
-      <label className="text-sm font-medium text-ink-950">Hora de inicio<input className={inputClass} onChange={(event) => setInicio(event.target.value)} required type="time" value={inicio}/></label>
+      <ServiceSelect className="sm:col-span-2" disabled={busy} onChange={(id, service) => { setServiceId(id); const minutes = service?.duracion_minutos ?? null; setServiceMinutes(minutes); if (minutes && inicio) setFin(addMinutes(inicio, minutes) ?? fin) }} value={serviceId}/>
+      <label className="text-sm font-medium text-ink-950">Hora de inicio<input className={inputClass} onChange={(event) => changeStart(event.target.value)} required type="time" value={inicio}/></label>
       <label className="text-sm font-medium text-ink-950">Hora de fin<input className={inputClass} onChange={(event) => setFin(event.target.value)} required type="time" value={fin}/></label>
       <ScheduleHint end={fin} schedule={schedule} start={inicio}/>
       <ClinicHoursHint advisory={dialog.kind === 'program' && fecha && inicio && fin ? (medicalSlotIssue(fecha, inicio, fin) ? 'Fuera del horario de atención: el servidor admite programar la solicitud, pero conviene revisarlo.' : null) : null}/>
@@ -162,16 +168,27 @@ function AppointmentDialogForm({ dialog, busy, error, onSave, onCancel }: {
   </form>
 }
 
-function CompleteAppointmentForm({ entry, busy, error, onSave, onCancel }: {
+/**
+ * Atender la cita en un solo paso. Con paciente registrado pide diagnóstico y tratamiento; el cobro (actividad y
+ * precio) llega rellenado desde el servicio del catálogo y se puede ajustar. Una reserva sin registro solo cobra.
+ */
+function AttendAppointmentForm({ entry, busy, error, onSave, onCancel }: {
   entry: AgendaEntry; busy: boolean; error: string | null;
-  onSave: (values: CompleteAppointmentPayload) => Promise<void>; onCancel: () => void
+  onSave: (values: AttendAppointmentPayload) => Promise<void>; onCancel: () => void
 }) {
-  const [actividad, setActividad] = useState('')
-  const [precio, setPrecio] = useState('')
+  const clinical = Boolean(entry.paciente_id)
+  const [diagnostico, setDiagnostico] = useState(entry.diagnostico ?? '')
+  const [tratamiento, setTratamiento] = useState(entry.tratamiento ?? '')
+  const [observacion, setObservacion] = useState(entry.observacion ?? '')
+  const [serviceId, setServiceId] = useState(entry.servicio_id ?? '')
+  const [actividad, setActividad] = useState(entry.servicio?.nombre ?? '')
+  const [precio, setPrecio] = useState(entry.servicio?.precio ?? '')
   const [validation, setValidation] = useState<string | null>(null)
+  const missingClinical = clinical && (!diagnostico.trim() || !tratamiento.trim())
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (busy) return
+    if (missingClinical) { setValidation('El diagnóstico y el tratamiento son obligatorios.'); return }
     const name = actividad.trim()
     if (!name || name.length > 255) { setValidation('Indica la actividad realizada (máximo 255 caracteres).'); return }
     const amount = Number(precio)
@@ -179,18 +196,26 @@ function CompleteAppointmentForm({ entry, busy, error, onSave, onCancel }: {
       setValidation('Ingresa un precio válido con hasta dos decimales.'); return
     }
     setValidation(null)
-    void onSave({ actividad: name, precio: amount })
+    void onSave({
+      ...(clinical ? { diagnostico: diagnostico.trim(), tratamiento: tratamiento.trim(), observacion: observacion.trim() || null } : {}),
+      servicio_id: serviceId || null, actividad: name, precio: amount,
+    })
   }
-  return <form aria-label="Actividad realizada en la cita" className="medical-appointment-form" noValidate onSubmit={submit}>
-    {entry.nombre_reserva ? <p className="admin-muted mb-3 text-sm">{entry.nombre_reserva}</p> : null}
-    {entry.paciente_id ? <div className="mb-4"><AppointmentContext entry={entry}/></div> : null}
-    <p className="admin-notice admin-notice-info"><ClipboardList aria-hidden="true" className="admin-notice-icon" size={17}/><span>Al completar la cita, la actividad y su precio aparecerán en Actividades. {entry.paciente_id ? 'El diagnóstico y el tratamiento deben estar registrados.' : 'Reserva sin paciente registrado.'}</span></p>
-    <div className="mt-5 grid gap-4 sm:grid-cols-[minmax(0,1fr)_170px]">
-      <label className="text-sm font-medium text-ink-950">Actividad realizada<input className={inputClass} data-dialog-initial disabled={busy} maxLength={255} onChange={(event) => { setActividad(event.target.value); setValidation(null) }} placeholder="Ej. limpieza dental" type="text" value={actividad}/></label>
-      <div><label className="text-sm font-medium text-ink-950" htmlFor="complete-appointment-price">Precio</label><span className="medical-money mt-1"><span aria-hidden="true">$</span><input className="admin-input w-full text-sm" disabled={busy} id="complete-appointment-price" inputMode="decimal" max="99999999.99" min="0" onChange={(event) => { setPrecio(event.target.value); setValidation(null) }} placeholder="0.00" step="0.01" type="number" value={precio}/></span></div>
-    </div>
-    {validation || error ? <p className="admin-notice admin-notice-error mt-4" role="alert">{validation ?? error}</p> : null}
-    <div className="medical-appointment-form-actions mt-6 flex flex-wrap gap-3"><button className={buttonClassName({ className: 'min-h-11 px-5' })} disabled={busy} type="submit">{busy ? 'Guardando…' : 'Completar cita'}</button><button className={buttonClassName({ variant: 'secondary', className: 'min-h-11 px-5' })} disabled={busy} onClick={onCancel} type="button">Volver</button></div>
+  const clear = () => setValidation(null)
+  return <form aria-label="Atender cita" className="medical-appointment-form medical-appointment-attend" noValidate onSubmit={submit}>
+    <AppointmentContext entry={entry}/>
+    {clinical ? <fieldset className="medical-attend-section"><legend><Stethoscope aria-hidden="true" size={16}/>Atención</legend><div className="grid gap-4">
+      <label className="text-sm font-medium text-ink-950">Diagnóstico *<textarea aria-describedby={validation && !diagnostico.trim() ? 'attend-error' : undefined} aria-invalid={Boolean(validation && !diagnostico.trim())} className={inputClass} data-dialog-initial disabled={busy} onChange={(event) => { setDiagnostico(event.target.value); clear() }} required rows={2} value={diagnostico}/></label>
+      <label className="text-sm font-medium text-ink-950">Tratamiento *<textarea aria-describedby={validation && !tratamiento.trim() ? 'attend-error' : undefined} aria-invalid={Boolean(validation && !tratamiento.trim())} className={inputClass} disabled={busy} onChange={(event) => { setTratamiento(event.target.value); clear() }} required rows={2} value={tratamiento}/></label>
+      <label className="text-sm font-medium text-ink-950">Observación <span className="admin-muted font-normal">(opcional)</span><textarea className={inputClass} disabled={busy} onChange={(event) => setObservacion(event.target.value)} rows={2} value={observacion}/></label>
+    </div></fieldset> : null}
+    <fieldset className="medical-attend-section"><legend><ClipboardList aria-hidden="true" size={16}/>Cobro</legend><div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_170px]">
+      <ServiceSelect className="sm:col-span-2" disabled={busy} onChange={(id, service) => { setServiceId(id); if (service) { setActividad(service.nombre); if (service.precio !== null) setPrecio(service.precio) } clear() }} value={serviceId}/>
+      <label className="text-sm font-medium text-ink-950">Actividad realizada<input className={inputClass} data-dialog-initial={clinical ? undefined : true} disabled={busy} maxLength={255} onChange={(event) => { setActividad(event.target.value); clear() }} placeholder="Ej. limpieza dental" type="text" value={actividad}/></label>
+      <div><label className="block text-sm font-medium text-ink-950" htmlFor="attend-appointment-price">Precio</label><span className="medical-money mt-1"><span aria-hidden="true">$</span><input className="admin-input w-full text-sm" disabled={busy} id="attend-appointment-price" inputMode="decimal" max="99999999.99" min="0" onChange={(event) => { setPrecio(event.target.value); clear() }} placeholder="0.00" step="0.01" type="number" value={precio}/></span></div>
+    </div><p className="admin-muted mt-3 text-xs">Al guardar, la cita queda completada y el cobro aparece en Actividades y Caja.</p></fieldset>
+    {validation || error ? <p className="admin-notice admin-notice-error mt-4" id={validation ? 'attend-error' : undefined} role="alert">{validation ?? error}</p> : null}
+    <div className="medical-appointment-form-actions sticky bottom-0 z-10 mt-5 flex flex-wrap gap-3 border-t border-[color:var(--ds-border)] bg-white pt-4"><button className={buttonClassName({ className: 'min-h-11 px-5' })} disabled={busy} type="submit"><Save aria-hidden="true" size={16}/>{busy ? 'Guardando…' : 'Completar cita'}</button><button className={buttonClassName({ variant: 'secondary', className: 'min-h-11 px-5' })} disabled={busy} onClick={onCancel} type="button">Cancelar</button></div>
   </form>
 }
 
@@ -263,8 +288,8 @@ function AppointmentDetails({ entry, onClose, onAction, clinicalAccess = true }:
   }, [entry.id, requestClose])
 
   return createPortal(<>
-    <button aria-label="Cerrar detalles de la cita" className="medical-appointment-backdrop fixed inset-0 z-40 bg-[#061e3c]/45 backdrop-blur-[2px]" data-exiting={exiting} onClick={requestClose} tabIndex={-1} type="button"/>
-    <aside aria-label="Detalles de la cita" className="medical-appointment-panel agenda-tones fixed inset-y-0 right-0 z-[45] flex w-full flex-col overflow-hidden border-l border-[color:var(--ds-border)] bg-white shadow-[-18px_0_48px_rgba(16,51,93,.18)] sm:w-[min(520px,100vw)] sm:rounded-l-[20px]" data-exiting={exiting} data-agenda-tone={entryTone(entry)} ref={panelRef} role="region">
+    <button aria-label="Cerrar detalles de la cita" className="medical-appointment-backdrop fixed inset-0 z-40 bg-ink-950/45 backdrop-blur-[2px]" data-exiting={exiting} onClick={requestClose} tabIndex={-1} type="button"/>
+    <aside aria-label="Detalles de la cita" className="medical-appointment-panel agenda-tones fixed inset-y-0 right-0 z-[45] flex w-full flex-col overflow-hidden border-l border-[color:var(--ds-border)] bg-white shadow-[-18px_0_48px_rgba(14,56,57,.18)] sm:w-[min(520px,100vw)] sm:rounded-l-[20px]" data-exiting={exiting} data-agenda-tone={entryTone(entry)} ref={panelRef} role="region">
       <header className="medical-detail-header flex shrink-0 items-start justify-between gap-3 px-5 py-4 sm:px-6"><div><p className="admin-kicker">Cita médica</p><h3 className="mt-1 text-xl font-bold text-ink-950">Detalles de la cita</h3><p className="admin-muted mt-1 text-sm">{entry.paciente_id ? 'Información clínica del paciente.' : 'Reserva sin paciente registrado.'}</p></div><button aria-label="Cerrar detalles" className="admin-secondary grid size-10 shrink-0 place-items-center rounded-lg" data-detail-initial onClick={requestClose} type="button"><X aria-hidden="true" size={18}/></button></header>
       <div aria-label={entry.paciente_id ? 'Información clínica de la cita' : 'Información de la reserva'} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6" role="region" tabIndex={0}>
         <div className="medical-detail-hero"><span aria-hidden="true" className="medical-avatar medical-avatar-lg">{initialsOf(patientName(entry))}</span><div className="min-w-0 flex-1"><p className="break-words text-base font-bold text-ink-950">{patientName(entry)}</p><p className="admin-muted text-sm">{entry.paciente_id ? `Código: ${entry.paciente?.codigo_paciente ?? 'No disponible'}` : 'Reserva sin registro'}</p><PatientRecordLink name={patientName(entry)} patientId={entry.paciente_id}/></div>{entry.estado ? <StatusBadge dot tone={appointmentStatusTones[entry.estado]}>{appointmentStatusLabels[entry.estado]}</StatusBadge> : <span className="admin-muted text-sm">Estado no disponible</span>}</div>
@@ -273,11 +298,8 @@ function AppointmentDetails({ entry, onClose, onAction, clinicalAccess = true }:
         <dl>{([['Descripción', entry.descripcion, FileText], ['Diagnóstico', entry.diagnostico, Stethoscope], ['Tratamiento', entry.tratamiento, HeartPulse], ['Observación', entry.observacion, ClipboardList]] as const).filter(([label]) => label === 'Descripción' || (entry.paciente_id && clinicalAccess)).map(([label, value, Icon]) => <div className="medical-detail-field" key={label}><dt><Icon aria-hidden="true" className="shrink-0 text-[color:var(--ds-slate-400)]" size={16}/>{label}</dt><dd className={value?.trim() ? '' : 'is-empty'}>{value?.trim() || 'Sin datos registrados'}</dd></div>)}</dl>
       </div>
       <footer className="medical-detail-footer shrink-0 space-y-2 p-5 sm:px-6">
-        {action ? <button className={buttonClassName({ block: true, className: 'min-h-11' })} onClick={(event) => onAction(action, event.currentTarget)} type="button">{action === 'clinical' ? <Stethoscope aria-hidden="true" size={17}/> : null}{action === 'complete' ? 'Completar cita' : clinicalActionLabel(entry)}</button> : null}
-        {(action === 'complete' && entry.paciente_id) || entry.estado === 'programada' ? <div className="grid gap-2 sm:grid-cols-2">
-          {action === 'complete' && entry.paciente_id ? <button className={buttonClassName({ variant: 'secondary', block: true, className: 'min-h-11' })} onClick={(event) => onAction('clinical', event.currentTarget)} type="button">Editar datos clínicos</button> : null}
-          {entry.estado === 'programada' ? <button className={buttonClassName({ variant: 'secondary', block: true, className: `min-h-11${action === 'complete' && entry.paciente_id ? '' : ' sm:col-span-2'}` })} onClick={(event) => onAction('edit', event.currentTarget)} type="button"><CalendarClock aria-hidden="true" size={16}/>Reprogramar cita</button> : null}
-        </div> : null}
+        {action ? <button className={buttonClassName({ block: true, className: 'min-h-11' })} onClick={(event) => onAction(action, event.currentTarget)} type="button"><Stethoscope aria-hidden="true" size={17}/>{action === 'attend' ? 'Atender cita' : 'Editar datos clínicos'}</button> : null}
+        {entry.estado === 'programada' ? <button className={buttonClassName({ variant: 'secondary', block: true, className: 'min-h-11' })} onClick={(event) => onAction('edit', event.currentTarget)} type="button"><CalendarClock aria-hidden="true" size={16}/>Reprogramar cita</button> : null}
         {entry.estado === 'programada' ? <button className={buttonClassName({ variant: 'danger-outline', block: true, className: 'min-h-11' })} onClick={(event) => onAction('cancel', event.currentTarget)} type="button"><CalendarX2 aria-hidden="true" size={16}/>Cancelar cita</button> : null}
       </footer>
     </aside>
@@ -306,6 +328,25 @@ export function MedicalAppointmentsPage() {
   const [busy, setBusy] = useState(false)
   const [openMenuId, setOpenMenuId] = useState<string | null>(null)
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null)
+  // Desde la Agenda o el Dashboard: llega una cita concreta y se abre su detalle sin volver a buscarla.
+  const navigate = useNavigate()
+  const focusAppointment = useRef(readAppointmentFocus(location.state))
+  useEffect(() => {
+    const target = focusAppointment.current
+    if (!target) return
+    const timer = window.setTimeout(() => {
+      focusAppointment.current = null
+      const [year, value] = (target.fecha ?? '').split('-').map(Number)
+      if (year && value) setMonth({ year, value })
+      setDayFilter('todos')
+      setStatusFilter('todos')
+      setPatientSearch('')
+      setActiveTab('appointments')
+      setSelectedEntryId(target.id)
+      navigate(location.pathname, { replace: true, state: null })
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [location.pathname, navigate, setDayFilter, setMonth, setStatusFilter])
   const pendingMutation = useRef(false)
   const detailTrigger = useRef<HTMLElement | null>(null)
   const dialogTrigger = useRef<HTMLElement | null>(null)
@@ -327,20 +368,20 @@ export function MedicalAppointmentsPage() {
   const openDialog = (next: DialogState, trigger: HTMLElement) => { dialogTrigger.current = trigger; setActionError(null); setDialog(next) }
   const closeDialog = () => { if (pendingMutation.current) return; focusAfterCancel.current = dialog; setDialog(null); setActionError(null) }
   const closeDetails = useCallback(() => { setSelectedEntryId(null); detailTrigger.current?.focus() }, [])
-  const save = async (values?: AppointmentValues, completion?: CompleteAppointmentPayload) => {
+  const save = async (values?: AppointmentValues, attention?: AttendAppointmentPayload) => {
     if (!dialog || pendingMutation.current) return
     pendingMutation.current = true; setBusy(true); setActionError(null)
     try {
       let message: string
-      if (dialog.kind === 'program' && values) message = await programRequest(dialog.entry.id, { fecha: values.fecha, hora_inicio: values.hora_inicio, hora_fin: values.hora_fin })
-      else if (dialog.kind === 'edit' && values) message = await updateAgendaEntry(dialog.entry.id, agendaUpdatePayload(dialog.entry, { fecha: values.fecha, hora_inicio: values.hora_inicio, hora_fin: values.hora_fin, descripcion: values.descripcion ?? null }))
+      if (dialog.kind === 'program' && values) message = await programRequest(dialog.entry.id, { fecha: values.fecha, hora_inicio: values.hora_inicio, hora_fin: values.hora_fin, ...(values.servicio_id !== undefined ? { servicio_id: values.servicio_id } : {}) })
+      else if (dialog.kind === 'edit' && values) message = await updateAgendaEntry(dialog.entry.id, agendaUpdatePayload(dialog.entry, { fecha: values.fecha, hora_inicio: values.hora_inicio, hora_fin: values.hora_fin, descripcion: values.descripcion ?? null, ...(values.servicio_id !== undefined ? { servicio_id: values.servicio_id } : {}) }))
       else if (dialog.kind === 'cancel') message = await cancelAppointment(dialog.entry.id)
-      else if (dialog.kind === 'complete' && completion) message = await completeAppointment(dialog.entry.id, completion)
+      else if (dialog.kind === 'attend' && attention) message = await attendAppointment(dialog.entry.id, attention)
       else if (dialog.kind === 'delete') message = await deleteAgendaEntry(dialog.entry.id)
       else return
       void markClinicalQueriesStale(['dashboard-report'])
       void markClinicalQueriesStale(['reports'])
-      if (['complete', 'edit', 'delete'].includes(dialog.kind)) {
+      if (['attend', 'edit', 'delete'].includes(dialog.kind)) {
         void markClinicalQueriesStale(['activities'])
         void markClinicalQueriesStale(['activities-total'])
         void markClinicalQueriesStale(['cash'])
@@ -488,13 +529,13 @@ export function MedicalAppointmentsPage() {
             <div className="medical-row-patient"><span aria-hidden="true" className="medical-avatar">{initialsOf(patientName(entry))}</span><div className="min-w-0"><p className="break-words text-sm font-bold text-ink-950">{patientName(entry)}</p>{entry.paciente?.codigo_paciente ? <span className="medical-code">Código: {entry.paciente.codigo_paciente}</span> : <span className="medical-code medical-code-reservation">Reserva sin registro</span>}</div></div>
             <p className={`medical-row-reason${entry.descripcion?.trim() ? '' : ' is-empty'}`}>{entry.descripcion?.trim() || 'Sin motivo registrado'}</p>
             <div className="medical-row-status">{entry.estado ? <StatusBadge tone={appointmentStatusTones[entry.estado]}>{appointmentStatusLabels[entry.estado]}</StatusBadge> : null}</div>
-            <div className="medical-row-actions"><button aria-expanded={selectedEntryId === entry.id} className={buttonClassName({ variant: 'ghost', size: 'sm', className: 'medical-detail-button' })} data-detail-trigger onClick={(event) => { detailTrigger.current = event.currentTarget; setSelectedEntryId(entry.id); setOpenMenuId(null) }} type="button"><HeartPulse aria-hidden="true" size={15}/>Ver detalles</button>{entry.estado !== 'pendiente' || canDelete ? <div className="relative" data-card-menu><button aria-expanded={openMenuId === entry.id} aria-label={`Opciones de cita para ${entry.paciente?.nombres ?? entry.nombre_reserva ?? 'paciente'}`} className="admin-ghost grid size-10 place-items-center rounded-lg" data-menu-trigger onClick={(event) => { const button = event.currentTarget; const bottom = Math.min(button.closest('[data-appointment-list]')?.getBoundingClientRect().bottom ?? window.innerHeight, window.innerHeight); setMenuAbove(bottom - button.getBoundingClientRect().bottom < 115); setOpenMenuId((current) => current === entry.id ? null : entry.id) }} type="button"><MoreVertical aria-hidden="true" size={18}/></button>{openMenuId === entry.id ? <div className={`agenda-menu absolute right-0 z-20 min-w-44 rounded-xl border border-[color:var(--ds-border)] bg-white p-1 shadow-lg ${menuAbove ? 'bottom-full mb-1' : 'top-full mt-1'}`}>{entry.estado !== 'pendiente' ? <button className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-ink-950 hover:bg-sky-50" onClick={(event) => { setOpenMenuId(null); openDialog({ kind: 'edit', entry }, event.currentTarget) }} type="button"><Pencil aria-hidden="true" className="text-clinic-600" size={15}/>Editar cita</button> : null}{canDelete ? <button className="admin-danger-ghost flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium" onClick={(event) => { setOpenMenuId(null); openDialog({ kind: 'delete', entry }, event.currentTarget) }} type="button"><Trash2 aria-hidden="true" size={15}/>Eliminar</button> : null}</div> : null}</div> : null}</div>
+            <div className="medical-row-actions"><button aria-expanded={selectedEntryId === entry.id} className={buttonClassName({ variant: 'ghost', size: 'sm', className: 'medical-detail-button' })} data-detail-trigger onClick={(event) => { detailTrigger.current = event.currentTarget; setSelectedEntryId(entry.id); setOpenMenuId(null) }} type="button"><HeartPulse aria-hidden="true" size={15}/>Ver detalles</button>{entry.estado !== 'pendiente' || canDelete ? <div className="relative" data-card-menu><button aria-expanded={openMenuId === entry.id} aria-label={`Opciones de cita para ${entry.paciente?.nombres ?? entry.nombre_reserva ?? 'paciente'}`} className="admin-ghost grid size-10 place-items-center rounded-lg" data-menu-trigger onClick={(event) => { const button = event.currentTarget; const bottom = Math.min(button.closest('[data-appointment-list]')?.getBoundingClientRect().bottom ?? window.innerHeight, window.innerHeight); setMenuAbove(bottom - button.getBoundingClientRect().bottom < 115); setOpenMenuId((current) => current === entry.id ? null : entry.id) }} type="button"><MoreVertical aria-hidden="true" size={18}/></button>{openMenuId === entry.id ? <div className={`agenda-menu absolute right-0 z-20 min-w-44 rounded-xl border border-[color:var(--ds-border)] bg-white p-1 shadow-lg ${menuAbove ? 'bottom-full mb-1' : 'top-full mt-1'}`}>{entry.estado !== 'pendiente' ? <button className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-ink-950 hover:bg-clinic-50" onClick={(event) => { setOpenMenuId(null); openDialog({ kind: 'edit', entry }, event.currentTarget) }} type="button"><Pencil aria-hidden="true" className="text-clinic-600" size={15}/>Editar cita</button> : null}{canDelete ? <button className="admin-danger-ghost flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium" onClick={(event) => { setOpenMenuId(null); openDialog({ kind: 'delete', entry }, event.currentTarget) }} type="button"><Trash2 aria-hidden="true" size={15}/>Eliminar</button> : null}</div> : null}</div> : null}</div>
           </li>})}</ul></>}
       </section>{selectedEntry ? <AppointmentDetails clinicalAccess={canClinical} entry={selectedEntry} onAction={(kind, trigger) => openDialog({ kind, entry: selectedEntry }, trigger)} onClose={closeDetails}/> : null}</div> : <div aria-labelledby="pending-tab" className="medical-appointment-tab-panel" id="pending-panel" role="tabpanel"><section aria-labelledby="pending-requests-title" className="flex min-w-0 flex-col pt-4"><div className="flex shrink-0 flex-wrap items-end justify-between gap-2 pb-3"><div><p className="admin-kicker">Gestión de solicitudes</p><h2 className="mt-1 text-lg font-semibold text-ink-950" id="pending-requests-title">Solicitudes pendientes</h2></div><p className="admin-muted text-sm">Solicitudes encontradas: {pendingRequests.length}</p></div>
         {requestNotice ? <p className="admin-notice admin-notice-warning mb-3" role="status">{requestNotice}</p> : null}
         {pendingQuery.isError ? <ErrorState description={errorMessage(pendingQuery.error)} onRetry={() => { void pendingQuery.refetch() }}/> : pendingQuery.isPending ? <LoadingState label="Cargando solicitudes…" rows={3}/> : pendingRequests.length === 0 ? <EmptyState description={searchTerm ? 'No hay solicitudes para este paciente.' : 'No hay solicitudes de citas pendientes.'} icon={Inbox} title="Sin solicitudes pendientes"/> : <ul aria-label="Lista de solicitudes pendientes" className="medical-pending-list" ref={pendingList}>{pendingRequests.map((entry) => <li aria-current={entry.id === focusRequestId ? 'true' : undefined} className={`medical-pending${entry.id === focusRequestId ? ' is-highlighted' : ''}`} data-request-id={entry.id} key={entry.id}><div className="flex min-w-0 items-center gap-3"><span aria-hidden="true" className="medical-avatar">{initialsOf(patientName(entry))}</span><div className="min-w-0"><p className="break-words font-bold text-ink-950">{patientName(entry)}</p>{entry.paciente?.codigo_paciente ? <p className="admin-muted mt-0.5 text-sm">Código: {entry.paciente.codigo_paciente}</p> : null}</div></div><span className="medical-pending-tag"><Inbox aria-hidden="true" size={14}/>Por programar</span><button className={buttonClassName({ className: 'min-h-11 px-4' })} onClick={(event) => openDialog({ kind: 'program', entry }, event.currentTarget)} type="button"><CalendarClock aria-hidden="true" size={16}/>Programar</button></li>)}</ul>}
       </section></div>}
     </section>}
-    {dialog ? <AccessibleDialog busy={busy} compact={dialog.kind === 'cancel' || dialog.kind === 'delete'} onClose={closeDialog} title={dialog.kind === 'clinical' ? dialog.entry.estado === 'completada' ? 'Editar datos clínicos' : clinicalActionLabel(dialog.entry) : dialogTitles[dialog.kind]} titleId="appointment-dialog-title">{dialog.kind === 'clinical' ? <ClinicalDataForm busy={busy} entry={dialog.entry} error={actionError} key={dialog.entry.id} onCancel={closeDialog} onSave={saveClinical}/> : dialog.kind === 'complete' ? <CompleteAppointmentForm entry={dialog.entry} busy={busy} error={actionError} key={dialog.entry.id} onCancel={closeDialog} onSave={(values) => save(undefined, values)}/> : <AppointmentDialogForm busy={busy} dialog={dialog} error={actionError} key={`${dialog.kind}-${dialog.entry.id}`} onCancel={closeDialog} onSave={save}/>}</AccessibleDialog> : null}
+    {dialog ? <AccessibleDialog busy={busy} compact={dialog.kind === 'cancel' || dialog.kind === 'delete'} onClose={closeDialog} title={dialog.kind === 'clinical' ? 'Editar datos clínicos' : dialogTitles[dialog.kind]} titleId="appointment-dialog-title">{dialog.kind === 'clinical' ? <ClinicalDataForm busy={busy} entry={dialog.entry} error={actionError} key={dialog.entry.id} onCancel={closeDialog} onSave={saveClinical}/> : dialog.kind === 'attend' ? <AttendAppointmentForm entry={dialog.entry} busy={busy} error={actionError} key={dialog.entry.id} onCancel={closeDialog} onSave={(values) => save(undefined, values)}/> : <AppointmentDialogForm busy={busy} dialog={dialog} error={actionError} key={`${dialog.kind}-${dialog.entry.id}`} onCancel={closeDialog} onSave={save}/>}</AccessibleDialog> : null}
   </div>
 }

@@ -128,6 +128,11 @@ class AgendaController extends Controller
                 'nullable',
                 'string',
             ],
+            'servicio_id' => [
+                'nullable',
+                'uuid',
+                'exists:servicios_consultorio,id',
+            ],
         ]);
 
         $resultado = $this
@@ -195,6 +200,11 @@ class AgendaController extends Controller
                 'date_format:H:i',
                 'after:hora_inicio',
             ],
+            'servicio_id' => [
+                'nullable',
+                'uuid',
+                'exists:servicios_consultorio,id',
+            ],
         ]);
 
         $resultado = $this
@@ -253,6 +263,12 @@ class AgendaController extends Controller
                 'sometimes',
                 'nullable',
                 'string',
+            ],
+            'servicio_id' => [
+                'sometimes',
+                'nullable',
+                'uuid',
+                'exists:servicios_consultorio,id',
             ],
         ]);
 
@@ -408,6 +424,50 @@ class AgendaController extends Controller
             'message' => 'Cita cancelada correctamente.',
             'data' => $resultado['registro'],
         ]);
+    }
+
+    /**
+     * Atender la cita en un solo paso: datos clínicos, completar y cobro.
+     */
+    public function atenderCita(
+        Request $request,
+        string $id
+    ): JsonResponse {
+        $datos = $request->validate([
+            'diagnostico' => ['sometimes', 'nullable', 'string'],
+            'tratamiento' => ['sometimes', 'nullable', 'string'],
+            'observacion' => ['sometimes', 'nullable', 'string'],
+            'servicio_id' => ['sometimes', 'nullable', 'uuid', 'exists:servicios_consultorio,id'],
+            'actividad' => ['sometimes', 'required', 'string', 'max:255'],
+            'precio' => ['sometimes', 'required', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999.99'],
+        ]);
+
+        $resultado = $this
+            ->agendaService
+            ->atenderCita(
+                $id,
+                $datos,
+                $request->user()
+            );
+
+        return match ($resultado['estado']) {
+            'no_encontrado' => response()->json([
+                'message' => 'Cita no encontrada.',
+            ], 404),
+            'no_programada' => response()->json([
+                'message' => 'La cita no se encuentra programada.',
+            ], 409),
+            'sin_datos_clinicos' => response()->json([
+                'message' => 'El diagnóstico y el tratamiento son obligatorios para atender la cita.',
+            ], 422),
+            'sin_precio' => response()->json([
+                'message' => 'Indica el precio: el servicio elegido no tiene un precio en el catálogo.',
+            ], 422),
+            default => response()->json([
+                'message' => 'Cita atendida y completada correctamente.',
+                'data' => $resultado['registro'],
+            ]),
+        };
     }
 
     public function completarCita(

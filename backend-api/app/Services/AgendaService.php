@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Agenda;
 use App\Models\Paciente;
+use App\Models\ServicioConsultorio;
 use App\Models\User;
 use Carbon\Carbon;
 use Closure;
@@ -97,7 +98,7 @@ class AgendaService
     public function listar(array $filtros, ?User $user = null): \Illuminate\Support\Collection
     {
         $query = Agenda::query()
-            ->with('paciente')
+            ->with(['paciente', 'servicio'])
             ->orderBy('fecha')
             ->orderBy('hora_inicio');
 
@@ -161,7 +162,7 @@ class AgendaService
         string $id,
         ?User $user = null
     ): ?Agenda {
-        $registro = Agenda::with('paciente')
+        $registro = Agenda::with(['paciente', 'servicio'])
             ->find($id);
 
         if ($registro) {
@@ -275,6 +276,7 @@ class AgendaService
                     'hora_inicio' => $datos['hora_inicio'],
                     'hora_fin' => $datos['hora_fin'],
                     'tipo' => 'cita_medica',
+                    'servicio_id' => $datos['servicio_id'] ?? null,
                     'descripcion' => $datos['descripcion'] ?? null,
                     'estado' => 'programada',
                 ]);
@@ -296,7 +298,7 @@ class AgendaService
 
                 return [
                     'estado' => 'creado',
-                    'registro' => $registro->load('paciente'),
+                    'registro' => $registro->load(['paciente', 'servicio']),
                 ];
             }
         );
@@ -412,9 +414,11 @@ class AgendaService
                     'hora_inicio' => $datos['hora_inicio'],
                     'hora_fin' => $datos['hora_fin'],
                     'estado' => 'programada',
+                    'servicio_id' => $datos['servicio_id']
+                        ?? $registro->servicio_id,
                 ]);
 
-                $registro->load('paciente');
+                $registro->load(['paciente', 'servicio']);
 
                 AuditoriaService::registrarAccion(
                     $user,
@@ -541,7 +545,7 @@ class AgendaService
                     ]);
                 }
 
-                $registro->load('paciente');
+                $registro->load(['paciente', 'servicio']);
 
                 if ($registro->tipo === 'personal') {
                     $detalle =
@@ -635,6 +639,131 @@ class AgendaService
 
                 return [
                     'estado' => 'registrado',
+                    'registro' => $registro,
+                ];
+            }
+        );
+    }
+
+    /**
+     * Atiende una cita en un solo paso: guarda los datos clínicos, la marca
+     * como completada y registra la actividad cobrada.
+     *
+     * El nombre de la actividad y el precio salen del servicio del catálogo
+     * cuando no se envían; la doctora solo los escribe si quiere cambiarlos.
+     * Todo ocurre en una transacción: o queda todo registrado o nada.
+     */
+    public function atenderCita(
+        string $id,
+        array $datos,
+        User $user
+    ): array {
+        return DB::transaction(
+            function () use ($id, $datos, $user) {
+                $registro = Agenda::lockForUpdate()
+                    ->find($id);
+
+                if (!$registro) {
+                    return [
+                        'estado' => 'no_encontrado',
+                        'registro' => null,
+                    ];
+                }
+
+                if (
+                    $registro->tipo !== 'cita_medica' ||
+                    $registro->estado !== 'programada'
+                ) {
+                    return [
+                        'estado' => 'no_programada',
+                        'registro' => $registro,
+                    ];
+                }
+
+                $diagnostico = trim(
+                    $datos['diagnostico'] ?? $registro->diagnostico ?? ''
+                );
+                $tratamiento = trim(
+                    $datos['tratamiento'] ?? $registro->tratamiento ?? ''
+                );
+
+                /*
+                 * Solo el paciente registrado lleva datos clínicos.
+                 * La reserva sin registro solo registra actividad y precio.
+                 */
+                if (
+                    $registro->paciente_id &&
+                    ($diagnostico === '' || $tratamiento === '')
+                ) {
+                    return [
+                        'estado' => 'sin_datos_clinicos',
+                        'registro' => $registro,
+                    ];
+                }
+
+                $servicioId = array_key_exists('servicio_id', $datos)
+                    ? $datos['servicio_id']
+                    : $registro->servicio_id;
+
+                $servicio = $servicioId
+                    ? ServicioConsultorio::find($servicioId)
+                    : null;
+
+                $precio = $datos['precio'] ?? $servicio?->precio;
+
+                if ($precio === null) {
+                    return [
+                        'estado' => 'sin_precio',
+                        'registro' => $registro,
+                    ];
+                }
+
+                $cambios = [
+                    'estado' => 'completada',
+                    'servicio_id' => $servicio?->id,
+                ];
+
+                if ($registro->paciente_id) {
+                    $cambios['diagnostico'] = $diagnostico;
+                    $cambios['tratamiento'] = $tratamiento;
+
+                    if (array_key_exists('observacion', $datos)) {
+                        $cambios['observacion'] = $datos['observacion'];
+                    }
+                }
+
+                $registro->update($cambios);
+
+                $registro->load(['paciente', 'servicio']);
+
+                app(
+                    ActividadService::class
+                )->crearDesdeCita(
+                    $registro,
+                    [
+                        'actividad' => $datos['actividad']
+                            ?? $servicio?->nombre
+                            ?? 'Consulta médica',
+                        'precio' => $precio,
+                    ],
+                    $user
+                );
+
+                $registro->load('actividad');
+
+                $detalle = $registro->paciente
+                    ? "Atendiste y completaste la cita médica del paciente {$registro->paciente->codigo_paciente}."
+                    : "Atendiste y completaste la cita médica de {$registro->nombre_reserva}.";
+
+                AuditoriaService::registrarAccion(
+                    $user,
+                    'agenda',
+                    'completar_cita',
+                    $detalle
+                );
+
+                return [
+                    'estado' => 'completada',
                     'registro' => $registro,
                 ];
             }

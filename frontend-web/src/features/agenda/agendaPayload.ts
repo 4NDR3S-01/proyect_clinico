@@ -7,7 +7,7 @@ export function slotChanged(entry: Pick<AgendaEntry, 'fecha' | 'hora_inicio' | '
   return slot.fecha !== (entry.fecha?.slice(0, 10) ?? '') || slot.hora_inicio !== (entry.hora_inicio?.slice(0, 5) ?? '') || slot.hora_fin !== (entry.hora_fin?.slice(0, 5) ?? '')
 }
 
-export function agendaUpdatePayload(entry: Pick<AgendaEntry, 'fecha' | 'hora_inicio' | 'hora_fin'>, values: AgendaSlot & { descripcion?: string | null }): AgendaUpdatePayload {
+export function agendaUpdatePayload(entry: Pick<AgendaEntry, 'fecha' | 'hora_inicio' | 'hora_fin'>, values: AgendaSlot & { descripcion?: string | null; servicio_id?: string | null }): AgendaUpdatePayload {
   const { fecha, hora_inicio, hora_fin, ...rest } = values
   return { ...(slotChanged(entry, { fecha, hora_inicio, hora_fin }) ? { fecha, hora_inicio, hora_fin } : {}), ...rest }
 }

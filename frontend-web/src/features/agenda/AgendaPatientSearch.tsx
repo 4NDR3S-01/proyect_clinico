@@ -58,7 +58,7 @@ export function AgendaPatientSearch({ selected, onSelect, disabled }: { selected
       type="search"
       value={text}
     />
-    <button aria-label="Desplegar pacientes" aria-expanded={open} aria-controls={open ? listId : undefined} className="absolute inset-y-1 right-1 grid w-10 place-items-center rounded-lg text-[color:var(--ds-text-secondary)] hover:bg-sky-50" disabled={disabled} onClick={() => { setActive(0); setOpen((current) => !current) }} type="button"><ChevronDown aria-hidden="true" size={17}/></button>
+    <button aria-label="Desplegar pacientes" aria-expanded={open} aria-controls={open ? listId : undefined} className="absolute inset-y-1 right-1 grid w-10 place-items-center rounded-lg text-[color:var(--ds-text-secondary)] hover:bg-clinic-50" disabled={disabled} onClick={() => { setActive(0); setOpen((current) => !current) }} type="button"><ChevronDown aria-hidden="true" size={17}/></button>
     </div>
     {selected ? <p className="admin-muted mt-2 text-sm" role="status"><strong className="text-ink-950">Paciente seleccionado:</strong> {selected.nombres ?? selected.nombre_reserva} · {selected.codigo_paciente ? `Código: ${selected.codigo_paciente}` : 'Reserva sin registro'}</p> : null}
     {open ? <div className="admin-surface absolute inset-x-0 top-full z-20 mt-1 min-w-0 rounded-xl border border-[color:var(--ds-border)] p-2 shadow-lg">
@@ -70,7 +70,7 @@ export function AgendaPatientSearch({ selected, onSelect, disabled }: { selected
           const name = patient.nombres ?? patient.nombre_reserva
           const detail = patient.codigo_paciente ? `Código: ${patient.codigo_paciente}` : 'Reserva sin registro'
           // El nombre accesible se calcula del texto visible; el espacio evita leer "MoraCódigo" (WCAG 4.1.2 y 2.5.3).
-          return <li aria-selected={index === active} className={`cursor-pointer rounded-lg p-2 text-left text-sm ${index === active ? 'bg-clinic-50' : 'hover:bg-sky-50'}`} id={`${listId}-option-${index}`} key={patient.id ?? patient.nombre_reserva} onClick={() => choose(patient)} onMouseDown={(event) => event.preventDefault()} role="option"><strong className="block break-words text-ink-950">{name}</strong>{' '}<span className="admin-muted break-all">{detail}</span></li>
+          return <li aria-selected={index === active} className={`cursor-pointer rounded-lg p-2 text-left text-sm ${index === active ? 'bg-clinic-50' : 'hover:bg-clinic-50'}`} id={`${listId}-option-${index}`} key={patient.id ?? patient.nombre_reserva} onClick={() => choose(patient)} onMouseDown={(event) => event.preventDefault()} role="option"><strong className="block break-words text-ink-950">{name}</strong>{' '}<span className="admin-muted break-all">{detail}</span></li>
         })}
       </ul>
       {ready && patients.length >= 20 ? <p className="admin-muted border-t border-[color:var(--ds-border)] p-2 text-xs">Refina la búsqueda para encontrar otros pacientes o reservas.</p> : null}

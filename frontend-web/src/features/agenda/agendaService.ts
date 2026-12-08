@@ -8,6 +8,9 @@ const agendaEntrySchema = z.object({
   estado: z.enum(['pendiente', 'programada', 'cancelada', 'completada']).nullable(),
   diagnostico: z.string().nullable(), tratamiento: z.string().nullable(), observacion: z.string().nullable(),
   paciente: z.object({ codigo_paciente: z.string(), nombres: z.string() }).nullable(),
+  // Servicio del catálogo vinculado a la cita: de él salen la duración, la actividad y el precio.
+  servicio_id: z.string().nullable().optional(),
+  servicio: z.object({ id: z.string(), nombre: z.string(), precio: z.string().nullable(), duracion_minutos: z.number().nullable() }).nullable().optional(),
 })
 const listSchema = z.object({ data: z.array(agendaEntrySchema) })
 const messageSchema = z.object({ message: z.string() })
@@ -23,12 +26,14 @@ const appointmentSummarySchema = z.object({
 
 export type AgendaEntry = z.infer<typeof agendaEntrySchema>
 export type AppointmentSummary = NonNullable<z.infer<typeof appointmentSummarySchema>['data']>
-export type AgendaSlot = { fecha: string; hora_inicio: string; hora_fin: string }
+export type AgendaSlot = { fecha: string; hora_inicio: string; hora_fin: string; servicio_id?: string | null }
 export type PersonalEntryPayload = AgendaSlot & { descripcion: string }
-export type MedicalAppointmentPayload = AgendaSlot & { descripcion: string | null } & ({ codigo_paciente: string; nombre_reserva?: never } | { nombre_reserva: string; codigo_paciente?: never })
-export type AgendaUpdatePayload = Partial<AgendaSlot & { descripcion: string | null }>
+export type MedicalAppointmentPayload = AgendaSlot & { descripcion: string | null; servicio_id?: string | null } & ({ codigo_paciente: string; nombre_reserva?: never } | { nombre_reserva: string; codigo_paciente?: never })
+export type AgendaUpdatePayload = Partial<AgendaSlot & { descripcion: string | null; servicio_id: string | null }>
 export type ClinicalDataPayload = { diagnostico: string; tratamiento: string; observacion: string | null }
 export type CompleteAppointmentPayload = { actividad: string; precio: number }
+/** Atender en un solo paso: datos clínicos (solo paciente registrado), servicio y cobro. */
+export type AttendAppointmentPayload = CompleteAppointmentPayload & { servicio_id: string | null; diagnostico?: string; tratamiento?: string; observacion?: string | null }
 
 function requireApiBaseUrl() {
   if (!apiClient.defaults.baseURL) throw new Error('VITE_API_BASE_URL is not configured')
@@ -59,7 +64,7 @@ async function post(path: string, values: PersonalEntryPayload | MedicalAppointm
   return messageSchema.parse(data).message
 }
 
-async function put(path: string, values?: AgendaSlot | AgendaUpdatePayload | ClinicalDataPayload | CompleteAppointmentPayload): Promise<string> {
+async function put(path: string, values?: AgendaSlot | AgendaUpdatePayload | ClinicalDataPayload | CompleteAppointmentPayload | AttendAppointmentPayload): Promise<string> {
   requireApiBaseUrl()
   const { data } = values === undefined ? await apiClient.put<unknown>(path) : await apiClient.put<unknown>(path, values)
   return messageSchema.parse(data).message
@@ -71,6 +76,7 @@ export const programRequest = (id: string, values: AgendaSlot) => put(`/agenda/s
 export const updateAgendaEntry = (id: string, values: AgendaUpdatePayload) => put(`/agenda/${encodeURIComponent(id)}`, values)
 export const cancelAppointment = (id: string) => put(`/agenda/${encodeURIComponent(id)}/cancelar`)
 export const completeAppointment = (id: string, values: CompleteAppointmentPayload) => put(`/agenda/${encodeURIComponent(id)}/completar`, values)
+export const attendAppointment = (id: string, values: AttendAppointmentPayload) => put(`/agenda/${encodeURIComponent(id)}/atender`, values)
 export async function registerClinicalData(id: string, values: ClinicalDataPayload): Promise<string> {
   requireApiBaseUrl()
   const { data } = await apiClient.put<unknown>(`/agenda/${encodeURIComponent(id)}/datos-clinicos`, values)

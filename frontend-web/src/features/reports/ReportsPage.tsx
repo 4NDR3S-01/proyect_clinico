@@ -119,7 +119,7 @@ export function ReportsPage() {
 
   return <div className="admin-reveal reports-page max-w-[1390px] space-y-5">
     <header className="reports-header">
-      <div><p className="admin-kicker">Análisis del consultorio</p><h1 className="admin-page-title mt-1">Reportes</h1><p className="admin-body mt-1 text-sm sm:text-base">Indicadores calculados por el backend a partir de registros reales. Los paneles <strong>Histórico global</strong> acumulan todos los registros; el análisis anual usa el año seleccionado.</p></div>
+      <div><p className="admin-kicker">Análisis del consultorio</p><h1 className="admin-page-title mt-1">Reportes</h1><p className="admin-body mt-1 text-sm sm:text-base">Indicadores del consultorio calculados con los registros guardados. Los paneles <strong>Histórico global</strong> acumulan todos los registros; el análisis anual usa el año seleccionado.</p></div>
       <button className="admin-secondary report-print" onClick={() => { printPending.current = true; setFinancialVisible(true); setPrintTick((value) => value + 1) }} type="button"><Printer aria-hidden="true" size={16}/>Imprimir</button>
     </header>
 
