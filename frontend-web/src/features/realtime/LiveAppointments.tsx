@@ -46,7 +46,7 @@ export function LiveAppointments({ config = readRealtimeConfig(), subscribe = su
 
   return <div className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col items-end gap-2">
     <ul aria-live="polite" aria-label="Avisos de citas en vivo" className="flex w-full flex-col gap-2">
-      {notices.map((event) => <li className="pointer-events-auto flex items-start gap-3 rounded-xl border border-[#b9d7f4] bg-white p-3 text-sm text-ink-950 shadow-lg" key={event.evento_id}>
+      {notices.map((event) => <li className="pointer-events-auto flex items-start gap-3 rounded-xl border border-[color:var(--ds-blue-200)] bg-white p-3 text-sm text-ink-950 shadow-lg" key={event.evento_id}>
         <Radio aria-hidden="true" className="mt-0.5 shrink-0 text-clinic-700" size={16}/>
         <p className="min-w-0 flex-1 break-words">{describeAppointmentEvent(event)}<span className="mt-1 block text-xs text-slate-500">Procesado por {event.instancia}</span></p>
         <button aria-label="Cerrar aviso" className="shrink-0 rounded p-1 text-slate-500 hover:bg-slate-100" onClick={() => dismiss(event.evento_id)} type="button"><X aria-hidden="true" size={14}/></button>

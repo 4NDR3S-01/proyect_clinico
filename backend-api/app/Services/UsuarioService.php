@@ -103,6 +103,9 @@ class UsuarioService
                 'activo' => true,
             ]);
 
+            // La crea la doctora: no pasa por la verificación de correo del paciente.
+            $asistente->forceFill(['email_verified_at' => now()])->save();
+
             AuditoriaService::registrarAccion(
                 $user,
                 'usuarios',

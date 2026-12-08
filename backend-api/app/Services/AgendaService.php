@@ -154,7 +154,7 @@ class AgendaService
         }
 
         return $query->get()
-            ->each(fn (Agenda $registro) => $this->ocultarSiEsPersonal($registro, $user));
+            ->each(fn (Agenda $registro) => $this->presentarSegunRol($registro, $user));
     }
 
     public function obtenerPorId(
@@ -164,28 +164,35 @@ class AgendaService
         $registro = Agenda::with('paciente')
             ->find($id);
 
-        if ($registro) {
-            $this->ocultarSiEsPersonal($registro, $user);
-        }
-
-        return $registro;
+        return $this->presentarSegunRol($registro, $user);
     }
 
     /**
-     * La asistente ve los eventos personales de la doctora solo como
-     * "Ocupado": sabe que el horario no está libre, pero no el detalle.
-     * No se guarda en la base: solo cambia lo que se responde.
+     * Ajusta lo que se responde según el rol, sin tocar la base:
+     * - La asistente ve los eventos personales de la doctora solo como
+     *   "Ocupado": sabe que el horario no está libre, pero no el detalle.
+     * - La asistente gestiona citas, pero los datos clínicos (diagnóstico,
+     *   tratamiento y observación) son solo para la doctora. Se envían en
+     *   null para mantener el mismo formato de respuesta.
+     * No guardes el registro después de llamarlo.
      */
-    private function ocultarSiEsPersonal(
-        Agenda $registro,
+    public function presentarSegunRol(
+        ?Agenda $registro,
         ?User $user
-    ): void {
-        if (
-            $user?->role === 'asistente' &&
-            $registro->tipo === 'personal'
-        ) {
+    ): ?Agenda {
+        if (!$registro || $user?->role !== 'asistente') {
+            return $registro;
+        }
+
+        if ($registro->tipo === 'personal') {
             $registro->setAttribute('descripcion', 'Ocupado');
         }
+
+        foreach (['diagnostico', 'tratamiento', 'observacion'] as $campo) {
+            $registro->setAttribute($campo, null);
+        }
+
+        return $registro;
     }
 
     public function crearPersonal(
@@ -447,6 +454,38 @@ class AgendaService
                         'estado' => 'no_encontrado',
                         'registro' => null,
                     ];
+                }
+
+                // Los eventos personales son de la doctora: la asistente solo los
+                // ve como "Ocupado" y no puede editarlos (tampoco leerlos vía PUT).
+                if (
+                    $registro->tipo === 'personal' &&
+                    $user->role !== 'doctora'
+                ) {
+                    return [
+                        'estado' => 'sin_permiso',
+                        'registro' => null,
+                    ];
+                }
+
+                // Solo cuenta como cambio de horario si el valor enviado es distinto
+                // del guardado: reenviar el mismo horario (p. ej. al corregir solo la
+                // descripción de una cita pasada) no debe activar sus validaciones.
+                $guardado = [
+                    'fecha' => $registro->fecha?->toDateString(),
+                    'hora_inicio' => $registro->hora_inicio ? substr($registro->hora_inicio, 0, 5) : null,
+                    'hora_fin' => $registro->hora_fin ? substr($registro->hora_fin, 0, 5) : null,
+                ];
+
+                foreach ($guardado as $campo => $valor) {
+                    if (
+                        array_key_exists($campo, $datos) &&
+                        $datos[$campo] !== null &&
+                        $valor !== null &&
+                        substr((string) $datos[$campo], 0, $campo === 'fecha' ? 10 : 5) === $valor
+                    ) {
+                        unset($datos[$campo]);
+                    }
                 }
 
                 $cambiaHorario =

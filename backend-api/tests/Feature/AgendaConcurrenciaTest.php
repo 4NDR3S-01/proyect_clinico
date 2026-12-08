@@ -30,6 +30,10 @@ class AgendaConcurrenciaTest extends TestCase
     {
         parent::setUp();
 
+        // Fechas fijas (octubre 2026): se congela el reloj para que la validación
+        // de "fechas pasadas" no corte la carrera antes de comprobar el horario.
+        $this->travelTo(now(config('app.timezone'))->setDate(2026, 10, 1)->setTime(8, 0));
+
         $url = getenv('AGENDA_TEST_PGSQL_URL');
         if (!$url) {
             $this->markTestSkipped('Define AGENDA_TEST_PGSQL_URL para ejecutar las pruebas en PostgreSQL.');
@@ -57,7 +61,10 @@ class AgendaConcurrenciaTest extends TestCase
             '2026_10_03_191429_create_accion_registradas_table.php',
             basename(self::MIGRATION),
             basename(self::PENDING_MIGRATION),
+            '2026_11_10_202239_add_nombre_reserva_to_agenda_table.php',
             '2026_12_02_000001_create_notificaciones_table.php',
+            '2026_12_02_204748_create_notificaciones_clinica_table.php',
+            '2026_12_02_231655_create_cierres_caja_table.php',
         ] as $migration) {
             (require database_path('migrations/'.$migration))->up();
         }

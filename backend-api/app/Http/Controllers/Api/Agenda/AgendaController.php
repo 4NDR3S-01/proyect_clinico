@@ -17,14 +17,25 @@ class AgendaController extends Controller
 
     public function index(Request $request): JsonResponse
     {
+        // Un filtro mal formado debe dar 422, no un error de SQL (500).
+        $filtros = $request->validate([
+            'fecha' => ['nullable', 'date_format:Y-m-d'],
+            'mes' => ['nullable', 'integer', 'between:1,12'],
+            'anio' => ['nullable', 'integer', 'between:2000,2100'],
+            'tipo' => ['nullable', 'in:personal,cita_medica'],
+            'estado' => ['nullable', 'in:pendiente,programada,completada,cancelada'],
+        ], [
+            'fecha.date_format' => 'La fecha debe tener el formato AAAA-MM-DD.',
+            'mes.integer' => 'El mes debe ser un número entre 1 y 12.',
+            'mes.between' => 'El mes debe ser un número entre 1 y 12.',
+            'anio.integer' => 'El año no es válido.',
+            'anio.between' => 'El año no es válido.',
+            'tipo.in' => 'El tipo debe ser personal o cita_medica.',
+            'estado.in' => 'El estado no es válido.',
+        ]);
+
         $registros = $this->agendaService->listar(
-            $request->only([
-                'fecha',
-                'mes',
-                'anio',
-                'tipo',
-                'estado',
-            ]),
+            $filtros,
             $request->user()
         );
 
@@ -145,7 +156,7 @@ class AgendaController extends Controller
 
         return response()->json([
             'message' => 'Cita médica registrada correctamente.',
-            'data' => $resultado['registro'],
+            'data' => $this->agendaService->presentarSegunRol($resultado['registro'], $request->user()),
         ], 201);
     }
 
@@ -225,7 +236,7 @@ class AgendaController extends Controller
 
         return response()->json([
             'message' => 'Solicitud programada correctamente.',
-            'data' => $resultado['registro'],
+            'data' => $this->agendaService->presentarSegunRol($resultado['registro'], $request->user()),
         ]);
     }
 
@@ -270,6 +281,12 @@ class AgendaController extends Controller
             ], 404);
         }
 
+        if ($resultado['estado'] === 'sin_permiso') {
+            return response()->json([
+                'message' => 'Solo la doctora puede editar sus actividades personales.',
+            ], 403);
+        }
+
         if ($resultado['estado'] === 'solicitud_pendiente') {
             return response()->json([
                 'message' => 'Programa la solicitud pendiente desde su ruta específica.',
@@ -302,7 +319,7 @@ class AgendaController extends Controller
 
         return response()->json([
             'message' => 'Registro actualizado correctamente.',
-            'data' => $resultado['registro'],
+            'data' => $this->agendaService->presentarSegunRol($resultado['registro'], $request->user()),
         ]);
     }
 
@@ -406,7 +423,7 @@ class AgendaController extends Controller
 
         return response()->json([
             'message' => 'Cita cancelada correctamente.',
-            'data' => $resultado['registro'],
+            'data' => $this->agendaService->presentarSegunRol($resultado['registro'], $request->user()),
         ]);
     }
 
