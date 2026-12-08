@@ -54,4 +54,26 @@ describe('menú de perfil', () => {
     expect(within(menu).getByText('Correo no registrado')).toBeInTheDocument()
     expect(within(menu).getByRole('menuitem', { name: 'Cerrar sesión' })).toBeInTheDocument()
   })
+
+  it.each(['doctora', 'asistente'] as const)('lets the %s open the change-password form from the profile menu', async (role) => {
+    renderStaff({ ...doctor, role })
+    fireEvent.click(await screen.findByRole('button', { name: /abrir menú de perfil/i }))
+    const menu = screen.getByRole('menu', { name: 'Opciones de usuario' })
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Cambiar contraseña' }))
+    const dialog = screen.getByRole('dialog', { name: 'Cambiar contraseña' })
+    expect(within(dialog).getByRole('form', { name: 'Cambiar mi contraseña' })).toBeInTheDocument()
+    expect(within(dialog).getByLabelText('Contraseña actual')).toHaveAttribute('autocomplete', 'current-password')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Volver' }))
+    expect(screen.queryByRole('dialog', { name: 'Cambiar contraseña' })).not.toBeInTheDocument()
+  })
+
+  it('keeps arrow-key navigation through the new menu item', async () => {
+    renderStaff(doctor)
+    fireEvent.click(await screen.findByRole('button', { name: /abrir menú de perfil/i }))
+    const menu = screen.getByRole('menu', { name: 'Opciones de usuario' })
+    const photo = within(menu).getByRole('menuitem', { name: /Cambiar fotografía/ })
+    photo.focus()
+    fireEvent.keyDown(photo, { key: 'ArrowDown' })
+    expect(within(menu).getByRole('menuitem', { name: 'Cambiar contraseña' })).toHaveFocus()
+  })
 })

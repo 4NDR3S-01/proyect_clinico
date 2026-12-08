@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Paciente;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -39,7 +40,12 @@ class AuthService
                 ]);
             }
 
-            if (!$user->email_verified_at) {
+            // Solo el paciente se registra solo y verifica su correo. Las cuentas del
+            // personal las crea la doctora (o el seeder) y no tienen ese flujo.
+            if (
+                $user->role === 'paciente' &&
+                !$user->email_verified_at
+            ) {
                 throw ValidationException::withMessages([
                     'username' => [
                         'Debes verificar tu correo antes de iniciar sesión.',
@@ -57,6 +63,9 @@ class AuthService
                 ->createToken('auth_token')
                 ->plainTextToken;
 
+            // Sanctum caduca el token a los N minutos (SANCTUM_EXPIRATION).
+            $minutos = config('sanctum.expiration');
+
             if (
                 in_array(
                     $user->role,
@@ -72,6 +81,9 @@ class AuthService
             return [
                 'user' => $user,
                 'token' => $token,
+                'expires_at' => $minutos
+                    ? now()->addMinutes((int) $minutos)->toIso8601String()
+                    : null,
             ];
         });
     }
@@ -128,6 +140,24 @@ class AuthService
                         throw ValidationException::withMessages([
                             'cedula' => [
                                 'Este paciente ya tiene una cuenta vinculada.',
+                            ],
+                        ]);
+                    }
+
+                    // El expediente ya existe (lo creó la clínica): conocer la cédula
+                    // no basta para quedarse con su historial. Debe coincidir la fecha
+                    // de nacimiento registrada; si la clínica no la tiene, no se vincula.
+                    $fechaRegistrada = $paciente->fecha_nacimiento
+                        ? Carbon::parse($paciente->fecha_nacimiento)->toDateString()
+                        : null;
+
+                    if (
+                        !$fechaRegistrada ||
+                        $fechaRegistrada !== Carbon::parse($datos['fecha_nacimiento'])->toDateString()
+                    ) {
+                        throw ValidationException::withMessages([
+                            'fecha_nacimiento' => [
+                                'Los datos no coinciden con el expediente de la clínica. Acércate al consultorio para vincular tu cuenta.',
                             ],
                         ]);
                     }

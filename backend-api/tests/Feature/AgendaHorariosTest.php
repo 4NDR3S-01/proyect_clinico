@@ -14,6 +14,10 @@ class AgendaHorariosTest extends TestCase
     {
         parent::setUp();
 
+        // Las fechas de estas pruebas son fijas (octubre 2026): se congela el reloj
+        // antes de ellas para que la validación de "fechas pasadas" no las rompa con el tiempo.
+        $this->travelTo(now(config('app.timezone'))->setDate(2026, 10, 1)->setTime(8, 0));
+
         foreach ([
             '0001_01_01_000000_create_users_table.php',
             '2026_09_25_012937_create_pacientes_table.php',
@@ -25,8 +29,11 @@ class AgendaHorariosTest extends TestCase
             '2026_12_07_000001_add_servicio_id_to_agenda_table.php',
             '2026_10_03_191429_create_accion_registradas_table.php',
             '2026_10_02_043042_create_actividads_table.php',
+            '2026_10_03_050424_create_egresos_table.php',
             '2026_10_29_000001_add_agenda_id_to_actividades_table.php',
             '2026_12_02_000001_create_notificaciones_table.php',
+            '2026_12_02_204748_create_notificaciones_clinica_table.php',
+            '2026_12_02_231655_create_cierres_caja_table.php',
         ] as $migration) {
             (require database_path('migrations/'.$migration))->up();
         }
