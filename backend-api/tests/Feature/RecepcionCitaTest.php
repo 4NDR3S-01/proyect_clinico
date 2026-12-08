@@ -86,6 +86,18 @@ class RecepcionCitaTest extends TestCase
         $this->putJson("/api/agenda/{$cita->id}/llegada")->assertStatus(409);
     }
 
+    public function test_la_recepcion_no_devuelve_datos_clinicos_a_la_asistente(): void
+    {
+        $cita = $this->cita(['observacion' => 'Nota de la doctora', 'diagnostico' => 'Caries']);
+
+        $this->putJson("/api/agenda/{$cita->id}/llegada")
+            ->assertOk()
+            ->assertJsonPath('data.observacion', null)
+            ->assertJsonPath('data.diagnostico', null);
+
+        $this->assertSame('Caries', $cita->fresh()->diagnostico);
+    }
+
     public function test_la_llegada_se_puede_deshacer(): void
     {
         $cita = $this->cita(['llegada_en' => now()]);

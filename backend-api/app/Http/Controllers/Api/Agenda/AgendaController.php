@@ -481,7 +481,7 @@ class AgendaController extends Controller
                 'message' => $presente
                     ? 'Llegada del paciente registrada.'
                     : 'Se deshizo el registro de llegada.',
-                'data' => $resultado['registro'],
+                'data' => $this->agendaService->presentarSegunRol($resultado['registro'], $request->user()),
             ]),
         };
     }
@@ -512,7 +512,7 @@ class AgendaController extends Controller
             ], 409),
             default => response()->json([
                 'message' => 'Cita cerrada por inasistencia del paciente.',
-                'data' => $resultado['registro'],
+                'data' => $this->agendaService->presentarSegunRol($resultado['registro'], $request->user()),
             ]),
         };
     }
