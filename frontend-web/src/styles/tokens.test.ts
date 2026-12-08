@@ -37,10 +37,10 @@ describe('design tokens', () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order)
   })
 
-  it('keeps the historical admin aliases bound to the blue identity', () => {
-    expect(token('--ds-action-primary')).toBe('#1269dd')
-    expect(token('--ds-action-primary-bright')).toBe('#2789ff')
-    for (const alias of ['--primary: var(--ds-action-primary)', '--border: var(--ds-border)', '--text-primary: var(--ds-text-primary)', '--color-clinic-600: var(--ds-blue-600)']) {
+  it('keeps the historical admin aliases bound to the brand identity', () => {
+    expect(token('--ds-action-primary')).toBe('#087f82')
+    expect(token('--ds-action-primary-bright')).toBe('#0e9a9c')
+    for (const alias of ['--primary: var(--ds-action-primary)', '--border: var(--ds-border)', '--text-primary: var(--ds-text-primary)', '--color-clinic-600: var(--ds-brand-600)']) {
       expect(componentsCss).toContain(alias)
     }
   })

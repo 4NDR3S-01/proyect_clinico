@@ -26,7 +26,7 @@ export function canAccessArea(role: UserRole | undefined, area: RestrictedArea):
  * La asistente consulta, registra, programa, reprograma y cancela citas médicas; los eventos personales,
  * los datos clínicos, completar (genera el ingreso en Caja) y eliminar siguen siendo exclusivos de la doctora.
  */
-export type AgendaAction = 'consultar' | 'crearCita' | 'programarSolicitud' | 'editarCita' | 'cancelarCita' | 'eventoPersonal' | 'editarEventoPersonal' | 'verDatosClinicos' | 'registrarDatosClinicos' | 'completarCita' | 'eliminar'
+export type AgendaAction = 'consultar' | 'crearCita' | 'programarSolicitud' | 'editarCita' | 'cancelarCita' | 'recepcion' | 'eventoPersonal' | 'editarEventoPersonal' | 'verDatosClinicos' | 'registrarDatosClinicos' | 'completarCita' | 'eliminar'
 
 const agendaActions: Record<AgendaAction, readonly UserRole[]> = {
   consultar: ['doctora', 'asistente'], // GET /agenda, GET /agenda/{id}
@@ -34,9 +34,10 @@ const agendaActions: Record<AgendaAction, readonly UserRole[]> = {
   programarSolicitud: ['doctora', 'asistente'], // PUT /agenda/solicitud/{id}/programar
   editarCita: ['doctora', 'asistente'], // PUT /agenda/{id} sobre citas médicas
   cancelarCita: ['doctora', 'asistente'], // PUT /agenda/{id}/cancelar
+  recepcion: ['doctora', 'asistente'], // PUT /agenda/{id}/llegada y /agenda/{id}/no-asistio
   eventoPersonal: ['doctora'], // POST /agenda/personal
-  // El PUT genérico no comprueba el tipo del registro (hallazgo documentado para el backend): la interfaz
-  // no aprovecha esa debilidad y solo ofrece editar eventos personales a la doctora.
+  // Solo la doctora edita sus eventos personales. El backend lo exige desde la revisión QA de
+  // diciembre 2026 (PUT /agenda/{id} responde 403 a la asistente sobre un evento personal; hallazgo H-1).
   editarEventoPersonal: ['doctora'],
   // Diagnóstico, tratamiento y observación: el listado los envía a ambos roles, pero el expediente ya los
   // reserva a la doctora (resumen e impresión); se mantiene la misma exposición mínima en la Agenda.

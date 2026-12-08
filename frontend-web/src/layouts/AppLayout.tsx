@@ -1,4 +1,4 @@
-import { BarChart3, CalendarDays, Camera, ChevronDown, ChevronRight, ClipboardList, Layers3, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings, UserRound, UsersRound, Wallet, X, type LucideIcon } from 'lucide-react'
+import { BarChart3, CalendarDays, Camera, ChevronDown, ChevronRight, ClipboardList, KeyRound, Layers3, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings, UserRound, UsersRound, Wallet, X, type LucideIcon } from 'lucide-react'
 import { useContext, useEffect, useId, useRef, useState, type SVGProps } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../features/auth/authContext'
@@ -7,6 +7,7 @@ import { canAccessArea, canReadClinicNotifications, type RestrictedArea } from '
 import { NotificationBell } from '../features/notifications/NotificationBell'
 import { ProtectedPhoto } from '../features/auth/ProtectedPhoto'
 import { ProfilePhotoControl } from '../features/auth/ProfilePhotoControl'
+import { OwnPasswordForm } from '../features/auth/OwnPasswordForm'
 import { AccessibleDialog } from '../components/ui/AccessibleDialog'
 import { discardChangesOptions, useConfirmDialog } from '../components/ui/useConfirmDialog'
 import { UnsavedEditorsContext } from '../services/navigationGuardContext'
@@ -92,6 +93,10 @@ function Sidebar({ close, compact = false, collapsed = false, toggleCollapse }: 
   )
 }
 
+type ProfileView = 'details' | 'photo' | 'password'
+
+const profileTitles: Record<ProfileView, string> = { details: 'Mi perfil', photo: 'Fotografía de perfil', password: 'Cambiar contraseña' }
+
 export function AppLayout() {
   const { user, logout } = useAuth()
   const unsavedChanges = useContext(UnsavedEditorsContext)
@@ -102,9 +107,11 @@ export function AppLayout() {
   const [sidebarFocused, setSidebarFocused] = useState(false)
   const [sidebarHoverSuppressed, setSidebarHoverSuppressed] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
-  const [profileView, setProfileView] = useState<'details' | 'photo'>('details')
+  const [profileView, setProfileView] = useState<ProfileView>('details')
   const [headerMenuOpen, setHeaderMenuOpen] = useState(false)
   const [photoBusy, setPhotoBusy] = useState(false)
+  const [passwordBusy, setPasswordBusy] = useState(false)
+  const profileBusy = photoBusy || passwordBusy
   const [logoutBusy, setLogoutBusy] = useState(false)
   const [photoUrl, setPhotoUrl] = useState(user?.foto_perfil_url ?? null)
   const [photoRevision, setPhotoRevision] = useState(0)
@@ -113,6 +120,7 @@ export function AppLayout() {
   const headerMenuRoot = useRef<HTMLDivElement>(null)
   const headerMenuFirst = useRef<HTMLButtonElement>(null)
   const headerMenuPhoto = useRef<HTMLButtonElement>(null)
+  const headerMenuPassword = useRef<HTMLButtonElement>(null)
   const headerMenuLast = useRef<HTMLButtonElement>(null)
   const headerMenuId = useId()
   const menuTriggerRef = useRef<HTMLButtonElement>(null)
@@ -142,13 +150,13 @@ export function AppLayout() {
   }, [headerMenuOpen])
 
   const closeProfile = () => {
-    if (photoBusy || logoutBusy) return
+    if (profileBusy || logoutBusy) return
     setProfileOpen(false)
     headerProfileTrigger.current?.focus()
   }
 
-  const openProfile = (view: 'details' | 'photo') => {
-    if (photoBusy || logoutBusy) return
+  const openProfile = (view: ProfileView) => {
+    if (profileBusy || logoutBusy) return
     setProfileView(view)
     setProfileOpen(true)
   }
@@ -199,7 +207,7 @@ export function AppLayout() {
       <aside className={`fixed inset-y-0 left-0 z-30 hidden lg:block ${sidebarCompact ? 'admin-sidebar-compact-width w-[72px]' : 'w-[264px]'} motion-safe:transition-[width] motion-safe:duration-200 ${sidebarCollapsed && !sidebarCompact ? 'shadow-2xl' : ''}`} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSidebarFocused(false) }} onFocus={(event) => { if (!(event.target instanceof HTMLElement) || event.target.dataset.sidebarToggle !== 'true') setSidebarFocused(true) }} onMouseEnter={() => setSidebarHovered(true)} onMouseLeave={() => { setSidebarHovered(false); setSidebarHoverSuppressed(false) }} onMouseMove={() => setSidebarHoverSuppressed(false)}><Sidebar collapsed={sidebarCollapsed} compact={sidebarCompact} toggleCollapse={() => { setSidebarCollapsed((value) => !value); setSidebarFocused(false); setSidebarHoverSuppressed(true) }}/></aside>
       {open ? (
         <div aria-label="Menú de navegación" aria-modal="true" className="fixed inset-0 z-40 lg:hidden" ref={drawerRef} role="dialog">
-          <button aria-label="Cerrar navegación" className="admin-drawer-backdrop absolute inset-0 bg-[#04112c]/60" onClick={closeMenu} tabIndex={-1} type="button"/>
+          <button aria-label="Cerrar navegación" className="admin-drawer-backdrop absolute inset-0 bg-ink-950/60" onClick={closeMenu} tabIndex={-1} type="button"/>
           <aside className="admin-drawer-panel relative h-full w-[288px] max-w-[85vw] shadow-2xl"><Sidebar close={closeMenu}/></aside>
         </div>
       ) : null}
@@ -218,7 +226,7 @@ export function AppLayout() {
             <p className="admin-header-date" title={headerDate.format(today).replace(/^./, (letter) => letter.toLocaleUpperCase('es'))}><CalendarDays aria-hidden="true" size={15}/><span className="first-letter:uppercase">{headerDate.format(today)}</span></p>
             {user ? <div className="relative" onKeyDown={(event) => {
               if (event.key === 'Escape' && headerMenuOpen) { event.stopPropagation(); setHeaderMenuOpen(false); headerProfileTrigger.current?.focus() }
-              const menuItems = [headerMenuFirst.current, headerMenuPhoto.current, headerMenuLast.current]
+              const menuItems = [headerMenuFirst.current, headerMenuPhoto.current, headerMenuPassword.current, headerMenuLast.current]
               if (event.key === 'ArrowDown' && headerMenuOpen) { event.preventDefault(); menuItems[(menuItems.indexOf(document.activeElement as HTMLButtonElement) + 1) % menuItems.length]?.focus() }
               if (event.key === 'ArrowUp' && headerMenuOpen) { event.preventDefault(); menuItems[(menuItems.indexOf(document.activeElement as HTMLButtonElement) + menuItems.length - 1) % menuItems.length]?.focus() }
             }} ref={headerMenuRoot}>
@@ -238,14 +246,15 @@ export function AppLayout() {
                 <div className="grid gap-1 p-2">
                   <button aria-label="Mi perfil" className="admin-profile-item" onClick={() => { setHeaderMenuOpen(false); openProfile('details') }} ref={headerMenuFirst} role="menuitem" type="button"><span aria-hidden="true" className="admin-profile-item-icon"><UserRound size={18}/></span><span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Mi perfil</span><span className="mt-0.5 block text-xs text-[color:var(--ds-text-meta)]">Consultar información de mi cuenta</span></span><ChevronRight aria-hidden="true" className="shrink-0 text-[color:var(--ds-text-meta)]" size={16}/></button>
                   <button aria-label="Cambiar fotografía" className="admin-profile-item" onClick={() => { setHeaderMenuOpen(false); openProfile('photo') }} ref={headerMenuPhoto} role="menuitem" type="button"><span aria-hidden="true" className="admin-profile-item-icon"><Camera size={18}/></span><span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Cambiar fotografía</span><span className="mt-0.5 block text-xs text-[color:var(--ds-text-meta)]">Actualizar o eliminar imagen</span></span><ChevronRight aria-hidden="true" className="shrink-0 text-[color:var(--ds-text-meta)]" size={16}/></button>
+                  <button aria-label="Cambiar contraseña" className="admin-profile-item" onClick={() => { setHeaderMenuOpen(false); openProfile('password') }} ref={headerMenuPassword} role="menuitem" type="button"><span aria-hidden="true" className="admin-profile-item-icon"><KeyRound size={18}/></span><span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Cambiar contraseña</span><span className="mt-0.5 block text-xs text-[color:var(--ds-text-meta)]">Actualizar la contraseña de mi cuenta</span></span><ChevronRight aria-hidden="true" className="shrink-0 text-[color:var(--ds-text-meta)]" size={16}/></button>
                 </div>
                 <div className="border-t border-[color:var(--ds-border)] p-2" role="separator"/>
                 <div className="px-2 pb-2"><button className="admin-danger-ghost flex min-h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left text-sm font-semibold disabled:opacity-60" disabled={logoutBusy} onClick={() => { void signOut() }} ref={headerMenuLast} role="menuitem" type="button"><LogOut aria-hidden="true" size={18}/>{logoutBusy ? 'Cerrando sesión…' : 'Cerrar sesión'}</button></div>
               </div> : null}
-              {profileOpen ? <AccessibleDialog busy={photoBusy || logoutBusy} closeLabel="Cerrar" compact onClose={closeProfile} title={profileView === 'details' ? 'Mi perfil' : 'Fotografía de perfil'} titleId="profile-photo-title">
-                {profileView === 'photo' ? <ProfilePhotoControl initialPhotoUrl={photoUrl} onBusyChange={setPhotoBusy}/> : <div className="flex items-center gap-4 rounded-xl bg-[color:var(--ds-slate-100)] p-4"><ProtectedPhoto className="size-14 rounded-full text-base font-semibold" key={`${user.id}-${photoRevision}-details`} name={user.name} photoUrl={photoUrl}/><div className="min-w-0"><p className="truncate font-semibold text-ink-950" title={user.name}>{user.name}</p><p className="text-sm text-slate-600">Personal clínico</p></div></div>}
+              {profileOpen ? <AccessibleDialog busy={profileBusy || logoutBusy} closeLabel="Cerrar" compact onClose={closeProfile} title={profileTitles[profileView]} titleId="profile-photo-title">
+                {profileView === 'photo' ? <ProfilePhotoControl initialPhotoUrl={photoUrl} onBusyChange={setPhotoBusy}/> : profileView === 'password' ? <OwnPasswordForm onBusyChange={setPasswordBusy}/> : <div className="flex items-center gap-4 rounded-xl bg-[color:var(--ds-slate-100)] p-4"><ProtectedPhoto className="size-14 rounded-full text-base font-semibold" key={`${user.id}-${photoRevision}-details`} name={user.name} photoUrl={photoUrl}/><div className="min-w-0"><p className="truncate font-semibold text-ink-950" title={user.name}>{user.name}</p><p className="text-sm text-slate-600">Personal clínico</p></div></div>}
                 {profileView === 'details' ? <dl className="mt-4 rounded-xl border border-[color:var(--ds-border)] px-4 py-3 text-left text-sm"><div><dt className="text-xs font-medium text-slate-500">Correo</dt><dd className="mt-0.5 break-all font-medium text-ink-950">{user.email || 'Correo no registrado'}</dd></div><div className="mt-3"><dt className="text-xs font-medium text-slate-500">Usuario</dt><dd className="mt-0.5 break-all font-medium text-ink-950">{user.username}</dd></div></dl> : null}
-                <div className="mt-6 border-t border-[color:var(--ds-border)] pt-4"><button className="admin-secondary min-h-11 w-full rounded-lg text-sm font-semibold disabled:opacity-60" disabled={photoBusy} onClick={closeProfile} type="button">Volver</button></div>
+                <div className="mt-6 border-t border-[color:var(--ds-border)] pt-4"><button className="admin-secondary min-h-11 w-full rounded-lg text-sm font-semibold disabled:opacity-60" disabled={profileBusy} onClick={closeProfile} type="button">Volver</button></div>
               </AccessibleDialog> : null}
             </div> : null}
           </div>

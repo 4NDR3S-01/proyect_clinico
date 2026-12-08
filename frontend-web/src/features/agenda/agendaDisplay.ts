@@ -61,3 +61,12 @@ export function blocksSchedule(entry: Pick<AgendaEntry, 'tipo' | 'estado'>): boo
 
 /** Rango horario `HH:MM–HH:MM` de un registro. */
 export const timeRange = (entry: Pick<AgendaEntry, 'hora_inicio' | 'hora_fin'>) => `${entry.hora_inicio?.slice(0, 5) ?? '--:--'}–${entry.hora_fin?.slice(0, 5) ?? '--:--'}`
+
+/** Suma minutos a una hora «HH:mm». Devuelve null si el resultado pasa de medianoche. */
+export function addMinutes(time: string, minutes: number): string | null {
+  const [hours, mins] = time.split(':').map(Number)
+  if (!Number.isFinite(hours) || !Number.isFinite(mins)) return null
+  const total = hours * 60 + mins + minutes
+  if (total >= 24 * 60) return null
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
+}

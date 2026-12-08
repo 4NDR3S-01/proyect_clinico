@@ -16,7 +16,7 @@
 .patients-segmented button[aria-pressed="true"] { color: var(--ds-action-primary); background: var(--ds-surface-raised); box-shadow: var(--ds-shadow-xs); }
 .patients-segmented button:focus-visible { outline: var(--ds-focus-width) solid var(--ds-focus-color); outline-offset: 1px; }
 .patients-segmented-count { min-width: 22px; padding: 1px 6px; border-radius: var(--ds-radius-pill); color: var(--ds-text-secondary); background: var(--ds-slate-100); font-size: var(--ds-text-xs); font-variant-numeric: tabular-nums; text-align: center; }
-.patients-segmented button[aria-pressed="true"] .patients-segmented-count { color: var(--ds-blue-700); background: var(--ds-blue-50); }
+.patients-segmented button[aria-pressed="true"] .patients-segmented-count { color: var(--ds-brand-700); background: var(--ds-brand-50); }
 .patients-summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-1) var(--ds-space-4); padding: var(--ds-space-3) var(--ds-space-5); }
 .patients-refreshing { display: inline-flex; align-items: center; gap: 6px; color: var(--ds-text-meta); font-size: var(--ds-text-sm); }
 .patients-inline-notice { margin: 0 var(--ds-space-5) var(--ds-space-3); }
@@ -124,7 +124,7 @@
   .patients-form-actions > * { flex: 0 0 auto; }
 }
 
-@keyframes patients-row-new { 0%, 35% { background-color: var(--ds-blue-50); box-shadow: inset 3px 0 0 var(--ds-action-primary-bright); } 100% { background-color: transparent; box-shadow: inset 3px 0 0 transparent; } }
+@keyframes patients-row-new { 0%, 35% { background-color: var(--ds-brand-50); box-shadow: inset 3px 0 0 var(--ds-action-primary-bright); } 100% { background-color: transparent; box-shadow: inset 3px 0 0 transparent; } }
 
 @media (prefers-reduced-motion: reduce) {
   .patients-row-new { animation: none; box-shadow: inset 3px 0 0 var(--ds-action-primary-bright); }

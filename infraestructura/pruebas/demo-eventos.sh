@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Guion de la demostración: arquitectura reactiva y orientada a eventos de la cita médica.
 # Dispara los cambios de una cita como lo haría la app móvil (paciente) y el panel (doctora).
-# Mientras corre, mira el panel web de la doctora y/o el oyente de terminal:
-#   cd frontend-web && node scripts/escuchar-eventos.mjs http://<balanceador>/api
+# Mientras corre, mira las notificaciones del panel web de la doctora.
 #
 # Uso: ./demo-eventos.sh [URL_API]
 #   Credenciales: PACIENTE_USUARIO, PACIENTE_PASSWORD, DOCTORA_USUARIO, DOCTORA_PASSWORD
@@ -70,6 +69,5 @@ llamar PUT "/agenda/mis-citas/$CITA/cancelar" "$TP"
 paso "5. Bitácora asíncrona (consumidor por cola)" \
      "En la laptop del backend: tail -n 4 backend-api/storage/logs/eventos.log"
 echo
-echo "Fin. Para la prueba de resiliencia: detén Reverb (Ctrl+C en 'php artisan reverb:start')"
-echo "y repite el paso 1: la cita se guarda igual (HTTP 201) y el panel muestra 'Sin conexión en vivo'."
+echo "Fin."
 rm -f /tmp/demo-eventos-respuesta.json

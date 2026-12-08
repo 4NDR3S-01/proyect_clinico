@@ -5,13 +5,13 @@
 .command-search-icon { position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--ds-action-primary); pointer-events: none; }
 .command-input { width: 100%; min-height: 50px; padding: 0 14px 0 44px; border: 1px solid var(--ds-border-strong); border-radius: 14px; color: var(--ds-text-primary); background: var(--ds-surface-raised); font-size: var(--ds-text-base); }
 .command-input::placeholder { color: var(--ds-text-meta); }
-.command-input:focus { border-color: var(--ds-blue-500); outline: 3px solid color-mix(in srgb, var(--ds-blue-500) 22%, transparent); outline-offset: 0; }
+.command-input:focus { border-color: var(--ds-brand-500); outline: 3px solid color-mix(in srgb, var(--ds-brand-500) 22%, transparent); outline-offset: 0; }
 .command-results { display: grid; gap: 10px; max-height: min(56dvh, 460px); overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
 .command-group { display: grid; gap: 2px; }
 .command-group-label { padding: 4px 10px; color: var(--ds-text-secondary); font-size: var(--ds-text-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .command-option { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 10px; border-radius: 12px; color: var(--ds-text-primary); cursor: pointer; }
-.command-option[aria-selected="true"] { background: var(--ds-blue-50); box-shadow: inset 0 0 0 1px var(--ds-blue-200); }
-.command-option-icon { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: var(--ds-action-primary); background: var(--ds-blue-50); }
+.command-option[aria-selected="true"] { background: var(--ds-brand-50); box-shadow: inset 0 0 0 1px var(--ds-brand-200); }
+.command-option-icon { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: var(--ds-action-primary); background: var(--ds-brand-50); }
 .command-option[aria-selected="true"] .command-option-icon { color: #fff; background: var(--ds-action-primary); }
 .command-option-text { display: grid; min-width: 0; flex: 1 1 auto; }
 .command-option-label { overflow: hidden; font-size: var(--ds-text-sm); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
