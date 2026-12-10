@@ -127,7 +127,7 @@ export function AgendaEntryDetail({ entry, canEdit, canDelete, canAttend = false
     <dl className="agenda-detail-list">
       <div><dt>Fecha</dt><dd>{entry.fecha ? <><span className="capitalize">{weekdayOf(entry.fecha)}</span>, {formatDate(entry.fecha)}</> : 'No registrada'}</dd></div>
       <div><dt>Horario</dt><dd>{entry.hora_inicio && entry.hora_fin ? `${timeRange(entry)}${minutes ? ` · ${formatDuration(minutes)}` : ''}` : 'Horario incompleto'}</dd></div>
-      {entry.tipo === 'cita_medica' ? <div><dt>Paciente</dt><dd>{entry.paciente ? <>{entry.paciente.nombres} <span className="agenda-entry-code">· {entry.paciente.codigo_paciente}</span></> : entry.nombre_reserva ? `${entry.nombre_reserva} · Reserva sin registro` : 'No registrado'}</dd></div> : null}
+      {entry.tipo === 'cita_medica' ? <div><dt>Paciente</dt><dd>{entry.paciente ? <>{entry.paciente.nombres} <span className="agenda-entry-code">· {entry.paciente.codigo_paciente}</span></> : entry.nombre_reserva ? `${entry.nombre_reserva} · Reserva` : 'No registrado'}</dd></div> : null}
       <div><dt>Descripción</dt><dd>{entry.descripcion || 'Sin descripción'}</dd></div>
     </dl>
     <div className="agenda-form-actions mt-5">

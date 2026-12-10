@@ -60,7 +60,7 @@ export function AgendaPatientSearch({ selected, onSelect, disabled }: { selected
     />
     <button aria-label="Desplegar pacientes" aria-expanded={open} aria-controls={open ? listId : undefined} className="absolute inset-y-1 right-1 grid w-10 place-items-center rounded-lg text-[color:var(--ds-text-secondary)] hover:bg-clinic-50" disabled={disabled} onClick={() => { setActive(0); setOpen((current) => !current) }} type="button"><ChevronDown aria-hidden="true" size={17}/></button>
     </div>
-    {selected ? <p className="admin-muted mt-2 text-sm" role="status"><strong className="text-ink-950">Paciente seleccionado:</strong> {selected.nombres ?? selected.nombre_reserva} · {selected.codigo_paciente ? `Código: ${selected.codigo_paciente}` : 'Reserva sin registro'}</p> : null}
+    {selected ? <p className="admin-muted mt-2 text-sm" role="status"><strong className="text-ink-950">Paciente seleccionado:</strong> {selected.nombres ?? selected.nombre_reserva} · {selected.codigo_paciente ? `Código: ${selected.codigo_paciente}` : 'Reserva'}</p> : null}
     {open ? <div className="admin-surface absolute inset-x-0 top-full z-20 mt-1 min-w-0 rounded-xl border border-[color:var(--ds-border)] p-2 shadow-lg">
       {!ready || !query.data && !query.isError ? <p className="admin-muted p-2 text-sm" role="status">{term ? 'Buscando pacientes…' : 'Cargando pacientes…'}</p> : null}
       {ready && query.isError ? <p className="p-2 text-sm text-red-700" role="alert">{isAxiosError(query.error) && !query.error.response ? 'No fue posible comunicarse con el servidor.' : 'No fue posible buscar pacientes.'} <button className="dashboard-retry" onClick={() => { void query.refetch() }} type="button">Reintentar</button></p> : null}
@@ -68,7 +68,7 @@ export function AgendaPatientSearch({ selected, onSelect, disabled }: { selected
       <ul className="max-h-44 overflow-x-hidden overflow-y-auto overscroll-contain" id={listId} ref={listRef} role="listbox">
         {patients.map((patient, index) => {
           const name = patient.nombres ?? patient.nombre_reserva
-          const detail = patient.codigo_paciente ? `Código: ${patient.codigo_paciente}` : 'Reserva sin registro'
+          const detail = patient.codigo_paciente ? `Código: ${patient.codigo_paciente}` : 'Reserva'
           // El nombre accesible se calcula del texto visible; el espacio evita leer "MoraCódigo" (WCAG 4.1.2 y 2.5.3).
           return <li aria-selected={index === active} className={`cursor-pointer rounded-lg p-2 text-left text-sm ${index === active ? 'bg-clinic-50' : 'hover:bg-clinic-50'}`} id={`${listId}-option-${index}`} key={patient.id ?? patient.nombre_reserva} onClick={() => choose(patient)} onMouseDown={(event) => event.preventDefault()} role="option"><strong className="block break-words text-ink-950">{name}</strong>{' '}<span className="admin-muted break-all">{detail}</span></li>
         })}

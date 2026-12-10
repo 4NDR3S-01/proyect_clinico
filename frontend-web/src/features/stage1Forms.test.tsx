@@ -53,6 +53,6 @@ describe('A11Y-03 · opciones del combobox de pacientes', () => {
     const first = await within(listbox).findByRole('option', { name: 'Lucía Ficticia Mora Código: 001' })
     expect(first).toHaveTextContent('Lucía Ficticia Mora')
     expect(first).toHaveTextContent('Código: 001')
-    expect(within(listbox).getByRole('option', { name: 'Reserva Ficticia Reserva sin registro' })).toBeInTheDocument()
+    expect(within(listbox).getByRole('option', { name: 'Reserva Ficticia Reserva' })).toBeInTheDocument()
   })
 })
