@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { AuthContext } from '../auth/authContext'
 import type { UserRole } from '../auth/authService'
 import { ActivitiesPage } from './ActivitiesPage'
-import { createActivity, deleteActivity, getActivityPage, getActivityTotal, lookupPatientByCode, updateActivity } from './activityService'
+import { deleteActivity, getActivityPage, getActivityTotal, lookupPatientByCode, updateActivity } from './activityService'
 import { activityPage } from '../../test/laravelPage'
 
 vi.mock('./activityService', () => ({ getActivityPage: vi.fn(), getActivityTotal: vi.fn(), lookupPatientByCode: vi.fn(), createActivity: vi.fn(), updateActivity: vi.fn(), deleteActivity: vi.fn() }))
@@ -12,15 +12,19 @@ const record = { id: 'activity-id', paciente_id: 'patient-id', fecha: '2026-10-0
 beforeEach(() => { vi.resetAllMocks(); vi.mocked(getActivityPage).mockResolvedValue(activityPage([record])); vi.mocked(getActivityTotal).mockResolvedValue({ periodo: 'mes', total: '25.00' }); vi.mocked(lookupPatientByCode).mockResolvedValue(record.paciente) })
 function renderPage(role: UserRole, dashboardAction?: string) { render(<AuthContext.Provider value={{ status: 'authenticated', user: { id: 'user-id', name: 'Personal', username: 'personal', role, paciente_id: null, activo: true }, sessionError: null, login: async () => {}, logout: async () => {} }}><MemoryRouter initialEntries={[{ pathname: '/actividades', state: dashboardAction ? { dashboardAction } : null }]}><ActivitiesPage/></MemoryRouter></AuthContext.Provider>) }
 
-describe('ActivitiesPage', () => {
-  it('opens registration from the Dashboard action only for a doctor', async () => {
-    renderPage('doctora', 'registrar-actividad')
-    expect(await screen.findByRole('dialog', { name: 'Registrar actividad' })).toBeInTheDocument()
-  })
+// Abre la edición de la actividad sin cita vinculada (usa el mismo formulario y búsqueda de paciente).
+function openEditor() {
+  fireEvent.click(screen.getByRole('button', { name: 'Opciones de actividad para Paciente recibido' }))
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Editar' }))
+  return screen.getByRole('dialog', { name: 'Editar actividad' })
+}
 
-  it('ignores a registration action for an assistant', async () => {
-    renderPage('asistente', 'registrar-actividad')
+describe('ActivitiesPage', () => {
+  it.each(['doctora', 'asistente'] as UserRole[])('does not offer manual registration to %s: activities come from attended appointments', async (role) => {
+    renderPage(role, 'registrar-actividad')
     expect(await screen.findByText('Consulta registrada')).toBeInTheDocument()
+    expect(screen.getByText(/Se registran automáticamente al atender una cita/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Registrar actividad' })).not.toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
@@ -36,18 +40,12 @@ describe('ActivitiesPage', () => {
     expect(getActivityPage).toHaveBeenCalledTimes(1)
   })
 
-  it.each(['Registrar actividad', 'Editar actividad', 'Eliminar actividad'])('closes %s with a local exit transition and restores the trigger focus', async (title) => {
+  it.each(['Editar actividad', 'Eliminar actividad'])('closes %s with a local exit transition and restores the trigger focus', async (title) => {
     renderPage('doctora')
     await screen.findByText('Consulta registrada')
-    let trigger: HTMLElement
-    if (title === 'Registrar actividad') {
-      trigger = screen.getByRole('button', { name: 'Registrar actividad' })
-      fireEvent.click(trigger)
-    } else {
-      trigger = screen.getByRole('button', { name: 'Opciones de actividad para Paciente recibido' })
-      fireEvent.click(trigger)
-      fireEvent.click(screen.getByRole('menuitem', { name: title === 'Editar actividad' ? 'Editar' : 'Eliminar' }))
-    }
+    const trigger = screen.getByRole('button', { name: 'Opciones de actividad para Paciente recibido' })
+    fireEvent.click(trigger)
+    fireEvent.click(screen.getByRole('menuitem', { name: title === 'Editar actividad' ? 'Editar' : 'Eliminar' }))
     const dialog = screen.getByRole('dialog', { name: title })
     if (title === 'Eliminar actividad') expect(within(dialog).getByRole('button', { name: 'Cancelar' })).toHaveFocus()
     else expect(within(dialog).getByLabelText('Código de paciente')).toHaveFocus()
@@ -138,43 +136,25 @@ describe('ActivitiesPage', () => {
     expect(last).toHaveFocus()
   })
 
-  it('uses a real patient lookup and refreshes list and total after creating', async () => {
-    vi.mocked(createActivity).mockResolvedValue('Actividad registrada correctamente.')
+  it('uses a real patient lookup and refreshes list and total after editing', async () => {
+    vi.mocked(updateActivity).mockResolvedValue('Actividad actualizada correctamente.')
     renderPage('doctora')
     await screen.findByText('Consulta registrada')
-    fireEvent.click(screen.getByRole('button', { name: 'Registrar actividad' }))
-    const dialog = screen.getByRole('dialog', { name: 'Registrar actividad' })
+    const dialog = openEditor()
     expect(within(dialog).getByLabelText('Código de paciente')).toHaveFocus()
-    const today = new Date()
-    expect(within(dialog).getByLabelText('Fecha')).toHaveValue(`${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`)
+    // Cambiar el código descarta la confirmación anterior; hay que volver a buscar.
+    fireEvent.change(within(dialog).getByLabelText('Código de paciente'), { target: { value: '00' } })
     fireEvent.change(within(dialog).getByLabelText('Código de paciente'), { target: { value: '001' } })
+    expect(within(dialog).queryByText('Paciente confirmado')).not.toBeInTheDocument()
     fireEvent.click(within(dialog).getByRole('button', { name: 'Buscar paciente' }))
-    expect(await within(dialog).findByText('Paciente recibido')).toBeInTheDocument()
-    expect(within(dialog).getByText('Paciente confirmado')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Paciente confirmado')).toBeInTheDocument()
     expect(within(dialog).getByText('Código: 001')).toBeInTheDocument()
-    fireEvent.change(within(dialog).getByLabelText('Fecha'), { target: { value: '2026-10-05' } })
     fireEvent.change(within(dialog).getByLabelText('Actividad'), { target: { value: 'Consulta' } })
     fireEvent.change(within(dialog).getByLabelText('Precio (USD)'), { target: { value: '25' } })
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Registrar actividad' }))
-    await waitFor(() => expect(createActivity).toHaveBeenCalledWith({ codigo_paciente: '001', fecha: '2026-10-05', actividad: 'Consulta', precio: 25 }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }))
+    await waitFor(() => expect(updateActivity).toHaveBeenCalledWith('activity-id', { codigo_paciente: '001', fecha: '2026-10-05', actividad: 'Consulta', precio: 25 }))
     await waitFor(() => expect(getActivityPage).toHaveBeenCalledTimes(2))
     expect(getActivityTotal).toHaveBeenCalledTimes(2)
-  })
-
-  it('requires a confirmed patient before creating an activity', async () => {
-    renderPage('doctora')
-    await screen.findByText('Consulta registrada')
-    fireEvent.click(screen.getByRole('button', { name: 'Registrar actividad' }))
-    const dialog = screen.getByRole('dialog', { name: 'Registrar actividad' })
-    fireEvent.change(within(dialog).getByLabelText('Código de paciente'), { target: { value: '001' } })
-    fireEvent.change(within(dialog).getByLabelText('Actividad'), { target: { value: 'Control' } })
-    fireEvent.change(within(dialog).getByLabelText('Precio (USD)'), { target: { value: '5.00' } })
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Registrar actividad' }))
-    expect(within(dialog).getByRole('alert')).toHaveTextContent('Confirma el paciente con Buscar paciente')
-    expect(createActivity).not.toHaveBeenCalled()
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Buscar paciente' }))
-    await within(dialog).findByText('Paciente confirmado')
-    expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('requires a new lookup after changing the patient code in edit', async () => {
@@ -192,32 +172,29 @@ describe('ActivitiesPage', () => {
   })
 
   it.each(['5.00', '10.50', '125.75'])('keeps USD price %s visible and submits its exact amount', async (amount) => {
-    vi.mocked(createActivity).mockResolvedValue('Actividad registrada correctamente.')
+    vi.mocked(updateActivity).mockResolvedValue('Actividad actualizada correctamente.')
     renderPage('doctora')
     await screen.findByText('Consulta registrada')
-    fireEvent.click(screen.getByRole('button', { name: 'Registrar actividad' }))
-    const dialog = screen.getByRole('dialog', { name: 'Registrar actividad' })
-    fireEvent.change(within(dialog).getByLabelText('Código de paciente'), { target: { value: '001' } })
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Buscar paciente' }))
-    await within(dialog).findByText('Paciente confirmado')
+    const dialog = openEditor()
+    expect(within(dialog).getByText('Paciente confirmado')).toBeInTheDocument()
     fireEvent.change(within(dialog).getByLabelText('Actividad'), { target: { value: 'Control' } })
     const price = within(dialog).getByLabelText('Precio (USD)')
     fireEvent.change(price, { target: { value: amount } })
     expect(price).toHaveValue(Number(amount))
     expect(price).toHaveAttribute('style', 'padding-left: 2.5rem;')
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Registrar actividad' }))
-    await waitFor(() => expect(createActivity).toHaveBeenCalledWith(expect.objectContaining({ precio: Number(amount) })))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }))
+    await waitFor(() => expect(updateActivity).toHaveBeenCalledWith('activity-id', expect.objectContaining({ precio: Number(amount) })))
   })
 
   it('shows a 404 patient lookup without sending a mutation', async () => {
     vi.mocked(lookupPatientByCode).mockRejectedValue({ isAxiosError: true, response: { status: 404, data: { message: 'Paciente no encontrado.' } } })
     renderPage('doctora')
     await screen.findByText('Consulta registrada')
-    fireEvent.click(screen.getByRole('button', { name: 'Registrar actividad' }))
-    fireEvent.change(screen.getByLabelText('Código de paciente'), { target: { value: '999' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Buscar paciente' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Paciente no encontrado.')
-    expect(createActivity).not.toHaveBeenCalled()
+    const dialog = openEditor()
+    fireEvent.change(within(dialog).getByLabelText('Código de paciente'), { target: { value: '999' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Buscar paciente' }))
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Paciente no encontrado.')
+    expect(updateActivity).not.toHaveBeenCalled()
   })
 
   it('ignores a lookup result after the patient code changes', async () => {
@@ -225,9 +202,9 @@ describe('ActivitiesPage', () => {
     vi.mocked(lookupPatientByCode).mockReturnValue(new Promise((resolve) => { finishLookup = resolve }))
     renderPage('doctora')
     await screen.findByText('Consulta registrada')
-    fireEvent.click(screen.getByRole('button', { name: 'Registrar actividad' }))
-    const code = screen.getByLabelText('Código de paciente')
-    fireEvent.change(code, { target: { value: '001' } })
+    const dialog = openEditor()
+    const code = within(dialog).getByLabelText('Código de paciente')
+    fireEvent.change(code, { target: { value: '003' } })
     fireEvent.click(screen.getByRole('button', { name: 'Buscar paciente' }))
     fireEvent.change(code, { target: { value: '002' } })
     finishLookup(record.paciente)
@@ -243,11 +220,10 @@ describe('ActivitiesPage', () => {
       .mockReturnValueOnce(new Promise((resolve) => { resolveSecond = resolve }))
     renderPage('doctora')
     await screen.findByText('Consulta registrada')
-    fireEvent.click(screen.getByRole('button', { name: 'Registrar actividad' }))
-    const dialog = screen.getByRole('dialog')
+    const dialog = openEditor()
     const code = within(dialog).getByLabelText('Código de paciente')
     const search = within(dialog).getByRole('button', { name: 'Buscar paciente' })
-    fireEvent.change(code, { target: { value: '001' } })
+    fireEvent.change(code, { target: { value: '003' } })
     fireEvent.click(search)
     fireEvent.change(code, { target: { value: '002' } })
     fireEvent.click(search)
@@ -255,7 +231,7 @@ describe('ActivitiesPage', () => {
     resolveFirst(record.paciente)
     await waitFor(() => expect(within(dialog).queryByText('Paciente recibido')).not.toBeInTheDocument())
     expect(search).toBeDisabled()
-    expect(within(dialog).getByRole('button', { name: 'Registrar actividad' })).toBeDisabled()
+    expect(within(dialog).getByRole('button', { name: 'Guardar cambios' })).toBeDisabled()
     resolveSecond({ codigo_paciente: '002', nombres: 'Paciente nuevo' })
     expect(await within(dialog).findByText('Paciente nuevo')).toBeInTheDocument()
     expect(search).toBeEnabled()
@@ -269,11 +245,10 @@ describe('ActivitiesPage', () => {
       .mockReturnValueOnce(new Promise((resolve) => { resolveSecond = resolve }))
     renderPage('doctora')
     await screen.findByText('Consulta registrada')
-    fireEvent.click(screen.getByRole('button', { name: 'Registrar actividad' }))
-    const dialog = screen.getByRole('dialog')
+    const dialog = openEditor()
     const code = within(dialog).getByLabelText('Código de paciente')
     const search = within(dialog).getByRole('button', { name: 'Buscar paciente' })
-    fireEvent.change(code, { target: { value: '001' } })
+    fireEvent.change(code, { target: { value: '003' } })
     fireEvent.click(search)
     fireEvent.change(code, { target: { value: '002' } })
     fireEvent.click(search)
@@ -383,15 +358,12 @@ describe('ActivitiesPage', () => {
   ])('rejects invalid USD price %s before sending it to Laravel', async (price, message) => {
     renderPage('doctora')
     await screen.findByText('Consulta registrada')
-    fireEvent.click(screen.getByRole('button', { name: 'Registrar actividad' }))
-    const dialog = screen.getByRole('dialog', { name: 'Registrar actividad' })
-    fireEvent.change(within(dialog).getByLabelText('Código de paciente'), { target: { value: '001' } })
-    fireEvent.change(within(dialog).getByLabelText('Fecha'), { target: { value: '2026-10-05' } })
+    const dialog = openEditor()
     fireEvent.change(within(dialog).getByLabelText('Actividad'), { target: { value: 'Consulta' } })
     fireEvent.change(within(dialog).getByLabelText('Precio (USD)'), { target: { value: price } })
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Registrar actividad' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }))
     expect(within(dialog).getByRole('alert')).toHaveTextContent(message)
-    expect(createActivity).not.toHaveBeenCalled()
+    expect(updateActivity).not.toHaveBeenCalled()
   })
 
   it.each([

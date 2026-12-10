@@ -1,5 +1,5 @@
 import { isAxiosError } from 'axios'
-import { CalendarDays, CalendarPlus, CalendarRange, ClipboardPlus, CornerDownLeft, ReceiptText, Search, UserPlus, UserRound, type LucideIcon } from 'lucide-react'
+import { CalendarDays, CalendarPlus, CalendarRange, CornerDownLeft, ReceiptText, Search, UserPlus, UserRound, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ComponentType, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AccessibleDialog } from '../../components/ui/AccessibleDialog'
@@ -32,7 +32,6 @@ function quickActions(role: UserRole | undefined, go: (to: string, action?: stri
     commands.push({ id: 'action-agenda-semana', group: 'Acciones rápidas', label: 'Agenda de esta semana', hint: 'Vista semanal por horas', icon: CalendarRange, keywords: 'semana semanal horario', run: () => openAgenda('week') })
   }
   if (canAccessArea(role, 'pacientes')) commands.push({ id: 'action-registrar-paciente', group: 'Acciones rápidas', label: 'Registrar paciente', hint: 'Abre el formulario de Pacientes', icon: UserPlus, keywords: 'nuevo paciente crear alta', run: () => go('/pacientes', 'registrar-paciente') })
-  if (role === 'doctora' && canAccessArea(role, 'actividades')) commands.push({ id: 'action-registrar-actividad', group: 'Acciones rápidas', label: 'Registrar actividad', hint: 'Abre el formulario de Actividades', icon: ClipboardPlus, keywords: 'nueva actividad procedimiento cobro', run: () => go('/actividades', 'registrar-actividad') })
   if (canAccessArea(role, 'caja')) commands.push({ id: 'action-registrar-egreso', group: 'Acciones rápidas', label: 'Registrar egreso', hint: 'Abre el formulario de Caja', icon: ReceiptText, keywords: 'gasto egreso caja', run: () => go('/caja', 'registrar-egreso') })
   return commands
 }
