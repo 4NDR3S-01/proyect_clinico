@@ -98,7 +98,8 @@ const agendaPatientSchema = z.union([
   z.object({ id: z.null(), codigo_paciente: z.null(), cedula: z.null(), nombre_reserva: z.string(), registrado: z.literal(false) }),
 ])
 export type AgendaPatient = { id: string | null; codigo_paciente: string | null; nombres?: string; nombre_reserva?: string; registrado?: boolean; [key: string]: unknown }
-export async function searchAgendaPatients(params: { buscar?: string } = {}, signal?: AbortSignal): Promise<{ data: AgendaPatient[]; [key: string]: unknown }> {
+// tipo: 'paciente' (solo registrados) o 'reserva' (solo nombres sin registro). Sin tipo, el backend devuelve ambos.
+export async function searchAgendaPatients(params: { buscar?: string; tipo?: 'paciente' | 'reserva' } = {}, signal?: AbortSignal): Promise<{ data: AgendaPatient[]; [key: string]: unknown }> {
   requireApiBaseUrl()
   const { data } = await apiClient.get<unknown>('/pacientes', { params: { agenda: 1, ...params }, ...(signal ? { signal } : {}) })
   return z.object({ data: z.array(agendaPatientSchema) }).parse(data)

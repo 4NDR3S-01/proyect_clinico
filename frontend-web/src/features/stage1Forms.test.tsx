@@ -53,6 +53,17 @@ describe('A11Y-03 · opciones del combobox de pacientes', () => {
     const first = await within(listbox).findByRole('option', { name: 'Lucía Ficticia Mora Código: 001' })
     expect(first).toHaveTextContent('Lucía Ficticia Mora')
     expect(first).toHaveTextContent('Código: 001')
-    expect(within(listbox).getByRole('option', { name: 'Reserva Ficticia Reserva' })).toBeInTheDocument()
+  })
+
+  it('en reservas cada opción muestra solo nombres y apellidos', async () => {
+    vi.mocked(searchAgendaPatients).mockResolvedValue({ data: [
+      { id: null, codigo_paciente: null, cedula: null, nombre_reserva: 'Reserva Ficticia', registrado: false },
+    ] })
+    render(<AgendaPatientSearch disabled={false} kind="reserva" onSelect={() => {}} selected={null}/>)
+    fireEvent.change(screen.getByRole('combobox', { name: 'Nombres y apellidos' }), { target: { value: 'Fic' } })
+
+    const listbox = await screen.findByRole('listbox')
+    expect(await within(listbox).findByRole('option', { name: 'Reserva Ficticia' })).toHaveTextContent(/^Reserva Ficticia$/)
+    expect(vi.mocked(searchAgendaPatients).mock.calls.at(-1)?.[0]).toEqual({ tipo: 'reserva', buscar: 'Fic' })
   })
 })
