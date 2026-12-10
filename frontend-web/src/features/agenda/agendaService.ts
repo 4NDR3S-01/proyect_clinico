@@ -48,6 +48,23 @@ export async function getAgendaMonth(mes: number, anio: number, signal?: AbortSi
   return listSchema.parse(data).data
 }
 
+// Pantalla de citas médicas: listado paginado por el servidor (20 por página), ordenado por horario.
+// 'por_atender' = programadas; las completadas y canceladas no se borran, se consultan en su propia vista.
+export type MedicalView = 'por_atender' | 'completada' | 'cancelada'
+export type MedicalAppointmentsParams = { vista: MedicalView; mes: number; anio: number; fecha?: string; buscar?: string; page?: number }
+const medicalAppointmentsSchema = z.object({
+  data: z.array(agendaEntrySchema),
+  current_page: z.number(), last_page: z.number(), per_page: z.number(), total: z.number(),
+  conteos: z.object({ por_atender: z.number(), completada: z.number(), cancelada: z.number() }),
+  dias: z.array(z.string()),
+})
+export type MedicalAppointmentsResult = z.infer<typeof medicalAppointmentsSchema>
+export async function getMedicalAppointments(params: MedicalAppointmentsParams, signal?: AbortSignal): Promise<MedicalAppointmentsResult> {
+  requireApiBaseUrl()
+  const { data } = await apiClient.get<unknown>('/agenda/citas-medicas', { params, ...(signal ? { signal } : {}) })
+  return medicalAppointmentsSchema.parse(data)
+}
+
 export async function getPendingRequests(signal?: AbortSignal): Promise<AgendaEntry[]> {
   requireApiBaseUrl()
   const { data } = await apiClient.get<unknown>('/agenda', { params: { estado: 'pendiente' }, ...(signal ? { signal } : {}) })
