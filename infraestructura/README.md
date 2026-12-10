@@ -204,15 +204,15 @@ El instalador instala NGINX, genera la configuración desde las plantillas y la 
 
 ## 6. App móvil
 
-1. Instala **Tailscale** en el celular e inicia sesión en la misma red.
-2. En `frontend\.env`: `EXPO_PUBLIC_API_URL=http://100.102.99.114/api`.
+1. Instala **Tailscale** en el celular e inicia sesión en la misma red. Comprueba que el navegador del celular abre `http://100.102.99.114/api/health`.
+2. Copia `frontend\.env.example` a `frontend\.env.local` y deja activa `EXPO_PUBLIC_API_URL=http://100.102.99.114/api` (en el aula: `http://192.168.1.10/api`).
 3. Ejecuta:
    ```bash
    cd frontend
-   npm ci
+   npm ci --legacy-peer-deps
    npx expo start
    ```
-   Abre la app con **Expo Go**. Si el celular no está en el mismo Wi-Fi que el computador: `npx expo start --tunnel`.
+   Abre la app con **Expo Go**. Si el celular no está en el mismo Wi-Fi que el computador: `npx expo start --tunnel`. Si Expo Go dice `Failed to download remote update`, el firewall de Windows está bloqueando el puerto 8081: ver "Si el celular no se conecta" en `frontend/README.md` (incluye la conexión por cable USB).
 4. El paciente crea su cuenta con la misma cédula con la que la doctora lo registró en la web. Así su cuenta queda unida a su expediente.
 
 ---
