@@ -90,10 +90,9 @@ class EsquemasTrazabilidadTest extends TestCase
         $this->assertSame('Ana', json_decode($cambio->datos_anteriores, true)['nombres']);
         $this->assertSame('Ana María', json_decode($cambio->datos_nuevos, true)['nombres']);
 
+        // El historial se guarda solo como trazabilidad interna: ya no se expone por la API.
         $this->getJson("/api/configuracion/cambios?tabla=pacientes&registro_id={$paciente->id}")
-            ->assertOk()
-            ->assertJsonPath('cambios.0.usuario', 'Doctora')
-            ->assertJsonPath('cambios.0.campos_modificados', ['nombres']);
+            ->assertNotFound();
     }
 
     public function test_history_never_stores_passwords_and_skips_touch_only_updates(): void

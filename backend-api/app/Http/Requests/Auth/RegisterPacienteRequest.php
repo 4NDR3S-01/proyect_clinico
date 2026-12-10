@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Support\DatosPersona;
 use Illuminate\Foundation\Http\FormRequest;
 
 class RegisterPacienteRequest extends FormRequest
@@ -11,18 +12,28 @@ class RegisterPacienteRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        // "juan  MERO" se guarda como "Juan Mero"; cédula y teléfono sin espacios a los lados.
+        foreach (['nombres' => 'formatearNombre', 'cedula' => 'recortar', 'telefono' => 'recortar'] as $campo => $formato) {
+            if ($this->has($campo)) {
+                $this->merge([$campo => DatosPersona::$formato($this->input($campo))]);
+            }
+        }
+    }
+
     public function rules(): array
     {
         return [
-            'nombres' => ['required', 'string', 'max:255'],
-            'cedula' => ['required', 'string', 'max:20'],
+            'nombres' => ['required', ...DatosPersona::reglasNombre()],
+            'cedula' => ['required', 'digits:10'],
             'email' => [
                 'required',
                 'email',
                 'max:255',
                 'unique:users,email',
             ],
-            'telefono' => ['required', 'string', 'max:20'],
+            'telefono' => ['required', 'digits:10'],
             'direccion' => ['required', 'string', 'max:255'],
             'fecha_nacimiento' => [
                 'required',
@@ -54,6 +65,8 @@ class RegisterPacienteRequest extends FormRequest
             'password.required' => 'La contraseña es obligatoria.',
             'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
             'password.confirmed' => 'Las contraseñas no coinciden.',
+            ...DatosPersona::mensajesNombre('nombres', 'Los nombres deben'),
+            ...DatosPersona::mensajesDocumento(),
         ];
     }
 }

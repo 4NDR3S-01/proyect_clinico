@@ -7,6 +7,7 @@ use App\Services\AgendaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use App\Rules\HorarioDeAtencion;
+use App\Support\DatosPersona;
 
 class AgendaController extends Controller
 {
@@ -42,6 +43,44 @@ class AgendaController extends Controller
         return response()->json([
             'data' => $registros,
         ]);
+    }
+
+    /**
+     * Citas médicas paginadas (20 por página) por vista: por atender,
+     * completadas o canceladas, con sus contadores.
+     */
+    public function citasMedicas(Request $request): JsonResponse
+    {
+        $filtros = $request->validate([
+            'vista' => ['nullable', 'in:por_atender,completada,cancelada'],
+            'mes' => ['nullable', 'integer', 'between:1,12', 'required_with:anio'],
+            'anio' => ['nullable', 'integer', 'between:2000,2100', 'required_with:mes'],
+            'fecha' => ['nullable', 'date_format:Y-m-d'],
+            'buscar' => ['nullable', 'string', 'max:255'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ], [
+            'vista.in' => 'La vista debe ser por_atender, completada o cancelada.',
+            'mes.integer' => 'El mes debe ser un número entre 1 y 12.',
+            'mes.between' => 'El mes debe ser un número entre 1 y 12.',
+            'mes.required_with' => 'Indica el mes junto con el año.',
+            'anio.integer' => 'El año no es válido.',
+            'anio.between' => 'El año no es válido.',
+            'anio.required_with' => 'Indica el año junto con el mes.',
+            'fecha.date_format' => 'La fecha debe tener el formato AAAA-MM-DD.',
+        ]);
+
+        $resultado = $this->agendaService->listarCitasMedicas(
+            $filtros,
+            $request->user()
+        );
+
+        return response()->json(array_merge(
+            $resultado['paginado']->toArray(),
+            [
+                'conteos' => $resultado['conteos'],
+                'dias' => $resultado['dias'],
+            ]
+        ));
     }
 
     public function show(Request $request, string $id): JsonResponse
@@ -106,6 +145,11 @@ class AgendaController extends Controller
     public function crearCitaMedica(
         Request $request
     ): JsonResponse {
+        // Reserva sin registro: el nombre se guarda como "Juan Mero".
+        if ($request->has('nombre_reserva')) {
+            $request->merge(['nombre_reserva' => DatosPersona::formatearNombre($request->input('nombre_reserva'))]);
+        }
+
         $datos = $request->validate([
             'codigo_paciente' => [
                 'nullable',
@@ -116,8 +160,7 @@ class AgendaController extends Controller
             ],
             'nombre_reserva' => [
                 'nullable',
-                'string',
-                'max:255',
+                ...DatosPersona::reglasNombre(),
                 'required_without:codigo_paciente',
                 'prohibits:codigo_paciente',
             ],
@@ -144,7 +187,7 @@ class AgendaController extends Controller
                 'uuid',
                 'exists:servicios_consultorio,id',
             ],
-        ]);
+        ], DatosPersona::mensajesNombre('nombre_reserva', 'El nombre de la reserva debe'));
 
         $resultado = $this
             ->agendaService

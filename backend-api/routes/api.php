@@ -358,6 +358,9 @@ Route::prefix('agenda')->group(function () {
 
         Route::get('/', [AgendaController::class, 'index']);
 
+        // Pantalla de citas médicas: paginado por vista (antes de /{id})
+        Route::get('/citas-medicas', [AgendaController::class, 'citasMedicas']);
+
         Route::post('/cita-medica', [AgendaController::class, 'crearCitaMedica']);
 
         Route::put('/solicitud/{id}/programar', [AgendaController::class, 'programarSolicitud']);
@@ -421,9 +424,6 @@ Route::middleware('auth:sanctum', 'role:doctora')->prefix('configuracion')->grou
     Route::delete('/acciones/{id}', [AuditoriaController::class, 'ocultarAccion']);
 
     Route::get('/sesiones', [AuditoriaController::class, 'sesiones']);
-
-    // Historial de cambios con valor anterior y nuevo (trazabilidad)
-    Route::get('/cambios', [AuditoriaController::class, 'cambios']);
 
 });
 

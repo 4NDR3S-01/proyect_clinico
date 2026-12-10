@@ -43,18 +43,18 @@ class UpdatePacienteTest extends TestCase
             Sanctum::actingAs(User::factory()->create(['role' => $role]));
 
             $this->putJson('/api/pacientes/'.$paciente->id, [
-                'nombres' => 'Actualizado por '.$role,
+                'nombres' => '  actualizado   POR '.$role,
                 'cedula' => $paciente->cedula,
                 'telefono' => null,
                 'codigo_paciente' => '999',
             ])->assertOk()
-                ->assertJsonPath('data.nombres', 'Actualizado por '.$role)
+                ->assertJsonPath('data.nombres', 'Actualizado Por '.ucfirst($role))
                 ->assertJsonPath('data.codigo_paciente', '001')
                 ->assertJsonPath('data.telefono', null);
 
             $this->assertDatabaseHas('pacientes', [
                 'id' => $paciente->id,
-                'nombres' => 'Actualizado por '.$role,
+                'nombres' => 'Actualizado Por '.ucfirst($role),
                 'cedula' => $paciente->cedula,
                 'direccion' => 'Dirección original',
                 'telefono' => null,
