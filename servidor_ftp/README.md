@@ -2,7 +2,7 @@
 
 Responsable: **andriwgamesyt** (Windows), IP Tailscale `100.127.65.82`.
 
-Es un servidor FTP con `pyftpdlib`. El backend guarda aquí las fotos de perfil, las radiografías y los documentos clínicos. Solo acepta conexiones del backend (`100.92.238.94`).
+Es un servidor FTP con `pyftpdlib`. El backend guarda aquí las fotos de perfil, las radiografías y los documentos clínicos. Solo acepta conexiones del backend (`100.80.244.47`).
 
 ## Instalación (Windows)
 

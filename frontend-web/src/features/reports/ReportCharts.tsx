@@ -80,11 +80,12 @@ export function HorizontalBars({ items, format, label }: { items: { name: string
 }
 
 /** Un todo dividido en partes (citas por estado): barra segmentada + leyenda con recuento y porcentaje. */
-export function SegmentedShare({ parts, label }: { parts: { name: string; value: number }[]; label: string }) {
+export function SegmentedShare({ parts, label }: { parts: { name: string; value: number; color?: string }[]; label: string }) {
+  const colorOf = (index: number) => parts[index].color ?? CATEGORY_COLORS[index % CATEGORY_COLORS.length]
   const total = parts.reduce((sum, part) => sum + part.value, 0)
   const percent = (value: number) => (total > 0 ? Math.round((value / total) * 1000) / 10 : 0)
   return <div className="report-share">
-    {total > 0 ? <div aria-hidden="true" className="report-share-bar">{parts.map((part, index) => part.value > 0 ? <span key={part.name} style={{ background: CATEGORY_COLORS[index % CATEGORY_COLORS.length], flexGrow: part.value }} title={`${part.name}: ${part.value}`}/> : null)}</div> : <div aria-hidden="true" className="report-share-bar is-empty"/>}
-    <dl aria-label={label} className="report-share-legend">{parts.map((part, index) => <div key={part.name}><dt><i aria-hidden="true" style={{ background: CATEGORY_COLORS[index % CATEGORY_COLORS.length] }}/>{part.name}</dt><dd><b>{part.value}</b><span>{percent(part.value).toLocaleString('es-EC')} %</span></dd></div>)}</dl>
+    {total > 0 ? <div aria-hidden="true" className="report-share-bar">{parts.map((part, index) => part.value > 0 ? <span key={part.name} style={{ background: colorOf(index), flexGrow: part.value }} title={`${part.name}: ${part.value}`}/> : null)}</div> : <div aria-hidden="true" className="report-share-bar is-empty"/>}
+    <dl aria-label={label} className="report-share-legend">{parts.map((part, index) => <div key={part.name}><dt><i aria-hidden="true" style={{ background: colorOf(index) }}/>{part.name}</dt><dd><b>{part.value}</b><span>{percent(part.value).toLocaleString('es-EC')} %</span></dd></div>)}</dl>
   </div>
 }

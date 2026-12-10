@@ -1,15 +1,15 @@
-.public-home { --public-ink: #102b3d; --public-deep: #062b3a; --public-teal: #087f82; --public-mint: #b9efdf; --public-ease: cubic-bezier(.22, 1, .36, 1); color: var(--public-ink); background: #f7faf9; overflow: clip; }
+.public-home { --public-ink: #152c2d; --public-deep: #0f2c2c; --public-teal: #087f82; --public-mint: #b9efdf; --public-ease: cubic-bezier(.22, 1, .36, 1); color: var(--public-ink); background: #f7faf9; overflow: clip; }
 .public-home * { box-sizing: border-box; }
 /* Doble anillo (oscuro + halo blanco): visible tanto en secciones claras como oscuras (WCAG 2.4.7). */
 .public-home :is(a, button):focus-visible { outline: 3px solid #04585b; outline-offset: 4px; box-shadow: 0 0 0 6px #fff; }
 .public-home a { text-decoration: none; }
 .public-container { width: min(100% - 80px, 1320px); margin-inline: auto; }
-.public-skip-link { position: fixed; z-index: 100; top: -80px; left: 20px; padding: 12px 18px; color: #062b3a; background: white; border-radius: 8px; }
+.public-skip-link { position: fixed; z-index: 100; top: -80px; left: 20px; padding: 12px 18px; color: #0f2c2c; background: white; border-radius: 8px; }
 .public-skip-link:focus { top: 16px; }
 
 /* ---------- Barra superior ---------- */
-.public-header { position: sticky; z-index: 50; top: 0; height: 88px; background: rgb(250 253 252 / 95%); border-bottom: 1px solid rgb(13 66 78 / 8%); box-shadow: 0 8px 35px rgb(9 45 59 / 4%); backdrop-filter: blur(18px); transition: background-color .3s ease, box-shadow .3s ease; animation: public-header-in .7s var(--public-ease) both; }
-.public-header.is-scrolled { background: rgb(250 253 252 / 98%); box-shadow: 0 12px 32px rgb(9 45 59 / 11%); }
+.public-header { position: sticky; z-index: 50; top: 0; height: 88px; background: rgb(250 253 252 / 95%); border-bottom: 1px solid rgb(13 66 78 / 8%); box-shadow: 0 8px 35px rgb(18 46 46 / 4%); backdrop-filter: blur(18px); transition: background-color .3s ease, box-shadow .3s ease; animation: public-header-in .7s var(--public-ease) both; }
+.public-header.is-scrolled { background: rgb(250 253 252 / 98%); box-shadow: 0 12px 32px rgb(18 46 46 / 11%); }
 .public-header-inner { display: flex; align-items: center; justify-content: space-between; gap: 36px; width: min(100% - 80px, 1320px); height: 100%; margin: auto; }
 .public-brand-link { display: inline-flex; min-width: 0; flex: none; color: var(--public-deep); }
 .public-brand { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
@@ -17,9 +17,9 @@
 .public-brand-symbol svg { width: 33px; height: 38px; }
 .public-brand-copy { display: grid; gap: 1px; }
 .public-brand-copy strong { font-size: 17px; font-weight: 800; letter-spacing: -.045em; white-space: nowrap; }
-.public-brand-copy small { color: #5f737d; font-size: 10px; font-weight: 650; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; }
+.public-brand-copy small { color: #5d7475; font-size: 10px; font-weight: 650; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; }
 .public-navigation { display: flex; align-items: center; gap: clamp(18px, 2vw, 34px); }
-.public-navigation > a { position: relative; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; color: #355463; font-size: 13px; font-weight: 650; white-space: nowrap; transition: color .2s ease; }
+.public-navigation > a { position: relative; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; color: #335656; font-size: 13px; font-weight: 650; white-space: nowrap; transition: color .2s ease; }
 .public-navigation > a:not(.public-nav-login)::after { content: ''; position: absolute; right: 0; bottom: 5px; left: 0; height: 2px; background: #11a3a7; border-radius: 2px; transform: scaleX(0); transform-origin: left; transition: transform .2s ease; }
 .public-navigation > a:not(.public-nav-login):hover::after, .public-navigation > a:not(.public-nav-login):focus-visible::after { transform: scaleX(1); }
 .public-navigation > a:hover { color: #087f82; }
@@ -34,11 +34,11 @@
 .public-button-contact.public-sheen::after { background: linear-gradient(110deg, transparent 35%, rgb(16 165 150 / 20%) 50%, transparent 65%); }
 
 /* ---------- Portada ---------- */
-.public-hero { position: relative; isolation: isolate; display: flex; align-items: center; min-height: min(700px, calc(100svh - 88px)); overflow: hidden; color: white; background: #07374b; }
+.public-hero { position: relative; isolation: isolate; display: flex; align-items: center; min-height: min(700px, calc(100svh - 88px)); overflow: hidden; color: white; background: #133839; }
 .public-hero-image, .public-hero-shade { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; }
 /* La foto es más alta que la portada para que el parallax nunca deje un hueco. */
 .public-hero-image { top: -10%; bottom: auto; height: 120%; object-fit: cover; object-position: center 47%; translate: 0 var(--hero-shift, 0px); animation: public-hero-zoom 1.8s var(--public-ease) both; will-change: translate; }
-.public-hero-shade { z-index: -1; background: linear-gradient(90deg, rgb(2 32 48 / 97%) 0%, rgb(3 43 57 / 91%) 29%, rgb(3 48 61 / 54%) 52%, rgb(4 36 49 / 7%) 76%), linear-gradient(0deg, rgb(2 29 42 / 22%), transparent 40%); }
+.public-hero-shade { z-index: -1; background: linear-gradient(90deg, rgb(10 33 33 / 97%) 0%, rgb(13 44 44 / 91%) 29%, rgb(3 48 61 / 54%) 52%, rgb(12 37 37 / 7%) 76%), linear-gradient(0deg, rgb(9 30 30 / 22%), transparent 40%); }
 .public-hero-content { position: relative; padding-block: 84px 120px; }
 .public-hero-step { animation: public-rise .8s var(--public-ease) var(--reveal-delay, 0ms) both; }
 .public-eyebrow { display: inline-flex; align-items: center; gap: 11px; color: #047d81; font-size: 11px; font-weight: 800; letter-spacing: .2em; line-height: 1.5; text-transform: uppercase; }
@@ -60,7 +60,7 @@
 /* ---------- Franja de 3 tarjetas ---------- */
 .public-trust-wrap { position: relative; z-index: 2; margin-top: -49px; }
 .public-trust-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 22px 25px; background: #fff; border: 1px solid #e0ebeb; border-radius: 19px; box-shadow: 0 22px 55px rgb(15 66 76 / 11%); animation: public-rise .8s var(--public-ease) .75s both; }
-.public-trust-strip > div { display: flex; align-items: center; gap: 16px; padding-inline: clamp(14px, 2vw, 28px); color: #244a58; font-size: 14px; font-weight: 680; line-height: 1.4; }
+.public-trust-strip > div { display: flex; align-items: center; gap: 16px; padding-inline: clamp(14px, 2vw, 28px); color: #244b4c; font-size: 14px; font-weight: 680; line-height: 1.4; }
 .public-trust-strip > div + div { border-left: 1px solid #e5eeee; }
 .public-trust-strip svg { width: 29px; height: 29px; flex: none; color: #079e9c; stroke-width: 1.6; transition: transform .35s var(--public-ease); animation: public-pop .55s var(--public-ease) both; }
 .public-trust-strip > div:nth-child(1) svg { animation-delay: 1.05s; }
@@ -91,12 +91,12 @@
 .has-motion .public-clinic-photo-wrap .public-photo-accent { transition: opacity .7s var(--public-ease) .5s, translate .7s var(--public-ease) .5s; }
 .has-motion .public-clinic-photo-wrap:not(.is-visible) .public-photo-accent { opacity: 0; translate: -34px -34px; }
 .public-clinic-copy h2, .public-patient-heading h2 { max-width: 650px; margin: 20px 0 23px; font-size: clamp(36px, 3.4vw, 55px); font-weight: 780; letter-spacing: -.06em; line-height: 1.12; text-wrap: balance; }
-.public-clinic-copy p, .public-patient-heading p { max-width: 560px; color: #5d737f; font-size: 17px; line-height: 1.85; }
+.public-clinic-copy p, .public-patient-heading p { max-width: 560px; color: #5a7575; font-size: 17px; line-height: 1.85; }
 .public-text-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 26px; padding-bottom: 5px; color: #087f82; border-bottom: 1px solid #087f82; font-size: 14px; font-weight: 780; transition: gap .2s ease, color .2s ease; }
 .public-text-link:hover { gap: 13px; color: #05565e; }
 
 /* ---------- Nuestra atención ---------- */
-.public-experience { position: relative; isolation: isolate; scroll-margin-top: 88px; overflow: hidden; color: #fff; background: radial-gradient(circle at 94% 10%, rgb(24 180 172 / 27%), transparent 32%), linear-gradient(115deg, #042b3b, #0a4050 68%, #0b5963); }
+.public-experience { position: relative; isolation: isolate; scroll-margin-top: 88px; overflow: hidden; color: #fff; background: radial-gradient(circle at 94% 10%, rgb(24 180 172 / 27%), transparent 32%), linear-gradient(115deg, #0e2c2c, #0a4050 68%, #0b5963); }
 .public-experience-inner { position: relative; z-index: 1; display: grid; grid-template-columns: 1.15fr .85fr; align-items: end; gap: 80px; padding-block: 100px; }
 .public-experience h2 { margin-top: 22px; font-size: clamp(37px, 4vw, 61px); font-weight: 780; letter-spacing: -.06em; line-height: 1.14; }
 .public-experience h2 em { display: inline-block; color: #9cebd8; font-style: normal; }
@@ -119,7 +119,7 @@
 .public-patient-list > div:hover .public-patient-icon { scale: 1.1; rotate: -6deg; background: #d3f1e8; box-shadow: 0 14px 26px rgb(7 143 147 / 20%); }
 .public-patient-icon svg { width: 26px; height: 26px; stroke-width: 1.7; }
 .public-patient-list h3 { font-size: 19px; font-weight: 750; letter-spacing: -.03em; }
-.public-patient-list p { margin-top: 5px; color: #5d737e; font-size: 14px; line-height: 1.5; }
+.public-patient-list p { margin-top: 5px; color: #5a7575; font-size: 14px; line-height: 1.5; }
 .public-patient-index { align-self: flex-start; margin-left: auto; color: #617477; font-size: 12px; font-weight: 750; transition: color .3s ease; }
 .public-patient-list > div:hover .public-patient-index { color: #087f82; }
 
@@ -132,7 +132,7 @@
 .public-button-contact:hover { color: #0c4851; background: #e7fcf7; }
 
 /* ---------- Footer ---------- */
-.public-footer { margin-top: 90px; color: #d3e6e8; background: #072d3d; }
+.public-footer { margin-top: 90px; color: #d3e6e8; background: #102e2e; }
 .public-footer-main { display: flex; justify-content: space-between; gap: 35px; padding-block: 64px 57px; }
 .public-footer .public-brand-copy strong { color: white; }
 .public-footer .public-brand-copy small { color: #94bec4; }
@@ -188,7 +188,7 @@
   .public-header { height: 72px; }
   .public-header-inner, .public-container { width: min(100% - 40px, 1320px); }
   .public-menu-toggle { display: grid; place-items: center; width: 44px; height: 44px; margin-left: auto; color: #0d4d5a; background: #eaf5f3; border: 0; border-radius: 12px; }
-  .public-navigation { position: absolute; top: 71px; right: 0; left: 0; display: none; flex-direction: column; align-items: stretch; gap: 2px; padding: 16px 20px 22px; background: #fff; border-bottom: 1px solid #e0eeee; box-shadow: 0 22px 40px rgb(9 45 59 / 12%); }
+  .public-navigation { position: absolute; top: 71px; right: 0; left: 0; display: none; flex-direction: column; align-items: stretch; gap: 2px; padding: 16px 20px 22px; background: #fff; border-bottom: 1px solid #e0eeee; box-shadow: 0 22px 40px rgb(18 46 46 / 12%); }
   .public-navigation.is-open { display: flex; animation: public-menu-in .28s var(--public-ease) both; }
   .public-navigation.is-open > a { animation: public-rise .35s var(--public-ease) both; }
   .public-navigation.is-open > a:nth-child(2) { animation-delay: 40ms; }
@@ -200,7 +200,7 @@
   .public-navigation > .public-nav-login { justify-content: center; width: auto; margin: 12px 0 0; font-size: 14px; }
   .public-hero { min-height: 680px; }
   .public-hero-image { object-position: 62% center; }
-  .public-hero-shade { background: linear-gradient(90deg, rgb(2 32 48 / 94%) 0%, rgb(3 42 53 / 75%) 53%, rgb(4 36 49 / 21%) 100%), linear-gradient(0deg, rgb(3 37 48 / 57%), transparent 65%); }
+  .public-hero-shade { background: linear-gradient(90deg, rgb(10 33 33 / 94%) 0%, rgb(3 42 53 / 75%) 53%, rgb(12 37 37 / 21%) 100%), linear-gradient(0deg, rgb(3 37 48 / 57%), transparent 65%); }
   .public-hero-content { padding-block: 80px 100px; }
   .public-hero-caption { right: 24px; bottom: 67px; }
   .public-trust-strip { padding: 18px 15px; }
@@ -220,7 +220,7 @@
   .public-brand-copy small { font-size: 8px; }
   .public-hero { align-items: end; min-height: 670px; }
   .public-hero-image { object-position: 85% center; }
-  .public-hero-shade { background: linear-gradient(0deg, rgb(2 32 45 / 96%) 0%, rgb(2 34 47 / 82%) 39%, rgb(2 32 45 / 18%) 82%), linear-gradient(90deg, rgb(2 32 45 / 24%), transparent); }
+  .public-hero-shade { background: linear-gradient(0deg, rgb(10 33 33 / 96%) 0%, rgb(10 35 35 / 82%) 39%, rgb(10 33 33 / 18%) 82%), linear-gradient(90deg, rgb(10 33 33 / 24%), transparent); }
   .public-hero-content { padding-block: 190px 95px; }
   .public-hero h1 { max-width: 480px; margin-top: 17px; font-size: clamp(42px, 10vw, 55px); }
   .public-hero-content > p { font-size: 15px; line-height: 1.6; }

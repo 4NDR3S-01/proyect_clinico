@@ -119,7 +119,7 @@ export function ReportsPage() {
 
   return <div className="admin-reveal reports-page max-w-[1390px] space-y-5">
     <header className="reports-header">
-      <div><p className="admin-kicker">Análisis del consultorio</p><h1 className="admin-page-title mt-1">Reportes</h1><p className="admin-body mt-1 text-sm sm:text-base">Indicadores calculados por el backend a partir de registros reales. Los paneles <strong>Histórico global</strong> acumulan todos los registros; el análisis anual usa el año seleccionado.</p></div>
+      <div><p className="admin-kicker">Análisis del consultorio</p><h1 className="admin-page-title mt-1">Reportes</h1><p className="admin-body mt-1 text-sm sm:text-base">Indicadores del consultorio calculados con los registros guardados. Los paneles <strong>Histórico global</strong> acumulan todos los registros; el análisis anual usa el año seleccionado.</p></div>
       <button className="admin-secondary report-print" onClick={() => { printPending.current = true; setFinancialVisible(true); setPrintTick((value) => value + 1) }} type="button"><Printer aria-hidden="true" size={16}/>Imprimir</button>
     </header>
 
@@ -174,7 +174,7 @@ export function ReportsPage() {
         <ReportState {...clinical}>{(data) => <>
           <dl className="report-stats report-stats-3"><Value label="Pacientes" value={String(data.total_pacientes)}/><Value label="Historiales clínicos" value={String(data.historiales_clinicos)}/><Value label="Actividades" value={String(data.total_actividades)}/></dl>
           <h3 className="report-subtitle">Citas médicas por estado</h3>
-          <SegmentedShare label="Citas médicas por estado" parts={[{ name: 'Pendientes', value: data.citas.pendientes }, { name: 'Programadas', value: data.citas.programadas }, { name: 'Completadas', value: data.citas.completadas }, { name: 'Canceladas', value: data.citas.canceladas }]}/>
+          <SegmentedShare label="Citas médicas por estado" parts={[{ name: 'Pendientes', value: data.citas.pendientes, color: 'var(--ds-slate-400)' }, { name: 'Programadas', value: data.citas.programadas, color: 'var(--ds-info-700)' }, { name: 'Completadas', value: data.citas.completadas, color: 'var(--ds-success-700)' }, { name: 'Canceladas', value: data.citas.canceladas, color: 'var(--ds-danger-600)' }]}/>
           <h3 className="report-subtitle">Actividades frecuentes</h3>
           {data.actividades_frecuentes.length ? <HorizontalBars format={(value) => `${value} ${value === 1 ? 'vez' : 'veces'}`} items={data.actividades_frecuentes.map((item) => ({ name: item.actividad, value: item.cantidad }))} label="Actividades frecuentes"/> : <p className="report-hint">No hay actividades registradas en este reporte.</p>}
         </>}</ReportState>

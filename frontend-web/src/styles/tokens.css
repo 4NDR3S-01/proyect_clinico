@@ -10,28 +10,29 @@
  *  - Cambiar un valor aquí afecta a toda la aplicación: verifica contraste (WCAG AA) antes.
  */
 :root {
-  /* ── Color: identidad azul clínica ─────────────────────────────── */
-  --ds-blue-50: #eaf4ff;
-  --ds-blue-100: #d6eaff;
-  --ds-blue-200: #b8d9ff;
-  --ds-blue-300: #80b5f1;
-  --ds-blue-500: #2789ff;
-  --ds-blue-600: #1269dd;
-  --ds-blue-700: #0b55b8;
-  --ds-blue-800: #084fae;
-  --ds-navy-900: #071c42;
-  --ds-navy-950: #0b234b;
+  /* ── Color: identidad verde azulada (la misma del acceso) ───────── */
+  --ds-brand-50: #ecf7f6;
+  --ds-brand-100: #d5efed;
+  --ds-brand-200: #abdfdb;
+  --ds-brand-300: #72c5c1;
+  --ds-brand-500: #0e9a9c;
+  --ds-brand-600: #087f82;
+  --ds-brand-700: #066a6d;
+  --ds-brand-800: #05565b;
+  --ds-ink-900: #0a2e33;
+  --ds-ink-950: #0c2a2e;
 
-  /* ── Color: neutros ──────────────────────────────────────────── */
-  --ds-slate-50: #f6faff;
-  --ds-slate-100: #f1f6fc;
-  --ds-slate-200: #dbe6f2;
-  --ds-slate-300: #ccdcef;
-  --ds-slate-400: #8192aa;
-  --ds-slate-500: #5d728d;
-  --ds-slate-600: #526a87;
+  /* ── Color: neutros (grises fríos con un matiz de la identidad) ──── */
+  --ds-slate-50: #f6faf9;
+  --ds-slate-100: #f1f6f5;
+  --ds-slate-200: #dbe7e6;
+  --ds-slate-300: #c9dbd9;
+  --ds-slate-400: #7f9594;
+  --ds-slate-500: #5a7473;
+  --ds-slate-600: #4d6968;
 
-  /* ── Color: estados (todos ≥ 4.5:1 sobre su fondo) ───────────────── */
+  /* ── Color: estados (todos ≥ 4.5:1 sobre su fondo) ─────────────────
+     El azul queda reservado para «información»: así no se confunde con la identidad. */
   --ds-danger-50: #fef2f2;
   --ds-danger-200: #ffc9c9;
   --ds-danger-600: #c10007;
@@ -40,37 +41,37 @@
   --ds-success-50: #edf9f0;
   --ds-success-200: #bde2ca;
   --ds-success-700: #176239;
-  --ds-success-text: #087967;
+  --ds-success-text: #176239;
   --ds-warning-50: #fff8eb;
   --ds-warning-200: #f3dcae;
   --ds-warning-700: #8d651f;
-  --ds-info-50: #e4f3ff;
-  --ds-info-200: #c8e6ff;
-  --ds-info-700: #07569e;
+  --ds-info-50: #e9f2fd;
+  --ds-info-200: #c8dffa;
+  --ds-info-700: #1f5fae;
 
   /* ── Tokens semánticos ───────────────────────────────────────── */
   --ds-surface-app: var(--ds-slate-100);
-  --ds-surface-page: #f7f9fc;
+  --ds-surface-page: #f7faf9;
   --ds-surface-raised: #fff;
   --ds-surface-sunken: var(--ds-slate-50);
-  --ds-surface-tint: #f2f8ff;
-  --ds-surface-glass: rgb(249 252 255 / 88%);
-  --ds-surface-inverse: var(--ds-navy-900);
-  --ds-text-primary: var(--ds-navy-950);
+  --ds-surface-tint: #f0f8f7;
+  --ds-surface-glass: rgb(249 252 252 / 88%);
+  --ds-surface-inverse: var(--ds-ink-900);
+  --ds-text-primary: var(--ds-ink-950);
   --ds-text-secondary: var(--ds-slate-600);
   --ds-text-meta: var(--ds-slate-500);
   --ds-text-placeholder: var(--ds-slate-400);
-  --ds-text-body: #14213d;
+  --ds-text-body: #152b2e;
   --ds-text-on-action: #fff;
   --ds-border: var(--ds-slate-200);
   --ds-border-strong: var(--ds-slate-300);
-  --ds-border-action: #bcd2eb;
-  --ds-action-primary: var(--ds-blue-600);
-  --ds-action-primary-bright: var(--ds-blue-500);
-  --ds-action-primary-hover: var(--ds-blue-800);
+  --ds-border-action: #b5d5d2;
+  --ds-action-primary: var(--ds-brand-600);
+  --ds-action-primary-bright: var(--ds-brand-500);
+  --ds-action-primary-hover: var(--ds-brand-800);
   --ds-action-danger: var(--ds-danger-600);
   --ds-action-danger-hover: var(--ds-danger-700);
-  --ds-accent-cyan: #54d9f7;
+  --ds-accent-cyan: #5fd6cf;
 
   /* ── Tipografía ──────────────────────────────────────────────── */
   --ds-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -126,19 +127,19 @@
   --ds-radius-pill: 999px;
 
   /* ── Sombras (discretas, tinte azul) ─────────────────────────── */
-  --ds-shadow-xs: 0 1px 2px rgb(19 55 108 / 6%);
-  --ds-shadow-sm: 0 8px 26px rgb(19 55 108 / 4%);
-  --ds-shadow-surface: 0 14px 44px rgb(19 55 108 / 6%);
-  --ds-shadow-raised: 0 22px 60px rgb(14 44 94 / 10%);
-  --ds-shadow-hover: 0 10px 25px rgb(20 77 152 / 8%);
-  --ds-shadow-action: 0 8px 20px rgb(25 105 219 / 19%);
-  --ds-shadow-action-hover: 0 10px 25px rgb(25 105 219 / 28%);
+  --ds-shadow-xs: 0 1px 2px rgb(16 62 63 / 6%);
+  --ds-shadow-sm: 0 8px 26px rgb(16 62 63 / 4%);
+  --ds-shadow-surface: 0 14px 44px rgb(16 62 63 / 6%);
+  --ds-shadow-raised: 0 22px 60px rgb(12 51 52 / 10%);
+  --ds-shadow-hover: 0 10px 25px rgb(19 87 89 / 8%);
+  --ds-shadow-action: 0 8px 20px rgb(24 122 123 / 19%);
+  --ds-shadow-action-hover: 0 10px 25px rgb(24 122 123 / 28%);
 
   /* ── Foco (WCAG 2.4.7 / 2.4.11) ─────────────────────────────── */
-  --ds-focus-color: var(--ds-blue-600);
+  --ds-focus-color: var(--ds-brand-600);
   --ds-focus-width: 3px;
   --ds-focus-offset: 2px;
-  --ds-focus-halo: 0 0 0 3px rgb(39 137 255 / 13%);
+  --ds-focus-halo: 0 0 0 3px rgb(13 154 156 / 13%);
 
   /* ── Movimiento ──────────────────────────────────────────────── */
   --ds-duration-fast: 120ms;

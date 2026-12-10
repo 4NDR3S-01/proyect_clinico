@@ -26,7 +26,7 @@ export function canAccessArea(role: UserRole | undefined, area: RestrictedArea):
  * La asistente consulta, registra, programa, reprograma y cancela citas médicas; los eventos personales,
  * los datos clínicos, completar (genera el ingreso en Caja) y eliminar siguen siendo exclusivos de la doctora.
  */
-export type AgendaAction = 'consultar' | 'crearCita' | 'programarSolicitud' | 'editarCita' | 'cancelarCita' | 'eventoPersonal' | 'editarEventoPersonal' | 'verDatosClinicos' | 'registrarDatosClinicos' | 'completarCita' | 'eliminar'
+export type AgendaAction = 'consultar' | 'crearCita' | 'programarSolicitud' | 'editarCita' | 'cancelarCita' | 'recepcion' | 'eventoPersonal' | 'editarEventoPersonal' | 'verDatosClinicos' | 'registrarDatosClinicos' | 'completarCita' | 'eliminar'
 
 const agendaActions: Record<AgendaAction, readonly UserRole[]> = {
   consultar: ['doctora', 'asistente'], // GET /agenda, GET /agenda/{id}
@@ -34,6 +34,7 @@ const agendaActions: Record<AgendaAction, readonly UserRole[]> = {
   programarSolicitud: ['doctora', 'asistente'], // PUT /agenda/solicitud/{id}/programar
   editarCita: ['doctora', 'asistente'], // PUT /agenda/{id} sobre citas médicas
   cancelarCita: ['doctora', 'asistente'], // PUT /agenda/{id}/cancelar
+  recepcion: ['doctora', 'asistente'], // PUT /agenda/{id}/llegada y /agenda/{id}/no-asistio
   eventoPersonal: ['doctora'], // POST /agenda/personal
   // Solo la doctora edita sus eventos personales. El backend lo exige desde la revisión QA de
   // diciembre 2026 (PUT /agenda/{id} responde 403 a la asistente sobre un evento personal; hallazgo H-1).

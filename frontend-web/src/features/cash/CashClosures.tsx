@@ -32,7 +32,7 @@ export function CashClosures({ errorMessage }: { errorMessage: (error: unknown) 
 
   return <section aria-labelledby="cash-closures-title" className="admin-surface cash-closures min-w-0 rounded-[20px] p-3 sm:p-4">
     <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
-      <div className="flex items-center gap-3"><span aria-hidden="true" className="grid size-10 place-items-center rounded-xl bg-[color:var(--ds-blue-50)] text-clinic-700"><Archive size={20}/></span><div><h2 className="text-lg font-bold text-ink-950" id="cash-closures-title">Cierres de caja</h2><p className="admin-muted text-xs sm:text-sm">Generados automáticamente por el servidor al terminar cada período.</p></div></div>
+      <div className="flex items-center gap-3"><span aria-hidden="true" className="grid size-10 place-items-center rounded-xl bg-[color:var(--ds-brand-50)] text-clinic-700"><Archive size={20}/></span><div><h2 className="text-lg font-bold text-ink-950" id="cash-closures-title">Cierres de caja</h2><p className="admin-muted text-xs sm:text-sm">Generados automáticamente por el servidor al terminar cada período.</p></div></div>
       {data && data.data.length ? <button className="cash-export" onClick={exportCsv} type="button"><Download aria-hidden="true" size={16}/>Exportar CSV de esta página</button> : null}
     </div>
     <div aria-label="Tipo de cierre" className="cash-type-switch" role="group">{CLOSURE_PERIODS.map((option) => <button aria-pressed={period === option.value} key={option.value} onClick={() => { setPeriod(option.value); setPage(1) }} type="button">{option.label}</button>)}</div>

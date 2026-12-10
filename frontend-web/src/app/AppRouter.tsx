@@ -78,8 +78,8 @@ function ProtectedArea() {
   )
   return <>
     {forbidden ? (
-      <div className="admin-state border-b border-[color:var(--ds-blue-200)] bg-[color:var(--ds-blue-50)] px-4 py-4 text-[#174b83] sm:px-7" role="alert">
-        <div className="mx-auto flex max-w-[1450px] flex-wrap items-center gap-x-5 gap-y-2"><div className="flex-1"><h2 className="font-semibold">Acceso no autorizado</h2><p className="mt-1 text-sm leading-6">No tienes permiso para completar esta operación.</p></div><button className="min-h-11 rounded-[10px] border border-[color:var(--ds-blue-300)] px-4 text-sm font-semibold hover:bg-[color:var(--ds-blue-100)] focus-visible:outline-2 focus-visible:outline-offset-2" onClick={() => setForbidden(false)} type="button">Cerrar aviso</button></div>
+      <div className="admin-state border-b border-[color:var(--ds-brand-200)] bg-[color:var(--ds-brand-50)] px-4 py-4 text-clinic-700 sm:px-7" role="alert">
+        <div className="mx-auto flex max-w-[1450px] flex-wrap items-center gap-x-5 gap-y-2"><div className="flex-1"><h2 className="font-semibold">Acceso no autorizado</h2><p className="mt-1 text-sm leading-6">No tienes permiso para completar esta operación.</p></div><button className="min-h-11 rounded-[10px] border border-[color:var(--ds-brand-300)] px-4 text-sm font-semibold hover:bg-[color:var(--ds-brand-100)] focus-visible:outline-2 focus-visible:outline-offset-2" onClick={() => setForbidden(false)} type="button">Cerrar aviso</button></div>
       </div>
     ) : null}
     <AppLayout key={`${user?.id}:${user?.role}`}/>

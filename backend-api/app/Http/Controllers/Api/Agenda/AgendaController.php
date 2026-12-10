@@ -139,6 +139,11 @@ class AgendaController extends Controller
                 'nullable',
                 'string',
             ],
+            'servicio_id' => [
+                'nullable',
+                'uuid',
+                'exists:servicios_consultorio,id',
+            ],
         ]);
 
         $resultado = $this
@@ -206,6 +211,11 @@ class AgendaController extends Controller
                 'date_format:H:i',
                 'after:hora_inicio',
             ],
+            'servicio_id' => [
+                'nullable',
+                'uuid',
+                'exists:servicios_consultorio,id',
+            ],
         ]);
 
         $resultado = $this
@@ -264,6 +274,12 @@ class AgendaController extends Controller
                 'sometimes',
                 'nullable',
                 'string',
+            ],
+            'servicio_id' => [
+                'sometimes',
+                'nullable',
+                'uuid',
+                'exists:servicios_consultorio,id',
             ],
         ]);
 
@@ -425,6 +441,124 @@ class AgendaController extends Controller
             'message' => 'Cita cancelada correctamente.',
             'data' => $this->agendaService->presentarSegunRol($resultado['registro'], $request->user()),
         ]);
+    }
+
+    /**
+     * Recepción: registrar o deshacer la llegada del paciente.
+     */
+    public function registrarLlegada(
+        Request $request,
+        string $id
+    ): JsonResponse {
+        $datos = $request->validate([
+            'presente' => ['sometimes', 'boolean'],
+        ]);
+
+        $presente = (bool) ($datos['presente'] ?? true);
+
+        $resultado = $this
+            ->agendaService
+            ->registrarLlegada(
+                $id,
+                $presente,
+                $request->user()
+            );
+
+        return match ($resultado['estado']) {
+            'no_encontrado' => response()->json([
+                'message' => 'Cita no encontrada.',
+            ], 404),
+            'no_programada' => response()->json([
+                'message' => 'Solo se registra la llegada en citas médicas programadas.',
+            ], 409),
+            'otro_dia' => response()->json([
+                'message' => 'La llegada solo se registra el día de la cita.',
+            ], 409),
+            'ya_registrada' => response()->json([
+                'message' => 'La llegada del paciente ya estaba registrada.',
+            ], 409),
+            default => response()->json([
+                'message' => $presente
+                    ? 'Llegada del paciente registrada.'
+                    : 'Se deshizo el registro de llegada.',
+                'data' => $this->agendaService->presentarSegunRol($resultado['registro'], $request->user()),
+            ]),
+        };
+    }
+
+    /**
+     * Cerrar una cita a la que el paciente no se presentó.
+     */
+    public function marcarNoAsistio(
+        Request $request,
+        string $id
+    ): JsonResponse {
+        $resultado = $this
+            ->agendaService
+            ->marcarNoAsistio(
+                $id,
+                $request->user()
+            );
+
+        return match ($resultado['estado']) {
+            'no_encontrado' => response()->json([
+                'message' => 'Cita no encontrada.',
+            ], 404),
+            'no_programada' => response()->json([
+                'message' => 'Solo una cita médica programada puede marcarse como inasistencia.',
+            ], 409),
+            'aun_no_inicia' => response()->json([
+                'message' => 'La cita aún no empieza. Si el paciente avisó que no vendrá, cancélala.',
+            ], 409),
+            default => response()->json([
+                'message' => 'Cita cerrada por inasistencia del paciente.',
+                'data' => $this->agendaService->presentarSegunRol($resultado['registro'], $request->user()),
+            ]),
+        };
+    }
+
+    /**
+     * Atender la cita en un solo paso: datos clínicos, completar y cobro.
+     */
+    public function atenderCita(
+        Request $request,
+        string $id
+    ): JsonResponse {
+        $datos = $request->validate([
+            'diagnostico' => ['sometimes', 'nullable', 'string'],
+            'tratamiento' => ['sometimes', 'nullable', 'string'],
+            'observacion' => ['sometimes', 'nullable', 'string'],
+            'servicio_id' => ['sometimes', 'nullable', 'uuid', 'exists:servicios_consultorio,id'],
+            'actividad' => ['sometimes', 'required', 'string', 'max:255'],
+            'precio' => ['sometimes', 'required', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999.99'],
+        ]);
+
+        $resultado = $this
+            ->agendaService
+            ->atenderCita(
+                $id,
+                $datos,
+                $request->user()
+            );
+
+        return match ($resultado['estado']) {
+            'no_encontrado' => response()->json([
+                'message' => 'Cita no encontrada.',
+            ], 404),
+            'no_programada' => response()->json([
+                'message' => 'La cita no se encuentra programada.',
+            ], 409),
+            'sin_datos_clinicos' => response()->json([
+                'message' => 'El diagnóstico y el tratamiento son obligatorios para atender la cita.',
+            ], 422),
+            'sin_precio' => response()->json([
+                'message' => 'Indica el precio: el servicio elegido no tiene un precio en el catálogo.',
+            ], 422),
+            default => response()->json([
+                'message' => 'Cita atendida y completada correctamente.',
+                'data' => $resultado['registro'],
+            ]),
+        };
     }
 
     public function completarCita(

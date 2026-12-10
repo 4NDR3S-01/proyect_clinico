@@ -97,7 +97,7 @@ export function ClinicalHistoryForm({ initial, error, fieldErrors, onSave, onCan
       <section aria-labelledby="history-general-title" className="clinical-form-section">
         <h3 className="clinical-form-section-title" id="history-general-title">Información general</h3>
         <div className="clinical-form-grid">
-          <FormField autoFocus={Boolean(initial)} error={errors.sexo?.message} id="history-sexo" label="Sexo" placeholder="Ej. femenino" readOnly={isSubmitting} type="text" {...register('sexo')}/>
+          <FormField autoFocus={Boolean(initial)} error={errors.sexo?.message} id="history-sexo" label="Sexo" list="history-sexo-options" placeholder="Ej. femenino" readOnly={isSubmitting} type="text" {...register('sexo')}/><datalist id="history-sexo-options"><option value="Femenino"/><option value="Masculino"/></datalist>
           <FormField error={errors.lugar_nacimiento?.message} id="history-lugar_nacimiento" label="Lugar de nacimiento" placeholder="Ciudad y provincia" readOnly={isSubmitting} type="text" {...register('lugar_nacimiento')}/>
         </div>
       </section>

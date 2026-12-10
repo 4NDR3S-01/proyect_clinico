@@ -51,6 +51,12 @@ export async function getServices(signal?: AbortSignal): Promise<ConsultingServi
   const { data } = signal ? await apiClient.get<unknown>(servicePath, { signal }) : await apiClient.get<unknown>(servicePath)
   return z.object({ data: z.array(serviceSchema) }).parse(data).data
 }
+/** Catálogo activo: lo usan la doctora y la asistente para agendar y atender citas. */
+export async function getActiveServices(signal?: AbortSignal): Promise<ConsultingService[]> {
+  configured()
+  const { data } = await apiClient.get<unknown>(`${servicePath}/activos`, signal ? { signal } : undefined)
+  return z.object({ data: z.array(serviceSchema) }).parse(data).data
+}
 export async function createService(values: ServiceValues): Promise<ConsultingService> {
   configured()
   const { data } = await apiClient.post<unknown>(servicePath, values)

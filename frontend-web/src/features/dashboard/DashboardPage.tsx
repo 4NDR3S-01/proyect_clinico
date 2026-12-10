@@ -2,12 +2,13 @@ import { isAxiosError } from 'axios'
 import { ArrowRight, CalendarDays, CalendarPlus, ChevronRight, ClipboardList, ClipboardPlus, ReceiptText, UserPlus, Wallet, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { appointmentLinkState } from '../agenda/appointmentLink'
 import { useClinicalQuery } from '../../services/clinicalQuery'
 import { formatCurrency, formatDate } from '../../utils/displayFormat'
 import { getActivityPage } from '../activities/activityService'
 import { StatusBadge } from '../../components/ui/StatusBadge'
 import { PatientRecordLink } from '../patients/PatientRecordLink'
-import { appointmentStatusLabels, appointmentStatusTones } from '../agenda/appointmentStatus'
+import { appointmentStatusLabel, appointmentStatusTone } from '../agenda/appointmentStatus'
 import { getAgendaMonth, getPendingRequests } from '../agenda/agendaService'
 import { useAuth } from '../auth/authContext'
 import { canAccessArea } from '../auth/roleAccess'
@@ -159,6 +160,11 @@ export function DashboardPage() {
   const appointments = useMemo(() => agendaQuery.data
     ? agendaQuery.data.filter((entry) => entry.tipo === 'cita_medica' && entry.fecha?.slice(0, 10) === todayKey(today)).sort((a, b) => (a.hora_inicio ?? '').localeCompare(b.hora_inicio ?? ''))
     : [], [agendaQuery.data, today])
+  // Sin citas hoy, el panel no queda vacío: muestra las siguientes programadas del mes.
+  const upcoming = useMemo(() => agendaQuery.data && !appointments.length
+    ? agendaQuery.data.filter((entry) => entry.tipo === 'cita_medica' && entry.estado === 'programada' && (entry.fecha?.slice(0, 10) ?? '') > todayKey(today))
+      .sort((a, b) => `${a.fecha} ${a.hora_inicio ?? ''}`.localeCompare(`${b.fecha} ${b.hora_inicio ?? ''}`)).slice(0, 3)
+    : [], [agendaQuery.data, appointments.length, today])
   const completedToday = appointments.filter((entry) => entry.estado === 'completada').length
   // Próxima cita: la primera programada cuya hora de inicio aún no ha pasado (dato real de la agenda).
   const nextId = appointments.find((entry) => entry.estado === 'programada' && (entry.hora_inicio ?? '').slice(0, 5) >= clock)?.id
@@ -185,10 +191,14 @@ export function DashboardPage() {
         <div className="dashboard-agenda-time"><time>{entry.hora_inicio?.slice(0, 5) ?? 'Sin hora'}</time>{entry.hora_fin ? <small>{entry.hora_fin.slice(0, 5)}</small> : null}</div>
         <div className="dashboard-agenda-patient"><span aria-hidden="true" className="dashboard-patient-avatar">{patientInitials(entry.paciente?.nombres ?? entry.nombre_reserva ?? undefined)}</span><span className="min-w-0"><strong>{name}</strong>{entry.paciente?.codigo_paciente || entry.id === nextId ? <small>{entry.paciente?.codigo_paciente ? `Código ${entry.paciente.codigo_paciente}` : null}{entry.id === nextId ? <span className="dashboard-next-tag">Próxima</span> : null}</small> : null}<PatientRecordLink name={name} patientId={entry.paciente_id}/></span></div>
         <p className="dashboard-agenda-description">{entry.descripcion ?? 'Sin descripción'}</p>
-        <span className="dashboard-agenda-status">{entry.estado ? <StatusBadge tone={appointmentStatusTones[entry.estado]}>{appointmentStatusLabels[entry.estado]}</StatusBadge> : 'Sin estado'}</span>
-        <Link aria-label={`Ver cita de ${name}`} className="dashboard-row-action" to="/citas-medicas"><ChevronRight aria-hidden="true" size={18}/></Link>
+        <span className="dashboard-agenda-status">{entry.estado ? <StatusBadge tone={appointmentStatusTone(entry) ?? 'pending'}>{appointmentStatusLabel(entry)}</StatusBadge> : 'Sin estado'}</span>
+        <Link aria-label={`Ver cita de ${name}`} className="dashboard-row-action" state={appointmentLinkState(entry)} to="/citas-medicas"><ChevronRight aria-hidden="true" size={18}/></Link>
       </li>
     })}</ul></div> : <PanelState empty="No hay citas médicas registradas para hoy." onRetry={() => { void agendaQuery.refetch() }} state={data.agenda}/>}
+    {data.agenda.kind === 'ready' && !appointments.length && upcoming.length ? <div className="dashboard-upcoming"><h3>Próximas citas</h3><ul>{upcoming.map((entry) => {
+      const name = entry.paciente?.nombres ?? entry.nombre_reserva ?? 'Paciente no disponible'
+      return <li key={entry.id}><Link className="dashboard-upcoming-row" state={appointmentLinkState(entry)} to="/citas-medicas"><time>{formatDate(entry.fecha!)} · {entry.hora_inicio?.slice(0, 5) ?? 'Sin hora'}</time><strong>{name}</strong><span>{entry.descripcion ?? 'Sin descripción'}</span><ChevronRight aria-hidden="true" size={16}/></Link></li>
+    })}</ul></div> : null}
   </section> : null
 
   const activityPanel = canViewActivities ? <section aria-labelledby="dashboard-activities-title" className="dashboard-panel admin-surface">

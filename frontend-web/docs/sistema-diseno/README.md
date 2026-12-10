@@ -31,7 +31,7 @@ Reglas:
 
 | Grupo | Tokens principales | Uso |
 |---|---|---|
-| Marca | `--ds-blue-50…800`, `--ds-navy-900/950` | Identidad azul. Acción primaria = `--ds-blue-600` (#1269dd) |
+| Marca | `--ds-brand-50…800`, `--ds-ink-900/950` | Identidad azul. Acción primaria = `--ds-brand-600` (#1269dd) |
 | Semánticos | `--ds-surface-{app,page,raised,sunken,tint,glass,inverse}`, `--ds-text-{primary,secondary,meta,placeholder,on-action}`, `--ds-border{,-strong,-action}`, `--ds-action-{primary,primary-hover,danger,danger-hover}` | Consúmelos siempre antes que la escala cruda |
 | Estados | `--ds-{danger,success,warning,info}-{50,200,700}`, `--ds-danger-600` | Avisos, etiquetas y acciones destructivas |
 | Tipografía | `--ds-font-sans`, `--ds-text-{2xs…2xl,display}`, `--ds-weight-*`, `--ds-leading-*`, `--ds-tracking-*` | Escala: 11 (solo etiquetas en mayúsculas) · 12 · 14 · 16 · 18 · 20 · 24 · título de página fluido. Texto de contenido ≥ 12 px |
