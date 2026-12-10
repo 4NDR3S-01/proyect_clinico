@@ -1,14 +1,15 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import { AuthContext } from '../auth/authContext'
 import type { UserRole } from '../auth/authService'
 import { ActivitiesPage } from './ActivitiesPage'
-import { createActivity, deleteActivity, getActivities, getActivityTotal, lookupPatientByCode, updateActivity } from './activityService'
+import { createActivity, deleteActivity, getActivityPage, getActivityTotal, lookupPatientByCode, updateActivity } from './activityService'
+import { activityPage } from '../../test/laravelPage'
 
-vi.mock('./activityService', () => ({ getActivities: vi.fn(), getActivityTotal: vi.fn(), lookupPatientByCode: vi.fn(), createActivity: vi.fn(), updateActivity: vi.fn(), deleteActivity: vi.fn() }))
+vi.mock('./activityService', () => ({ getActivityPage: vi.fn(), getActivityTotal: vi.fn(), lookupPatientByCode: vi.fn(), createActivity: vi.fn(), updateActivity: vi.fn(), deleteActivity: vi.fn() }))
 const record = { id: 'activity-id', paciente_id: 'patient-id', fecha: '2026-10-05', actividad: 'Consulta registrada', precio: '25.00', paciente: { codigo_paciente: '001', nombres: 'Paciente recibido' } }
-beforeEach(() => { vi.resetAllMocks(); vi.mocked(getActivities).mockResolvedValue([record]); vi.mocked(getActivityTotal).mockResolvedValue({ periodo: 'mes', total: '25.00' }); vi.mocked(lookupPatientByCode).mockResolvedValue(record.paciente) })
+beforeEach(() => { vi.resetAllMocks(); vi.mocked(getActivityPage).mockResolvedValue(activityPage([record])); vi.mocked(getActivityTotal).mockResolvedValue({ periodo: 'mes', total: '25.00' }); vi.mocked(lookupPatientByCode).mockResolvedValue(record.paciente) })
 function renderPage(role: UserRole, dashboardAction?: string) { render(<AuthContext.Provider value={{ status: 'authenticated', user: { id: 'user-id', name: 'Personal', username: 'personal', role, paciente_id: null, activo: true }, sessionError: null, login: async () => {}, logout: async () => {} }}><MemoryRouter initialEntries={[{ pathname: '/actividades', state: dashboardAction ? { dashboardAction } : null }]}><ActivitiesPage/></MemoryRouter></AuthContext.Provider>) }
 
 describe('ActivitiesPage', () => {
@@ -24,7 +25,7 @@ describe('ActivitiesPage', () => {
   })
 
   it('keeps a large server result accessible without mounting every row at once', async () => {
-    vi.mocked(getActivities).mockResolvedValue(Array.from({ length: 120 }, (_, index) => ({ ...record, id: `activity-${index}`, actividad: `Actividad ${index}` })))
+    vi.mocked(getActivityPage).mockResolvedValue(activityPage(Array.from({ length: 120 }, (_, index) => ({ ...record, id: `activity-${index}`, actividad: `Actividad ${index}` }))))
     renderPage('asistente')
     expect(await screen.findByText('Actividad 0')).toBeInTheDocument()
     expect(screen.getByText('Mostrando 50 de 120 registros recibidos')).toBeInTheDocument()
@@ -32,7 +33,7 @@ describe('ActivitiesPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar más registros' }))
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar más registros' }))
     expect(screen.getByText('Actividad 119')).toBeInTheDocument()
-    expect(getActivities).toHaveBeenCalledTimes(1)
+    expect(getActivityPage).toHaveBeenCalledTimes(1)
   })
 
   it.each(['Registrar actividad', 'Editar actividad', 'Eliminar actividad'])('closes %s with a local exit transition and restores the trigger focus', async (title) => {
@@ -50,21 +51,30 @@ describe('ActivitiesPage', () => {
     const dialog = screen.getByRole('dialog', { name: title })
     if (title === 'Eliminar actividad') expect(within(dialog).getByRole('button', { name: 'Cancelar' })).toHaveFocus()
     else expect(within(dialog).getByLabelText('Código de paciente')).toHaveFocus()
-    fireEvent.keyDown(document, { key: 'Escape' })
-    expect(dialog.querySelector('[data-activities-dialog]')).toHaveAttribute('data-closing', 'true')
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: title })).not.toBeInTheDocument())
-    expect(trigger).toHaveFocus()
+    // Reloj controlado: la transición de salida dura 270 ms; con temporizadores reales la prueba dependía de la carga de la máquina.
+    vi.useFakeTimers()
+    try {
+      fireEvent.keyDown(document, { key: 'Escape' })
+      expect(dialog.querySelector('[data-activities-dialog]')).toHaveAttribute('data-closing', 'true')
+      act(() => { vi.advanceTimersByTime(269) })
+      expect(screen.getByRole('dialog', { name: title })).toBeInTheDocument()
+      act(() => { vi.advanceTimersByTime(1) })
+      expect(screen.queryByRole('dialog', { name: title })).not.toBeInTheDocument()
+      expect(trigger).toHaveFocus()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('preserves the list scroll position when a new period is applied', async () => {
-    vi.mocked(getActivities).mockResolvedValue(Array.from({ length: 60 }, (_, index) => ({ ...record, id: `activity-${index}`, actividad: `Actividad ${index}` })))
+    vi.mocked(getActivityPage).mockResolvedValue(activityPage(Array.from({ length: 60 }, (_, index) => ({ ...record, id: `activity-${index}`, actividad: `Actividad ${index}` }))))
     renderPage('doctora')
     await screen.findByText('Actividad 0')
     const list = screen.getByRole('region', { name: 'Lista de actividades' })
     list.scrollTop = 180
     fireEvent.click(screen.getByRole('button', { name: 'Día' }))
     fireEvent.click(screen.getByRole('button', { name: 'Aplicar filtros' }))
-    await waitFor(() => expect(getActivities).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(getActivityPage).toHaveBeenCalledTimes(2))
     await screen.findByRole('region', { name: 'Lista de actividades' })
     expect(screen.getByRole('region', { name: 'Lista de actividades' }).scrollTop).toBe(180)
   })
@@ -83,7 +93,9 @@ describe('ActivitiesPage', () => {
     expect(await screen.findByText('Consulta registrada')).toBeInTheDocument()
     expect(screen.getByText('Paciente recibido')).toBeInTheDocument()
     expect(screen.getByText('5 de octubre de 2026')).toBeInTheDocument()
-    expect(screen.getByText('$25.00')).toBeInTheDocument()
+    // Etapa 7.1 · $25.00 aparece en la fila y en «Total de la consulta» (total_precio del servidor); $40.50 es el total del período.
+    expect(within(screen.getByRole('region', { name: 'Actividades registradas' })).getAllByText('$25.00')).toHaveLength(2)
+    expect(screen.getByText('Total de la consulta')).toBeInTheDocument()
     expect(screen.getByText('$40.50')).toBeInTheDocument()
     expect(screen.getByRole('option', { name: 'enero' })).toBeInTheDocument()
     expect(screen.getByRole('option', { name: 'diciembre' })).toBeInTheDocument()
@@ -106,7 +118,7 @@ describe('ActivitiesPage', () => {
   })
 
   it('keeps first and last action menus outside the scrolling list and closes on outside click', async () => {
-    vi.mocked(getActivities).mockResolvedValue(Array.from({ length: 3 }, (_, index) => ({ ...record, id: `activity-${index}`, paciente: { ...record.paciente, nombres: `Paciente ${index}` } })))
+    vi.mocked(getActivityPage).mockResolvedValue(activityPage(Array.from({ length: 3 }, (_, index) => ({ ...record, id: `activity-${index}`, paciente: { ...record.paciente, nombres: `Paciente ${index}` } }))))
     renderPage('doctora')
     await screen.findByText('Paciente 0')
     const list = screen.getByRole('region', { name: 'Lista de actividades' })
@@ -145,7 +157,7 @@ describe('ActivitiesPage', () => {
     fireEvent.change(within(dialog).getByLabelText('Precio (USD)'), { target: { value: '25' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Registrar actividad' }))
     await waitFor(() => expect(createActivity).toHaveBeenCalledWith({ codigo_paciente: '001', fecha: '2026-10-05', actividad: 'Consulta', precio: 25 }))
-    await waitFor(() => expect(getActivities).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(getActivityPage).toHaveBeenCalledTimes(2))
     expect(getActivityTotal).toHaveBeenCalledTimes(2)
   })
 
@@ -278,7 +290,7 @@ describe('ActivitiesPage', () => {
     await screen.findByText('Consulta registrada')
     fireEvent.change(screen.getByLabelText('Código de paciente para filtrar'), { target: { value: '001' } })
     fireEvent.click(screen.getByRole('button', { name: 'Aplicar filtros' }))
-    await waitFor(() => expect(getActivities).toHaveBeenCalledWith(expect.objectContaining({ codigo_paciente: '001' }), expect.any(AbortSignal)))
+    await waitFor(() => expect(getActivityPage).toHaveBeenCalledWith(expect.objectContaining({ codigo_paciente: '001' }), expect.any(AbortSignal)))
     expect(screen.getByText('Total general del período')).toBeInTheDocument()
     expect(getActivityTotal).not.toHaveBeenCalledWith(expect.objectContaining({ codigo_paciente: '001' }))
     expect(screen.getByText('Incluye todas las actividades del período, aunque filtres por paciente.')).toBeInTheDocument()
@@ -292,11 +304,11 @@ describe('ActivitiesPage', () => {
     expect(screen.queryByLabelText('Mes')).not.toBeInTheDocument()
     fireEvent.change(screen.getByLabelText('Código de paciente para filtrar'), { target: { value: '001' } })
     fireEvent.click(screen.getByRole('button', { name: 'Aplicar filtros' }))
-    await waitFor(() => expect(getActivities).toHaveBeenCalledWith(expect.objectContaining({ semana: expect.any(String), codigo_paciente: '001' }), expect.any(AbortSignal)))
+    await waitFor(() => expect(getActivityPage).toHaveBeenCalledWith(expect.objectContaining({ semana: expect.any(String), codigo_paciente: '001' }), expect.any(AbortSignal)))
     fireEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }))
     expect(screen.getByRole('button', { name: 'Mes' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByLabelText('Código de paciente para filtrar')).toHaveValue('')
-    await waitFor(() => expect(getActivities).toHaveBeenCalledWith(expect.objectContaining({ mes: expect.any(Number), anio: expect.any(Number) }), expect.any(AbortSignal)))
+    await waitFor(() => expect(getActivityPage).toHaveBeenCalledWith(expect.objectContaining({ mes: expect.any(Number), anio: expect.any(Number) }), expect.any(AbortSignal)))
   })
 
   it('distinguishes pending filters from the period actually queried', async () => {
@@ -308,17 +320,17 @@ describe('ActivitiesPage', () => {
     expect(await screen.findByText('Período consultado: noviembre de 2026')).toBeInTheDocument()
     expect(screen.queryByText('Cambios sin aplicar')).not.toBeInTheDocument()
 
-    const callsAfterApply = vi.mocked(getActivities).mock.calls.length
+    const callsAfterApply = vi.mocked(getActivityPage).mock.calls.length
     fireEvent.click(screen.getByRole('button', { name: 'Día' }))
     fireEvent.change(screen.getByLabelText('Fecha del día'), { target: { value: '2026-11-10' } })
     expect(screen.getByText('Cambios sin aplicar')).toBeInTheDocument()
     expect(screen.getByText('Período consultado: noviembre de 2026')).toBeInTheDocument()
-    expect(getActivities).toHaveBeenCalledTimes(callsAfterApply)
+    expect(getActivityPage).toHaveBeenCalledTimes(callsAfterApply)
 
     fireEvent.click(screen.getByRole('button', { name: 'Aplicar filtros' }))
     expect(await screen.findByText('Período consultado: 10 de noviembre de 2026')).toBeInTheDocument()
     expect(screen.queryByText('Cambios sin aplicar')).not.toBeInTheDocument()
-    await waitFor(() => expect(getActivities).toHaveBeenCalledWith(expect.objectContaining({ fecha: '2026-11-10' }), expect.any(AbortSignal)))
+    await waitFor(() => expect(getActivityPage).toHaveBeenCalledWith(expect.objectContaining({ fecha: '2026-11-10' }), expect.any(AbortSignal)))
 
     fireEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }))
     expect(screen.queryByText('Cambios sin aplicar')).not.toBeInTheDocument()
@@ -336,11 +348,11 @@ describe('ActivitiesPage', () => {
     fireEvent.change(within(dialog).getByLabelText('Actividad'), { target: { value: 'Control' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }))
     await waitFor(() => expect(updateActivity).toHaveBeenCalledWith('activity-id', { codigo_paciente: '001', fecha: '2026-10-05', actividad: 'Control', precio: 25 }))
-    await waitFor(() => expect(getActivities).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(getActivityPage).toHaveBeenCalledTimes(2))
   })
 
   it('shows a received numeric price with two decimals in edit', async () => {
-    vi.mocked(getActivities).mockResolvedValue([{ ...record, precio: 10.5 }])
+    vi.mocked(getActivityPage).mockResolvedValue(activityPage([{ ...record, precio: 10.5 }]))
     renderPage('doctora')
     await screen.findByText('Consulta registrada')
     fireEvent.click(screen.getByRole('button', { name: 'Opciones de actividad para Paciente recibido' }))
@@ -351,7 +363,7 @@ describe('ActivitiesPage', () => {
   })
 
   it('keeps the dialog open and avoids a false success when refresh fails after a confirmed edit', async () => {
-    vi.mocked(getActivities).mockResolvedValueOnce([record]).mockRejectedValueOnce(new Error('network'))
+    vi.mocked(getActivityPage).mockResolvedValueOnce(activityPage([record])).mockRejectedValueOnce(new Error('network'))
     vi.mocked(updateActivity).mockResolvedValue('Actividad actualizada correctamente.')
     renderPage('doctora')
     await screen.findByText('Consulta registrada')
@@ -361,7 +373,7 @@ describe('ActivitiesPage', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }))
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('El cambio se confirmó, pero no fue posible actualizar las actividades.')
     expect(screen.queryByText('Actividad actualizada correctamente.')).not.toBeInTheDocument()
-    expect(getActivities).toHaveBeenCalledTimes(2)
+    expect(getActivityPage).toHaveBeenCalledTimes(2)
   })
 
   it.each([
@@ -421,7 +433,7 @@ describe('ActivitiesPage', () => {
     expect(within(dialog).getByText('$25.00')).toBeInTheDocument()
     fireEvent.click(within(dialog).getByRole('button', { name: 'Confirmar eliminación' }))
     await waitFor(() => expect(deleteActivity).toHaveBeenCalledExactlyOnceWith('activity-id'))
-    await waitFor(() => expect(getActivities).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(getActivityPage).toHaveBeenCalledTimes(2))
   })
 
   it('keeps the real delete details visible when Laravel rejects deletion', async () => {
@@ -437,4 +449,56 @@ describe('ActivitiesPage', () => {
     expect(within(dialog).getByText('$25.00')).toBeInTheDocument()
     expect(screen.queryByText('Actividad eliminada correctamente.')).not.toBeInTheDocument()
   })
+})
+
+it('edits a linked reservation without requiring or sending patient and date', async () => {
+  vi.mocked(getActivityPage).mockResolvedValue(activityPage([{ ...record, paciente_id: null, paciente: null, agenda_id: 'agenda-id', agenda: { id: 'agenda-id', nombre_reserva: 'Reserva recibida' } }]))
+  vi.mocked(updateActivity).mockResolvedValue('Actualizada.')
+  renderPage('doctora')
+  expect(await screen.findByText('Reserva recibida')).toBeInTheDocument()
+  expect(screen.queryByText(/C\u00f3digo:/)).not.toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Opciones de actividad para Reserva recibida' }))
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Editar' }))
+  const form = screen.getByRole('form', { name: 'Datos de actividad' })
+  expect(within(form).queryByRole('button', { name: 'Buscar paciente' })).not.toBeInTheDocument()
+  expect(within(form).getByLabelText('Fecha')).toBeDisabled()
+  expect(within(form).getByLabelText('Actividad')).toHaveFocus()
+  fireEvent.change(within(form).getByLabelText('Actividad'), { target: { value: 'Consulta corregida' } })
+  fireEvent.submit(form)
+  await waitFor(() => expect(updateActivity).toHaveBeenCalledWith('activity-id', { actividad: 'Consulta corregida', precio: 25 }))
+})
+
+it('keeps registered patients read-only on linked activities', async () => {
+  vi.mocked(getActivityPage).mockResolvedValue(activityPage([{ ...record, agenda_id: 'agenda-id' }]))
+  vi.mocked(updateActivity).mockResolvedValue('Actualizada.')
+  renderPage('doctora')
+  fireEvent.click(await screen.findByRole('button', { name: 'Opciones de actividad para Paciente recibido' }))
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Editar' }))
+  const form = screen.getByRole('form', { name: 'Datos de actividad' })
+  expect(within(form).queryByRole('button', { name: 'Buscar paciente' })).not.toBeInTheDocument()
+  expect(within(form).getByLabelText('Fecha')).toBeDisabled()
+  expect(within(form).getByLabelText('Actividad')).toHaveFocus()
+  fireEvent.submit(form)
+  await waitFor(() => expect(updateActivity).toHaveBeenCalledWith('activity-id', { actividad: 'Consulta registrada', precio: 25 }))
+})
+
+it('uses a neutral fallback when neither patient nor reservation relation is available', async () => {
+  vi.mocked(getActivityPage).mockResolvedValue(activityPage([{ ...record, paciente_id: null, paciente: null, agenda_id: 'agenda-id', agenda: null }]))
+  renderPage('asistente')
+  expect(await screen.findByText('Consulta registrada')).toBeInTheDocument()
+  expect(screen.getAllByText('Sin paciente registrado')).toHaveLength(2)
+  expect(screen.queryByText(/C\u00f3digo: 001/)).not.toBeInTheDocument()
+})
+
+it('edits price without reattributing an anonymous activity after its appointment was deleted', async () => {
+  vi.mocked(getActivityPage).mockResolvedValue(activityPage([{ ...record, paciente_id: null, paciente: null, agenda_id: null, agenda: null }]))
+  vi.mocked(updateActivity).mockResolvedValue('Actualizada.')
+  renderPage('doctora')
+  fireEvent.click(await screen.findByRole('button', { name: 'Opciones de actividad para Sin paciente registrado' }))
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Editar' }))
+  const form = screen.getByRole('form', { name: 'Datos de actividad' })
+  expect(within(form).queryByRole('button', { name: 'Buscar paciente' })).not.toBeInTheDocument()
+  fireEvent.change(within(form).getByLabelText('Precio (USD)'), { target: { value: '30' } })
+  fireEvent.submit(form)
+  await waitFor(() => expect(updateActivity).toHaveBeenCalledWith('activity-id', { actividad: 'Consulta registrada', precio: 30 }))
 })

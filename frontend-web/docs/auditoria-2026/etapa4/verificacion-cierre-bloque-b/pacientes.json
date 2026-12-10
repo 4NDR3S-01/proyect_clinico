@@ -1,0 +1,202 @@
+{
+  "fecha": "2026-12-01T16:18:37.170Z",
+  "base": "http://127.0.0.1:5180",
+  "api": "http://127.0.0.1:8010/api",
+  "total": 43,
+  "aprobadas": 43,
+  "results": [
+    {
+      "name": "login doctora y acceso a Pacientes",
+      "ok": true
+    },
+    {
+      "name": "login asistente y acceso a Pacientes",
+      "ok": true
+    },
+    {
+      "name": "asistente: /caja por URL directa no muestra Caja",
+      "ok": true
+    },
+    {
+      "name": "atajo «/» enfoca el buscador",
+      "ok": true
+    },
+    {
+      "name": "búsqueda por cédula devuelve 1 resultado",
+      "ok": true
+    },
+    {
+      "name": "búsqueda por código incluye 002",
+      "ok": true
+    },
+    {
+      "name": "búsqueda sin coincidencias muestra estado vacío",
+      "ok": true
+    },
+    {
+      "name": "«Limpiar búsqueda» vacía el buscador y lo enfoca",
+      "ok": true
+    },
+    {
+      "name": "página 1 muestra el rango del servidor",
+      "ok": true
+    },
+    {
+      "name": "«Siguiente» carga la página 2",
+      "ok": true
+    },
+    {
+      "name": "«Anterior» vuelve a la página 1",
+      "ok": true
+    },
+    {
+      "name": "filtro «Datos incompletos» muestra solo esos pacientes",
+      "ok": true,
+      "detail": {
+        "incompleteExpected": 20
+      }
+    },
+    {
+      "name": "validación local: nombres y cédula obligatorios",
+      "ok": true
+    },
+    {
+      "name": "foco en el primer campo con error",
+      "ok": true
+    },
+    {
+      "name": "422 real: cédula duplicada junto al campo",
+      "ok": true
+    },
+    {
+      "name": "422 real: foco en Cédula",
+      "ok": true
+    },
+    {
+      "name": "Escape cierra y devuelve el foco al disparador",
+      "ok": true
+    },
+    {
+      "name": "borrador conservado al reabrir",
+      "ok": true
+    },
+    {
+      "name": "doble clic: un solo POST /pacientes",
+      "ok": true,
+      "detail": {
+        "posts": 1
+      }
+    },
+    {
+      "name": "registro exitoso: aviso, diálogo cerrado y foco en el disparador",
+      "ok": true
+    },
+    {
+      "name": "el nuevo paciente aparece primero y resaltado en el listado",
+      "ok": true
+    },
+    {
+      "name": "Dashboard: indicador de pacientes +1",
+      "ok": true,
+      "detail": {
+        "before": 48,
+        "after": 49
+      }
+    },
+    {
+      "name": "acceso al expediente desde el listado",
+      "ok": true
+    },
+    {
+      "name": "pestaña Diagnósticos → /diagnosticos activa",
+      "ok": true
+    },
+    {
+      "name": "pestaña Evidencias clínicas → /radiografias activa",
+      "ok": true
+    },
+    {
+      "name": "pestaña Historial clínico → /historial activa",
+      "ok": true
+    },
+    {
+      "name": "«Guardar cambios» deshabilitado sin cambios",
+      "ok": true
+    },
+    {
+      "name": "Cancelar devuelve el foco a «Editar datos»",
+      "ok": true
+    },
+    {
+      "name": "cambios sin guardar: se pide confirmación y se conservan al rechazar",
+      "ok": true,
+      "detail": {
+        "asked": true,
+        "safeFocus": true,
+        "nativeDialogs": 0
+      }
+    },
+    {
+      "name": "durante el guardado los campos son de solo lectura",
+      "ok": true
+    },
+    {
+      "name": "se envió exactamente lo visible antes de guardar",
+      "ok": true,
+      "detail": {
+        "direccion": "Av. Ficticia 821588"
+      }
+    },
+    {
+      "name": "edición guardada con aviso",
+      "ok": true
+    },
+    {
+      "name": "edición persiste tras recargar",
+      "ok": true
+    },
+    {
+      "name": "sin conexión: estado de error con «Reintentar»",
+      "ok": true
+    },
+    {
+      "name": "«Reintentar» recupera el listado",
+      "ok": true
+    },
+    {
+      "name": "sin conexión al registrar: mensaje claro y datos conservados",
+      "ok": true
+    },
+    {
+      "name": "borrador fuera de localStorage y sessionStorage",
+      "ok": true
+    },
+    {
+      "name": "borrador disponible en la misma sesión",
+      "ok": true
+    },
+    {
+      "name": "tras cerrar sesión el borrador se elimina",
+      "ok": true
+    },
+    {
+      "name": "paciente inexistente: «Paciente no encontrado»",
+      "ok": true
+    },
+    {
+      "name": "sin sesión: el expediente por URL no se muestra",
+      "ok": true,
+      "detail": "http://127.0.0.1:5180/inicio"
+    },
+    {
+      "name": "asistente: abre el expediente y ve «Editar datos»",
+      "ok": true
+    },
+    {
+      "name": "sin errores JS ni respuestas 5xx",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "pacienteCreado": "Paciente E2E Ficticio 821588"
+}

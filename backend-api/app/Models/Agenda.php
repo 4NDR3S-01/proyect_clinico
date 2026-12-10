@@ -16,6 +16,7 @@ class Agenda extends Model
 
     protected $fillable = [
         'paciente_id',
+        'servicio_id',
         'nombre_reserva',
         'fecha',
         'hora_inicio',
@@ -26,18 +27,27 @@ class Agenda extends Model
         'diagnostico',
         'tratamiento',
         'observacion',
+        'llegada_en',
+        'no_asistio',
     ];
 
     protected function casts(): array
     {
         return [
             'fecha' => 'date:Y-m-d',
+            'llegada_en' => 'datetime',
+            'no_asistio' => 'boolean',
         ];
     }
 
     public function paciente(): BelongsTo
     {
         return $this->belongsTo(Paciente::class);
+    }
+
+    public function servicio(): BelongsTo
+    {
+        return $this->belongsTo(ServicioConsultorio::class, 'servicio_id');
     }
 
     public function actividad(): HasOne

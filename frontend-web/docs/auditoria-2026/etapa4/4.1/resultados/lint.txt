@@ -1,0 +1,2 @@
+docs/auditoria-2026/etapa3/resultados/reg3.cjs:252:11: warning eslint(no-unused-vars): Variable 'metric' is declared but never used. Unused variables should start with a '_'. help: Consider removing this declaration.
+exit=0

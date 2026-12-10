@@ -1,0 +1,48 @@
+# backend-api (rama frontend-web, HEAD a1e1d12) vs origin/backend (7ea26c5)
+# merge-base: efe82f3
+
+ backend-api/.env.example                                                                             |   34 ++-
+ backend-api/app/Events/CitaActualizada.php                                                           |   45 ----
+ backend-api/app/Events/CitaCambioEstado.php                                                          |   77 +++++++
+ backend-api/app/Http/Controllers/Api/Agenda/AgendaController.php                                     |   17 +-
+ backend-api/app/Http/Controllers/Api/Paciente/PacienteController.php                                 |    9 +-
+ backend-api/app/Http/Controllers/Api/Receta/PlantillaRecetaController.php                            |  129 -----------
+ backend-api/app/Http/Controllers/Api/Receta/RecetaController.php                                     |  226 -------------------
+ backend-api/app/Http/Requests/Clinica/StoreDiagnosticoRequest.php                                    |   29 ---
+ backend-api/app/Http/Requests/Clinica/StoreRecetaRequest.php                                         |   29 ---
+ backend-api/app/Http/Requests/Clinica/StoreTratamientoRequest.php                                    |   29 ---
+ backend-api/app/Listeners/RegistrarEventoDeCita.php                                                  |   27 +++
+ backend-api/app/Models/Agenda.php                                                                    |    1 +
+ backend-api/app/Models/PlantillaReceta.php                                                           |   28 ---
+ backend-api/app/Models/Receta.php                                                                    |   44 ----
+ backend-api/app/Observers/AgendaObserver.php                                                         |   68 ++++++
+ backend-api/app/Providers/AppServiceProvider.php                                                     |   10 +
+ backend-api/app/Services/ActividadService.php                                                        |  132 +++++++++--
+ backend-api/app/Services/AgendaService.php                                                           | 1115 +++++++++++++++++++++++++++++++++++++++++++++++++++---------------------------------------
+ backend-api/app/Services/PacienteService.php                                                         |  159 +++++++++++--
+ backend-api/app/Services/RecetaService.php                                                           |  211 -----------------
+ backend-api/bootstrap/app.php                                                                        |   12 +-
+ backend-api/composer.json                                                                            |    1 -
+ backend-api/composer.lock                                                                            |  910 +------------------------------------------------------------------------
+ backend-api/config/broadcasting.php                                                                  |   82 -------
+ backend-api/config/logging.php                                                                       |    8 +
+ backend-api/config/reverb.php                                                                        |  102 ---------
+ backend-api/database/migrations/2026_11_10_202239_add_nombre_reserva_to_agenda_table.php             |   30 +++
+ backend-api/database/migrations/2026_11_10_205241_make_paciente_id_nullable_in_actividades_table.php |   28 +++
+ backend-api/database/migrations/2026_11_20_000001_drop_recetas_tables.php                            |   59 +++++
+ backend-api/despliegue/eventos.ps1                                                                   |   21 ++
+ backend-api/despliegue/instalar.ps1                                                                  |    2 +
+ backend-api/docs/img/eventos-panel-en-vivo.png                                                       |  Bin 0 -> 305483 bytes
+ backend-api/docs/practica-eventos-cita-medica.md                                                     |  489 ++++++++++++++++++++++++++++++++++++++++
+ backend-api/package-lock.json                                                                        |   41 ----
+ backend-api/package.json                                                                             |    2 -
+ backend-api/phpunit.xml                                                                              |    1 +
+ backend-api/resources/js/bootstrap.js                                                                |    8 -
+ backend-api/resources/js/echo.js                                                                     |   14 --
+ backend-api/routes/api.php                                                                           |   53 +----
+ backend-api/routes/channels.php                                                                      |   18 --
+ backend-api/tests/Feature/AuditoriaTransaccionesTest.php                                             |   10 +-
+ backend-api/tests/Feature/EsquemasTrazabilidadTest.php                                               |    2 +-
+ backend-api/tests/Feature/EventosCitaTest.php                                                        |  169 ++++++++++++++
+ backend-api/tests/Feature/RecetasTest.php                                                            |  150 ------------
+ 44 files changed, 1933 insertions(+), 2698 deletions(-)

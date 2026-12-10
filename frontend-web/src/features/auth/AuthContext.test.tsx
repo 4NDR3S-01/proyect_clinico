@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import { AppRouter } from '../../app/AppRouter'
 import { AUTH_UNAUTHORIZED_EVENT } from '../../services/apiClient'
@@ -24,12 +24,42 @@ function SessionProbe() {
   </>
 }
 
+// El Dashboard es una ruta lazy(): su primera importación transforma en frío todo su grafo de módulos (Vite),
+// lo que con la máquina cargada superaba el plazo de findBy y de la propia prueba. Es preparación, no
+// comportamiento: se precarga aquí, con su propio plazo, y las pruebas miden solo la navegación.
+beforeAll(async () => { await import('../dashboard/DashboardPage') }, 30_000)
+
 beforeEach(() => {
   sessionStorage.clear()
   vi.resetAllMocks()
 })
 
 describe('AuthProvider', () => {
+  it('does not restore a login response after local logout', async () => {
+    let resolveLogin!: (response: Awaited<ReturnType<typeof authService.login>>) => void
+    vi.mocked(authService.login).mockReturnValue(new Promise((resolve) => { resolveLogin = resolve }))
+    vi.mocked(authService.logout).mockResolvedValue()
+    render(<AuthProvider><SessionProbe/></AuthProvider>)
+    fireEvent.click(screen.getByRole('button', { name: 'Login' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Logout' }))
+    await act(async () => { resolveLogin({ message: 'OK', token_type: 'Bearer', access_token: 'late-token', user: confirmedUser }) })
+    expect(screen.getByTestId('auth-status')).toHaveTextContent('guest')
+    expect(getAccessToken()).toBeNull()
+  })
+
+  it('does not clear a new account when an earlier logout finishes', async () => {
+    let resolveLogout!: () => void
+    vi.mocked(authService.logout).mockReturnValue(new Promise((resolve) => { resolveLogout = resolve }))
+    vi.mocked(authService.login).mockResolvedValue({ message: 'OK', token_type: 'Bearer', access_token: 'new-token', user: confirmedUser })
+    render(<AuthProvider><SessionProbe/></AuthProvider>)
+    fireEvent.click(screen.getByRole('button', { name: 'Logout' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Login' }))
+    expect(await screen.findByText('authenticated')).toBeInTheDocument()
+    await act(async () => { resolveLogout() })
+    expect(screen.getByTestId('auth-status')).toHaveTextContent('authenticated')
+    expect(getAccessToken()).toBe('new-token')
+  })
+
   it('restores a patient without exposing the administrative shell and allows real logout', async () => {
     setAccessToken('token-existente')
     vi.mocked(authService.getCurrentUser).mockResolvedValue({ ...confirmedUser, role: 'paciente', paciente_id: 'patient-id' })
@@ -124,7 +154,7 @@ describe('AuthProvider', () => {
     render(<MemoryRouter initialEntries={['/']}><AuthProvider><AppRouter/></AuthProvider></MemoryRouter>)
 
     expect(await screen.findByRole('heading', { name: 'Bienvenida, Doctora' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Abrir menú de perfil' }))
+    fireEvent.click(screen.getByRole('button', { name: /abrir menú de perfil/i }))
     fireEvent.click(screen.getByRole('menuitem', { name: 'Cerrar sesión' }))
 
     expect(await screen.findByRole('heading', { name: 'Tu salud dental merece una atención cercana.' })).toBeInTheDocument()

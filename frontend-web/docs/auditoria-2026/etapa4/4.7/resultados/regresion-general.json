@@ -1,0 +1,381 @@
+{
+  "fecha": "2026-12-01T15:52:45.281Z",
+  "base": "http://127.0.0.1:5180",
+  "api": "http://127.0.0.1:8010/api",
+  "total": 36,
+  "aprobadas": 36,
+  "results": [
+    {
+      "name": "doctora 375px /: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/"
+        }
+      }
+    },
+    {
+      "name": "doctora 375px /agenda: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/agenda"
+        }
+      }
+    },
+    {
+      "name": "doctora 375px /citas-medicas: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/citas-medicas"
+        }
+      }
+    },
+    {
+      "name": "doctora 375px /pacientes: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/pacientes"
+        }
+      }
+    },
+    {
+      "name": "doctora 375px /actividades: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/actividades"
+        }
+      }
+    },
+    {
+      "name": "doctora 375px /caja: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/caja"
+        }
+      }
+    },
+    {
+      "name": "doctora 375px /servicios: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/servicios"
+        }
+      }
+    },
+    {
+      "name": "doctora 375px /reportes: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/reportes"
+        }
+      }
+    },
+    {
+      "name": "doctora 375px /usuarios: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/usuarios"
+        }
+      }
+    },
+    {
+      "name": "doctora 375px /configuracion: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/configuracion"
+        }
+      }
+    },
+    {
+      "name": "doctora 375px: sin errores JS ni 5xx",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "doctora 1440px /: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/"
+        }
+      }
+    },
+    {
+      "name": "doctora 1440px /agenda: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/agenda"
+        }
+      }
+    },
+    {
+      "name": "doctora 1440px /citas-medicas: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/citas-medicas"
+        }
+      }
+    },
+    {
+      "name": "doctora 1440px /pacientes: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/pacientes"
+        }
+      }
+    },
+    {
+      "name": "doctora 1440px /actividades: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/actividades"
+        }
+      }
+    },
+    {
+      "name": "doctora 1440px /caja: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/caja"
+        }
+      }
+    },
+    {
+      "name": "doctora 1440px /servicios: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/servicios"
+        }
+      }
+    },
+    {
+      "name": "doctora 1440px /reportes: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/reportes"
+        }
+      }
+    },
+    {
+      "name": "doctora 1440px /usuarios: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/usuarios"
+        }
+      }
+    },
+    {
+      "name": "doctora 1440px /configuracion: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/configuracion"
+        }
+      }
+    },
+    {
+      "name": "doctora 1440px: sin errores JS ni 5xx",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "asistente 375px /: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/"
+        }
+      }
+    },
+    {
+      "name": "asistente 375px /agenda: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/agenda"
+        }
+      }
+    },
+    {
+      "name": "asistente 375px /citas-medicas: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/citas-medicas"
+        }
+      }
+    },
+    {
+      "name": "asistente 375px /pacientes: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/pacientes"
+        }
+      }
+    },
+    {
+      "name": "asistente 375px /actividades: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/actividades"
+        }
+      }
+    },
+    {
+      "name": "asistente 375px /usuarios: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/usuarios"
+        }
+      }
+    },
+    {
+      "name": "asistente 375px: sin errores JS ni 5xx",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "asistente 1440px /: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/"
+        }
+      }
+    },
+    {
+      "name": "asistente 1440px /agenda: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/agenda"
+        }
+      }
+    },
+    {
+      "name": "asistente 1440px /citas-medicas: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/citas-medicas"
+        }
+      }
+    },
+    {
+      "name": "asistente 1440px /pacientes: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/pacientes"
+        }
+      }
+    },
+    {
+      "name": "asistente 1440px /actividades: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/actividades"
+        }
+      }
+    },
+    {
+      "name": "asistente 1440px /usuarios: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "violations": [],
+        "layout": {
+          "overflow": false,
+          "path": "/usuarios"
+        }
+      }
+    },
+    {
+      "name": "asistente 1440px: sin errores JS ni 5xx",
+      "ok": true,
+      "detail": []
+    }
+  ]
+}

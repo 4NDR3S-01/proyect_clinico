@@ -1,0 +1,338 @@
+{
+  "fecha": "2026-12-01T16:44:39.111Z",
+  "base": "http://127.0.0.1:5180",
+  "api": "http://127.0.0.1:8010/api",
+  "total": 51,
+  "aprobadas": 51,
+  "results": [
+    {
+      "name": "Caja: indicadores del día iguales a /reportes/caja",
+      "ok": true,
+      "detail": {
+        "periodo": "dia",
+        "movimientos": [],
+        "ingresos": "0.00",
+        "egresos": "0.00",
+        "saldo": "0.00"
+      }
+    },
+    {
+      "name": "Caja: doble clic → un solo egreso en la base",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "Caja: egresos del servidor +12.34",
+      "ok": true,
+      "detail": {
+        "periodo": "dia",
+        "movimientos": [
+          {
+            "id": "01a2327c-c902-7304-9400-4e45866bbe24",
+            "tipo": "egreso",
+            "fecha": "2026-12-01",
+            "concepto": "Egreso E2E ficticio 361755",
+            "ingreso": "0.00",
+            "egreso": "12.34",
+            "agenda_id": null,
+            "codigo_paciente": null,
+            "nombres": null
+          }
+        ],
+        "ingresos": "0.00",
+        "egresos": "12.34",
+        "saldo": "-12.34"
+      }
+    },
+    {
+      "name": "Caja: indicadores actualizados con los totales del servidor",
+      "ok": true
+    },
+    {
+      "name": "Caja: foco devuelto a «Registrar egreso»",
+      "ok": true
+    },
+    {
+      "name": "Caja: el aviso de éxito se cierra",
+      "ok": true
+    },
+    {
+      "name": "Caja: tipo + búsqueda → 1 movimiento",
+      "ok": true
+    },
+    {
+      "name": "Caja: subtotal de la vista separado de los totales",
+      "ok": true
+    },
+    {
+      "name": "Caja: CSV con BOM, cabecera y el egreso en negativo",
+      "ok": true,
+      "detail": "caja-dia-2026-12-01-filtrado.csv"
+    },
+    {
+      "name": "Caja: edición persistida (egresos +20.00 respecto al inicio)",
+      "ok": true,
+      "detail": {
+        "periodo": "dia",
+        "movimientos": [
+          {
+            "id": "01a2327c-c902-7304-9400-4e45866bbe24",
+            "tipo": "egreso",
+            "fecha": "2026-12-01",
+            "concepto": "Egreso E2E ficticio 361755",
+            "ingreso": "0.00",
+            "egreso": "20.00",
+            "agenda_id": null,
+            "codigo_paciente": null,
+            "nombres": null
+          }
+        ],
+        "ingresos": "0.00",
+        "egresos": "20.00",
+        "saldo": "-20.00"
+      }
+    },
+    {
+      "name": "Caja: tras recargar, los indicadores coinciden con el servidor",
+      "ok": true
+    },
+    {
+      "name": "Dashboard: «Saldo del mes» = servidor y bajó 20.00",
+      "ok": true,
+      "detail": {
+        "antes": "0.00",
+        "despues": "-20.00"
+      }
+    },
+    {
+      "name": "Caja: la confirmación muestra el egreso",
+      "ok": true
+    },
+    {
+      "name": "Caja: cancelar no elimina",
+      "ok": true
+    },
+    {
+      "name": "Caja: eliminación confirmada y totales de vuelta al inicio",
+      "ok": true
+    },
+    {
+      "name": "Caja: mes actual = servidor (totales y nº de movimientos)",
+      "ok": true
+    },
+    {
+      "name": "Caja: 2026-11 = servidor (indicadores)",
+      "ok": true
+    },
+    {
+      "name": "Caja: CSV del mes completo = API (filas y saldo neto)",
+      "ok": true,
+      "detail": {
+        "filas": 3,
+        "api": 3,
+        "csvNet": 80,
+        "saldo": "80.00"
+      }
+    },
+    {
+      "name": "Caja: sin conexión muestra error con «Reintentar»",
+      "ok": true
+    },
+    {
+      "name": "Caja: «Reintentar» recupera los indicadores",
+      "ok": true
+    },
+    {
+      "name": "Reportes: económico global = API",
+      "ok": true
+    },
+    {
+      "name": "Reportes: 12 meses del año = API",
+      "ok": true
+    },
+    {
+      "name": "Reportes: total anual = suma de los 12 meses del servidor",
+      "ok": true
+    },
+    {
+      "name": "Reportes: citas por estado = API",
+      "ok": true
+    },
+    {
+      "name": "Reportes: el detalle del mes enfocado (gráfico) coincide con la API",
+      "ok": true,
+      "detail": "Diciembre\n$0.00\nIngresos\n$0.00\nEgresos\n$0.00\nSaldo"
+    },
+    {
+      "name": "Reportes: la comparación pide el año anterior una sola vez",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "Reportes: CSV anual con 12 meses y columnas comparativas",
+      "ok": true,
+      "detail": "Mes;Ingresos 2026;Egresos 2026;Saldo 2026;Ingresos 2025;Egresos 2025;Saldo 2025"
+    },
+    {
+      "name": "Reportes: cada mes del CSV coincide con la API (año y año anterior, por número de mes)",
+      "ok": true
+    },
+    {
+      "name": "Reportes: «Imprimir» abre la impresión",
+      "ok": true
+    },
+    {
+      "name": "Reportes: la vista de impresión oculta navegación y acciones",
+      "ok": true
+    },
+    {
+      "name": "Reportes: impresión real (PDF A4) generada sin contenido fuera de la página",
+      "ok": true,
+      "detail": {
+        "printOverflow": 0,
+        "bytes": 113360
+      }
+    },
+    {
+      "name": "Reportes: con un reporte fallido avisa antes de imprimir, cancelar no imprime y el aviso sale en papel",
+      "ok": true,
+      "detail": {
+        "listed": true,
+        "cancelled": true,
+        "warningPrinted": true
+      }
+    },
+    {
+      "name": "caja 375px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "reportes 375px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "caja 375px: diálogo de egreso sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "caja 768px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "reportes 768px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "caja 1024px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "reportes 1024px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "caja 1280px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "reportes 1280px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "caja 1440px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "reportes 1440px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "caja 1440px: diálogo de egreso sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "caja 1920px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "reportes 1920px: axe sin violaciones y sin desbordamiento",
+      "ok": true,
+      "detail": {
+        "axe": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "asistente: /caja por URL no muestra el módulo",
+      "ok": true
+    },
+    {
+      "name": "asistente: /reportes por URL no muestra el módulo",
+      "ok": true
+    },
+    {
+      "name": "asistente: el menú no ofrece Caja ni Reportes",
+      "ok": true
+    },
+    {
+      "name": "403: el backend rechaza Caja, egresos y reportes a la asistente",
+      "ok": true,
+      "detail": [
+        403,
+        403,
+        403
+      ]
+    },
+    {
+      "name": "sin errores JS, sin 5xx y sin diálogos nativos",
+      "ok": true,
+      "detail": []
+    }
+  ]
+}

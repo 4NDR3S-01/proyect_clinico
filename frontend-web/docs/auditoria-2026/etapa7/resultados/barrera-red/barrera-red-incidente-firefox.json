@@ -1,0 +1,29 @@
+{
+  "fecha": "2026-12-02T22:05:04.365Z",
+  "base": "http://127.0.0.1:4182",
+  "api": "http://127.0.0.1:8010/api",
+  "total": 1,
+  "aprobadas": 0,
+  "results": [
+    {
+      "name": "Sonda del destino efectivo de la API",
+      "ok": false,
+      "detail": "E2E bloqueado: el frontend de http://127.0.0.1:4182 envía la verificación de sesión a https://gestion-proyect-t299.onrender.com/api/user en lugar de http://127.0.0.1:8010/api/user. Reconstruye con «npm run build:e2e» (fija VITE_API_BASE_URL local)."
+    }
+  ],
+  "barreraRed": {
+    "proxy": "http://127.0.0.1:9",
+    "intentosBloqueados": [
+      {
+        "url": "https://gestion-proyect-t299.onrender.com/api/user",
+        "kind": "xhr"
+      }
+    ]
+  },
+  "intentosBloqueados": [
+    {
+      "url": "https://gestion-proyect-t299.onrender.com/api/user",
+      "kind": "xhr"
+    }
+  ]
+}

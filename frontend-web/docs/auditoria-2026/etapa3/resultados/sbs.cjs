@@ -1,0 +1,5 @@
+// Composición antes | después reducida. node sbs.cjs <dirAntes> <dirDespues> <out> <scale> <maxH> name...
+const { PNG } = require('pngjs'); const fs = require('fs'); const path = require('path')
+const [A, B, OUT, sc, maxH, ...names] = process.argv.slice(2); const s = Number(sc); const MH = Number(maxH)
+const down = (f) => { const i = PNG.sync.read(fs.readFileSync(f)); const w = Math.floor(i.width * s), h = Math.min(Math.floor(i.height * s), MH); const o = new PNG({ width: w, height: h }); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const si = (Math.floor(y / s) * i.width + Math.floor(x / s)) * 4, di = (y * w + x) * 4; for (let k = 0; k < 4; k++) o.data[di + k] = i.data[si + k] } return o }
+for (const n of names) { const a = down(path.join(A, n + '.png')), b = down(path.join(B, n + '.png')); const w = a.width + b.width + 12, h = Math.max(a.height, b.height); const o = new PNG({ width: w, height: h }); o.data.fill(200); PNG.bitblt(a, o, 0, 0, a.width, a.height, 0, 0); PNG.bitblt(b, o, 0, 0, b.width, b.height, a.width + 12, 0); fs.writeFileSync(path.join(OUT, 'sbs-' + n + '.png'), PNG.sync.write(o)) }

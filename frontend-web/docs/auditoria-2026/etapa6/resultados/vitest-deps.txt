@@ -1,0 +1,1 @@
+JSON report written to C:/Users/hache/Desktop/gestion/proyect_clinico/frontend-web/docs/auditoria-2026/etapa6/resultados/vitest-deps.json

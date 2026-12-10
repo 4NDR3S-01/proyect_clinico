@@ -1,0 +1,219 @@
+
+ RUN  v5.0.1 <frontend-web>
+
+ ❯ src/features/audit/ChangeHistorySection.test.tsx (3 tests | 1 failed) 1215ms
+   ❯ change history (3)
+     × shows deleted rows with JSON details and filters only on submission 1148ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/audit/ChangeHistorySection.test.tsx > change history > shows deleted rows with JSON details and filters only on submission
+TestingLibraryElementError: Unable to find role="button" and name `/Ver cambio/`
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"change-history-title"[39m
+      [33mclass[39m=[32m"admin-reveal space-y-5"[39m
+    [36m>[39m
+      [36m<div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"admin-kicker"[39m
+        [36m>[39m
+          [0mRegistro y seguimiento[0m
+        [36m</p>[39m
+        [36m<h2[39m
+          [33mclass[39m=[32m"mt-2 text-xl font-semibold text-ink-950"[39m
+          [33mid[39m=[32m"change-history-title"[39m
+        [36m>[39m
+          [0mHistorial de cambios[0m
+        [36m</h2>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"admin-body mt-2"[39m
+        [36m>[39m
+          [0mConsulta los últimos cambios registrados por Laravel, hasta 200 resultados por consulta. Los filtros se aplican en el servidor.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<form[39m
+        [33maria-label[39m=[32m"Filtros del historial de cambios"[39m
+        [33mclass[39m=[32m"admin-surface grid items-end gap-3 rounded-[20px] p-5 sm:grid-cols-2 xl:grid-cols-5"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"min-w-0 text-sm font-medium text-ink-950"[39m
+        [36m>[39m
+          [0mTabla[0m
+          [36m<input[39m
+            [33mclass[39m=[32m"admin-input mt-2 w-full text-sm"[39m
+            [33mmaxlength[39m=[32m"100"[39m
+            [33mtype[39m=[32m"text"[39m
+            [33mvalue[39m=[32m""[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"min-w-0 text-sm font-medium text-ink-950"[39m
+        [36m>[39m
+          [0mID del registro[0m
+          [36m<input[39m
+            [33mclass[39m=[32m"admin-input mt-2 w-full text-sm"[39m
+            [33mmaxlength[39m=[32m"100"[39m
+            [33mtype[39m=[32m"text"[39m
+            [33mvalue[39m=[32m""[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"min-w-0 text-sm font-medium text-ink-950"[39m
+        [36m>[39m
+          [0mUUID del usuario[0m
+          [36m<input[39m
+            [33mclass[39m=[32m"admin-input mt-2 w-full text-sm"[39m
+            [33mpattern[39m=[32m"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"[39m
+            [33mtype[39m=[32m"text"[39m
+            [33mvalue[39m=[32m""[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"min-w-0 text-sm font-medium text-ink-950"[39m
+        [36m>[39m
+          [0mFecha[0m
+          [36m<input[39m
+            [33mclass[39m=[32m"admin-input mt-2 w-full text-sm"[39m
+            [33mtype[39m=[32m"date"[39m
+            [33mvalue[39m=[32m""[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"admin-primary min-h-11 rounded-lg px-4 text-sm font-semibold"[39m
+          [33mtype[39m=[32m"submit"[39m
+        [36m>[39m
+          [0mAplicar filtros[0m
+        [36m</button>[39m
+      [36m</form>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"admin-muted admin-loading py-4 text-sm"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"admin-spinner"[39m
+        [36m/>[39m
+        [0mCargando información…[0m
+      [36m</p>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"change-history-title"[39m
+      [33mclass[39m=[32m"admin-reveal space-y-5"[39m
+    [36m>[39m
+      [36m<div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"admin-kicker"[39m
+        [36m>[39m
+          [0mRegistro y seguimiento[0m
+        [36m</p>[39m
+        [36m<h2[39m
+          [33mclass[39m=[32m"mt-2 text-xl font-semibold text-ink-950"[39m
+          [33mid[39m=[32m"change-history-title"[39m
+        [36m>[39m
+          [0mHistorial de cambios[0m
+        [36m</h2>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"admin-body mt-2"[39m
+        [36m>[39m
+          [0mConsulta los últimos cambios registrados por Laravel, hasta 200 resultados por consulta. Los filtros se aplican en el servidor.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<form[39m
+        [33maria-label[39m=[32m"Filtros del historial de cambios"[39m
+        [33mclass[39m=[32m"admin-surface grid items-end gap-3 rounded-[20px] p-5 sm:grid-cols-2 xl:grid-cols-5"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"min-w-0 text-sm font-medium text-ink-950"[39m
+        [36m>[39m
+          [0mTabla[0m
+          [36m<input[39m
+            [33mclass[39m=[32m"admin-input mt-2 w-full text-sm"[39m
+            [33mmaxlength[39m=[32m"100"[39m
+            [33mtype[39m=[32m"text"[39m
+            [33mvalue[39m=[32m""[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"min-w-0 text-sm font-medium text-ink-950"[39m
+        [36m>[39m
+          [0mID del registro[0m
+          [36m<input[39m
+            [33mclass[39m=[32m"admin-input mt-2 w-full text-sm"[39m
+            [33mmaxlength[39m=[32m"100"[39m
+            [33mtype[39m=[32m"text"[39m
+            [33mvalue[39m=[32m""[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"min-w-0 text-sm font-medium text-ink-950"[39m
+        [36m>[39m
+          [0mUUID del usuario[0m
+          [36m<input[39m
+            [33mclass[39m=[32m"admin-input mt-2 w-full text-sm"[39m
+            [33mpattern[39m=[32m"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"[39m
+            [33mtype[39m=[32m"text"[39m
+            [33mvalue[39m=[32m""[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"min-w-0 text-sm font-medium text-ink-950"[39m
+        [36m>[39m
+          [0mFecha[0m
+          [36m<input[39m
+            [33mclass[39m=[32m"admin-input mt-2 w-full text-sm"[39m
+            [33mtype[39m=[32m"date"[39m
+            [33mvalue[39m=[32m""[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"admin-primary min-h-11 rounded-lg px-4 text-sm font-semibold"[39m
+          [33mtype[39m=[32m"submit"[39m
+        [36m>[39m
+          [0mAplicar filtros[0m
+        [36m</button>[39m
+      [36m</form>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"admin-muted admin-loading py-4 text-sm"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"admin-spinner"[39m
+        [36m/>[39m
+        [0mCargando información…[0m
+      [36m</p>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/features/audit/ChangeHistorySection.test.tsx:16:34
+     14|   it('shows deleted rows with JSON details and filters only on submiss…
+     15|     show()
+     16|     fireEvent.click(await screen.findByRole('button', { name: /Ver cam…
+       |                                  ^
+     17|     const panel = screen.getByRole('dialog', { name: 'Detalle del camb…
+     18|     expect(within(panel).getByText(/Dato anterior/)).toBeInTheDocument…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 70 passed (71)
+      Tests  1 failed | 675 passed (676)
+   Start at  14:56:53
+   Duration  21.85s (tests 40%, environment 38%, setup 12%, transform 5%, import 5%)
+
+Environment  jsdom was created 71 times · 139.53s total, 38% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

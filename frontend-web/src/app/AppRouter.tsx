@@ -4,33 +4,37 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { AUTH_FORBIDDEN_EVENT } from '../services/apiClient'
 import { useAuth } from '../features/auth/authContext'
 import { canAccessArea, isStaffRole, type RestrictedArea } from '../features/auth/roleAccess'
+import { resolveReturnPath, returnStateFor } from '../features/auth/returnPath'
 import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage'
 import { LoginPage } from '../features/auth/LoginPage'
 import { LoadingState } from '../components/states/LoadingState'
 import { AppLayout } from '../layouts/AppLayout'
 import { PublicLayout } from '../layouts/PublicLayout'
 import { PublicHomePage } from '../features/public-home/PublicHomePage'
-import { LiveAppointments } from '../features/realtime/LiveAppointments'
+import { RouteErrorBoundary } from './RouteErrorBoundary'
+import { routeModules } from './routeModules'
 
-const DashboardPage = lazy(() => import('../features/dashboard/DashboardPage').then((module) => ({ default: module.DashboardPage })))
-const AgendaPage = lazy(() => import('../features/agenda/AgendaPage').then((module) => ({ default: module.AgendaPage })))
-const MedicalAppointmentsPage = lazy(() => import('../features/medical-appointments/MedicalAppointmentsPage').then((module) => ({ default: module.MedicalAppointmentsPage })))
-const ActivitiesPage = lazy(() => import('../features/activities/ActivitiesPage').then((module) => ({ default: module.ActivitiesPage })))
-const CashPage = lazy(() => import('../features/cash/CashPage').then((module) => ({ default: module.CashPage })))
-const PatientsPage = lazy(() => import('../features/patients/PatientsPage').then((module) => ({ default: module.PatientsPage })))
-const PatientWorkspace = lazy(() => import('../features/patients/PatientWorkspace').then((module) => ({ default: module.PatientWorkspace })))
-const PatientDiagnosisSection = lazy(() => import('../features/patients/PatientDiagnosisSection').then((module) => ({ default: module.PatientDiagnosisSection })))
-const ClinicalHistorySection = lazy(() => import('../features/clinical-history/ClinicalHistorySection').then((module) => ({ default: module.ClinicalHistorySection })))
-const PatientEvidenceSection = lazy(() => import('../features/evidence/PatientEvidenceSection').then((module) => ({ default: module.PatientEvidenceSection })))
-const UsersPage = lazy(() => import('../features/assistant/UsersPage').then((module) => ({ default: module.UsersPage })))
-const SystemActivityPage = lazy(() => import('../features/audit/SystemActivityPage').then((module) => ({ default: module.SystemActivityPage })))
-const ReportsPage = lazy(() => import('../features/reports/ReportsPage').then((module) => ({ default: module.ReportsPage })))
-const PatientPrescriptionsSection = lazy(() => import('../features/prescriptions/PatientPrescriptionsSection').then((module) => ({ default: module.PatientPrescriptionsSection })))
-const PrescriptionTemplatesPage = lazy(() => import('../features/prescriptions/PrescriptionTemplatesPage').then((module) => ({ default: module.PrescriptionTemplatesPage })))
-const CatalogPage = lazy(() => import('../features/catalog/CatalogPage').then((module) => ({ default: module.CatalogPage })))
+const DashboardPage = lazy(() => routeModules.dashboard().then((module) => ({ default: module.DashboardPage })))
+const AgendaPage = lazy(() => routeModules.agenda().then((module) => ({ default: module.AgendaPage })))
+const MedicalAppointmentsPage = lazy(() => routeModules.medicalAppointments().then((module) => ({ default: module.MedicalAppointmentsPage })))
+const ActivitiesPage = lazy(() => routeModules.activities().then((module) => ({ default: module.ActivitiesPage })))
+const CashPage = lazy(() => routeModules.cash().then((module) => ({ default: module.CashPage })))
+const PatientsPage = lazy(() => routeModules.patients().then((module) => ({ default: module.PatientsPage })))
+const PatientWorkspace = lazy(() => routeModules.patientWorkspace().then((module) => ({ default: module.PatientWorkspace })))
+const PatientSummarySection = lazy(() => routeModules.patientSummary().then((module) => ({ default: module.PatientSummarySection })))
+const PatientPrintView = lazy(() => routeModules.patientPrint().then((module) => ({ default: module.PatientPrintView })))
+const PatientDiagnosisSection = lazy(() => routeModules.patientDiagnosis().then((module) => ({ default: module.PatientDiagnosisSection })))
+const ClinicalHistorySection = lazy(() => routeModules.clinicalHistory().then((module) => ({ default: module.ClinicalHistorySection })))
+const PatientEvidenceSection = lazy(() => routeModules.patientEvidence().then((module) => ({ default: module.PatientEvidenceSection })))
+const UsersPage = lazy(() => routeModules.users().then((module) => ({ default: module.UsersPage })))
+const SystemActivityPage = lazy(() => routeModules.systemActivity().then((module) => ({ default: module.SystemActivityPage })))
+const ReportsPage = lazy(() => routeModules.reports().then((module) => ({ default: module.ReportsPage })))
+const CatalogPage = lazy(() => routeModules.catalog().then((module) => ({ default: module.CatalogPage })))
 
 function ProtectedRouteContent() {
-  return <Suspense fallback={<LoadingState/>}><Outlet/></Suspense>
+  // Un fallo al cargar o mostrar una sección (p. ej., sin conexión) queda dentro del layout y se descarta al navegar.
+  const { pathname } = useLocation()
+  return <RouteErrorBoundary resetKey={pathname}><Suspense fallback={<LoadingState/>}><Outlet/></Suspense></RouteErrorBoundary>
 }
 
 function LoadingSession() {
@@ -50,7 +54,7 @@ function RestrictedRoute({ area }: { area: RestrictedArea }) {
 }
 
 function ProtectedArea() {
-  const { status: authStatus, user, logout } = useAuth()
+  const { status: authStatus, user, sessionError, logout } = useAuth()
   const location = useLocation()
   const [forbidden, setForbidden] = useState(false)
   const [logoutPending, setLogoutPending] = useState(false)
@@ -61,6 +65,8 @@ function ProtectedArea() {
     return () => window.removeEventListener(AUTH_FORBIDDEN_EVENT, onForbidden)
   }, [authStatus])
   if (authStatus === 'loading') return <LoadingSession/>
+  // Sesión expirada o no verificable: se informa en /acceso y se recuerda la ruta para volver tras autenticarse.
+  if (authStatus !== 'authenticated' && sessionError) return <Navigate replace state={returnStateFor(location)} to="/acceso"/>
   if (authStatus !== 'authenticated') return location.pathname === '/' ? <PublicHomePage/> : <Navigate replace to="/inicio"/>
   if (!isStaffRole(user?.role)) return (
     <main className="grid min-h-screen place-items-center bg-slate-50 p-6">
@@ -72,24 +78,24 @@ function ProtectedArea() {
   )
   return <>
     {forbidden ? (
-      <div className="admin-state border-b border-[#b9d7f4] bg-[#eaf5ff] px-4 py-4 text-[#174b83] sm:px-7" role="alert">
-        <div className="mx-auto flex max-w-[1450px] flex-wrap items-center gap-x-5 gap-y-2"><div className="flex-1"><h2 className="font-semibold">Acceso no autorizado</h2><p className="mt-1 text-sm leading-6">No tienes permiso para completar esta operación.</p></div><button className="min-h-11 rounded-[10px] border border-[#83b7eb] px-4 text-sm font-semibold hover:bg-[#dceeff] focus-visible:outline-2 focus-visible:outline-offset-2" onClick={() => setForbidden(false)} type="button">Cerrar aviso</button></div>
+      <div className="admin-state border-b border-[color:var(--ds-brand-200)] bg-[color:var(--ds-brand-50)] px-4 py-4 text-clinic-700 sm:px-7" role="alert">
+        <div className="mx-auto flex max-w-[1450px] flex-wrap items-center gap-x-5 gap-y-2"><div className="flex-1"><h2 className="font-semibold">Acceso no autorizado</h2><p className="mt-1 text-sm leading-6">No tienes permiso para completar esta operación.</p></div><button className="min-h-11 rounded-[10px] border border-[color:var(--ds-brand-300)] px-4 text-sm font-semibold hover:bg-[color:var(--ds-brand-100)] focus-visible:outline-2 focus-visible:outline-offset-2" onClick={() => setForbidden(false)} type="button">Cerrar aviso</button></div>
       </div>
     ) : null}
-    <AppLayout/>
-    <LiveAppointments/>
+    <AppLayout key={`${user?.id}:${user?.role}`}/>
   </>
 }
 
 export function AppRouter() {
-  const { status: authStatus } = useAuth()
+  const { status: authStatus, user } = useAuth()
+  const location = useLocation()
 
   return (
     <Routes>
       <Route element={<PublicHomePage/>} path="/inicio"/>
       <Route element={authStatus === 'loading' ? <LoadingSession/> : <Navigate replace to={authStatus === 'authenticated' ? '/' : '/inicio'}/>} path="/login"/>
       <Route element={<PublicLayout/>}>
-        <Route element={authStatus === 'loading' ? <LoadingSession/> : authStatus === 'authenticated' ? <Navigate replace to="/"/> : <LoginPage/>} path="/acceso"/>
+        <Route element={authStatus === 'loading' ? <LoadingSession/> : authStatus === 'authenticated' ? <Navigate replace to={resolveReturnPath(location.state, user?.role)}/> : <LoginPage/>} path="/acceso"/>
         <Route element={authStatus === 'loading' ? <LoadingSession/> : authStatus === 'authenticated' ? <Navigate replace to="/"/> : <ForgotPasswordPage/>} path="/recuperar-contrasena"/>
       </Route>
       <Route element={<ProtectedArea/>}>
@@ -109,20 +115,17 @@ export function AppRouter() {
           <Route element={<PatientsPage/>} path="pacientes"/>
           <Route element={<PatientWorkspace/>} path="pacientes/:patientId">
             <Route element={<Navigate replace to="historial"/>} index/>
-            <Route element={<Navigate replace to="../historial"/>} path="resumen"/>
+            <Route element={<PatientSummarySection/>} path="resumen"/>
+            <Route element={<PatientPrintView/>} path="imprimir"/>
             <Route element={<ClinicalHistorySection/>} path="historial"/>
             <Route element={<PatientDiagnosisSection/>} path="diagnosticos"/>
             <Route element={<Navigate replace to="../diagnosticos?apartado=tratamientos"/>} path="tratamientos"/>
             <Route element={<Navigate replace to="../diagnosticos?apartado=odontograma"/>} path="odontograma"/>
             <Route element={<PatientEvidenceSection/>} path="radiografias"/>
-            <Route element={<PatientPrescriptionsSection/>} path="recetas"/>
           </Route>
         </Route>
         <Route element={<RestrictedRoute area="reportes"/>}>
           <Route element={<ReportsPage/>} path="reportes"/>
-        </Route>
-        <Route element={<RestrictedRoute area="recetas"/>}>
-          <Route element={<PrescriptionTemplatesPage/>} path="plantillas-recetas"/>
         </Route>
         <Route element={<RestrictedRoute area="usuarios"/>}>
           <Route element={<UsersPage/>} path="usuarios"/>

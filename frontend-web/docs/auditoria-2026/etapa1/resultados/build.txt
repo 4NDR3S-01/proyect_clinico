@@ -1,0 +1,57 @@
+
+> frontend-web@0.0.0 build
+> tsc -b && vite build --outDir <tmp>/dist --emptyOutDir
+
+vite v8.3.0 building client environment for production...
+transforming...
+✓ 2170 modules transformed.
+rendering chunks...
+computing gzip size...
+../../../../AppDat<tmp>/dist/index.html                                     0.62 kB │ gzip:   0.37 kB
+../../../../AppDat<tmp>/dist/assets/ActivitiesPage-CMpYTXUA.css             1.39 kB │ gzip:   0.36 kB
+../../../../AppDat<tmp>/dist/assets/AgendaPage-7kza1Cjw.css                 1.50 kB │ gzip:   0.45 kB
+../../../../AppDat<tmp>/dist/assets/MedicalAppointmentsPage-kG2WlUAf.css    1.76 kB │ gzip:   0.49 kB
+../../../../AppDat<tmp>/dist/assets/CashPage-DGHrPYjt.css                   2.95 kB │ gzip:   1.09 kB
+../../../../AppDat<tmp>/dist/assets/index-C32mATRq.css                     93.58 kB │ gzip:  20.37 kB
+../../../../AppDat<tmp>/dist/assets/plural-BI52Ye1g.js                      0.05 kB │ gzip:   0.07 kB
+../../../../AppDat<tmp>/dist/assets/iso-e8zY3lr6.js                         0.09 kB │ gzip:   0.10 kB
+../../../../AppDat<tmp>/dist/assets/chevron-left-B1QC5sRX.js                0.15 kB │ gzip:   0.16 kB
+../../../../AppDat<tmp>/dist/assets/plus-ZVpj-oXO.js                        0.18 kB │ gzip:   0.16 kB
+../../../../AppDat<tmp>/dist/assets/search-D-G_gkud.js                      0.20 kB │ gzip:   0.18 kB
+../../../../AppDat<tmp>/dist/assets/ellipsis-vertical-C5_9fzCj.js           0.29 kB │ gzip:   0.20 kB
+../../../../AppDat<tmp>/dist/assets/pagination-B2QMok40.js                  0.29 kB │ gzip:   0.18 kB
+../../../../AppDat<tmp>/dist/assets/EmptyState-8GhPfwuy.js                  0.56 kB │ gzip:   0.35 kB
+../../../../AppDat<tmp>/dist/assets/odontogramUnsavedChanges-DG6r9TKZ.js    0.70 kB │ gzip:   0.43 kB
+../../../../AppDat<tmp>/dist/assets/IncrementalList-D810L_bj.js             0.72 kB │ gzip:   0.44 kB
+../../../../AppDat<tmp>/dist/assets/serverValidation-CgV4E4O8.js            0.76 kB │ gzip:   0.50 kB
+../../../../AppDat<tmp>/dist/assets/displayFormat-C3ajGCwZ.js               0.82 kB │ gzip:   0.42 kB
+../../../../AppDat<tmp>/dist/assets/patientService-BMGmTPnG.js              0.96 kB │ gzip:   0.48 kB
+../../../../AppDat<tmp>/dist/assets/patientLoadError-C8jWan6f.js            0.98 kB │ gzip:   0.54 kB
+../../../../AppDat<tmp>/dist/assets/reportService-BABS_pj8.js               1.23 kB │ gzip:   0.60 kB
+../../../../AppDat<tmp>/dist/assets/activityService-Den5xbYv.js             1.28 kB │ gzip:   0.54 kB
+../../../../AppDat<tmp>/dist/assets/ErrorState-ClDPberi.js                  1.68 kB │ gzip:   0.86 kB
+../../../../AppDat<tmp>/dist/assets/agendaService-DSvhikVt.js               2.35 kB │ gzip:   0.88 kB
+../../../../AppDat<tmp>/dist/assets/ReportsPage-DYOsabrb.js                 6.90 kB │ gzip:   2.23 kB
+../../../../AppDat<tmp>/dist/assets/PatientWorkspace-Dr850Z_8.js            7.31 kB │ gzip:   2.85 kB
+../../../../AppDat<tmp>/dist/assets/PatientAccountsSection-DWJEt22p.js      7.77 kB │ gzip:   3.03 kB
+../../../../AppDat<tmp>/dist/assets/PatientsPage-4k07rY8S.js               10.24 kB │ gzip:   3.56 kB
+../../../../AppDat<tmp>/dist/assets/PatientEvidenceSection-BGRhzzHH.js     12.69 kB │ gzip:   4.25 kB
+../../../../AppDat<tmp>/dist/assets/CatalogPage-Bb9H6sTD.js                12.81 kB │ gzip:   3.54 kB
+../../../../AppDat<tmp>/dist/assets/ClinicalHistorySection-CPydFsD4.js     13.78 kB │ gzip:   3.82 kB
+../../../../AppDat<tmp>/dist/assets/DashboardPage-DOw43DBC.js              15.19 kB │ gzip:   4.52 kB
+../../../../AppDat<tmp>/dist/assets/UsersPage-BDLDlw3y.js                  15.97 kB │ gzip:   4.38 kB
+../../../../AppDat<tmp>/dist/assets/PatientDiagnosisSection-_WoQoQ51.js    17.04 kB │ gzip:   5.68 kB
+../../../../AppDat<tmp>/dist/assets/SystemActivityPage-CSS-0M3T.js         17.73 kB │ gzip:   5.11 kB
+../../../../AppDat<tmp>/dist/assets/CashPage-CGL-qORV.js                   21.17 kB │ gzip:   6.86 kB
+../../../../AppDat<tmp>/dist/assets/ActivitiesPage-BkAigr6z.js             24.41 kB │ gzip:   7.16 kB
+../../../../AppDat<tmp>/dist/assets/AgendaPage-CHIQ15Vi.js                 28.66 kB │ gzip:   8.09 kB
+../../../../AppDat<tmp>/dist/assets/MedicalAppointmentsPage-CRTFzd_K.js    37.00 kB │ gzip:   9.50 kB
+../../../../AppDat<tmp>/dist/assets/index-SHr7WpRG.js                     607.75 kB │ gzip: 189.95 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 541ms
+EXIT 0

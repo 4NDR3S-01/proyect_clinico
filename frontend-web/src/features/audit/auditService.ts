@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { apiClient } from '../../services/apiClient'
+import { paginatedSchema, type Page } from '../../services/pagination'
 
 const actionSchema = z.object({
   id: z.string(), user_id: z.string().nullable(), usuario: z.string().nullable(), rol: z.string().nullable(),
@@ -13,16 +14,27 @@ function requireApiBaseUrl() {
   if (!apiClient.defaults.baseURL) throw new Error('VITE_API_BASE_URL is not configured')
 }
 
-export async function getRecordedActions(fecha?: string, signal?: AbortSignal): Promise<RecordedAction[]> {
-  requireApiBaseUrl()
-  const { data } = await apiClient.get<unknown>('/configuracion/acciones', { params: fecha ? { fecha } : {}, ...(signal ? { signal } : {}) })
-  return z.object({ acciones: z.array(actionSchema) }).parse(data).acciones
+// Etapa 7.1 · backend 3a383c2: acciones y sesiones son páginas de Laravel (antes { acciones } / { sesiones } completos).
+// El único filtro del servidor es `fecha`; `page` y `per_page` (máximo 100) recorren el resultado.
+export const AUDIT_PER_PAGE = 50
+export type AuditPageParams = { fecha?: string; page?: number }
+const actionPageSchema = paginatedSchema(actionSchema)
+const sessionPageSchema = paginatedSchema(sessionSchema)
+
+function auditParams({ fecha, page = 1 }: AuditPageParams) {
+  return { ...(fecha ? { fecha } : {}), page, per_page: AUDIT_PER_PAGE }
 }
 
-export async function getRecordedSessions(fecha?: string, signal?: AbortSignal): Promise<RecordedSession[]> {
+export async function getRecordedActions(params: AuditPageParams = {}, signal?: AbortSignal): Promise<Page<RecordedAction>> {
   requireApiBaseUrl()
-  const { data } = await apiClient.get<unknown>('/configuracion/sesiones', { params: fecha ? { fecha } : {}, ...(signal ? { signal } : {}) })
-  return z.object({ sesiones: z.array(sessionSchema) }).parse(data).sesiones
+  const { data } = await apiClient.get<unknown>('/configuracion/acciones', { params: auditParams(params), ...(signal ? { signal } : {}) })
+  return actionPageSchema.parse(data)
+}
+
+export async function getRecordedSessions(params: AuditPageParams = {}, signal?: AbortSignal): Promise<Page<RecordedSession>> {
+  requireApiBaseUrl()
+  const { data } = await apiClient.get<unknown>('/configuracion/sesiones', { params: auditParams(params), ...(signal ? { signal } : {}) })
+  return sessionPageSchema.parse(data)
 }
 
 export async function hideRecordedAction(id: string): Promise<string> {

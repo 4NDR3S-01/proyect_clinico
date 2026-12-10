@@ -1,0 +1,165 @@
+{
+ "origin": "http://127.0.0.1:5180",
+ "fecha": "2026-11-26T05:04:20.129Z",
+ "checks": [
+  {
+   "name": "Dashboard: valor inicial de «Citas programadas» (hoy)",
+   "ok": true,
+   "detail": "5"
+  },
+  {
+   "name": "Programar cita abre el formulario con la fecha de hoy",
+   "ok": true,
+   "detail": "26 de noviembre de 2026"
+  },
+  {
+   "name": "Duración calculada en el formulario",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Programar: la cita aparece en «Registros del mes» como programada",
+   "ok": true,
+   "detail": "23:40\n–\n23:50"
+  },
+  {
+   "name": "Horarios ocupados del día incluyen la nueva cita",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Aviso preventivo de cruce visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Conflicto rechazado por el backend; el diálogo sigue abierto con su mensaje",
+   "ok": true,
+   "detail": "Ese horario ya se encuentra ocupado."
+  },
+  {
+   "name": "Dashboard: «Citas programadas» +1 tras programar hoy",
+   "ok": true,
+   "detail": "5 → 6"
+  },
+  {
+   "name": "Dashboard: la cita aparece en «Agenda de hoy»",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Reprogramar (Agenda): la fila muestra el nuevo horario",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Consulta: la cita aparece en el listado filtrado",
+   "ok": true,
+   "detail": "23:50–23:58 Hoy 26 de noviembre de 2026 LF Lucía Ficticia Mora Código: 002 Cita E2E ficticia Programada Ver detalles"
+  },
+  {
+   "name": "Detalle: muestra paciente, horario y duración",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Reprogramar (Citas): el panel refleja 23:52–23:59",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Mensaje de éxito visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Cancelar: el estado pasa a «Cancelada»",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Cancelar: ya no se ofrece reprogramar ni cancelar",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Dashboard: «Citas programadas» vuelve al valor inicial tras cancelar",
+   "ok": true,
+   "detail": "6 → 5"
+  },
+  {
+   "name": "Solicitud programada: el contador de pendientes baja en 1",
+   "ok": true,
+   "detail": "1 → 0"
+  },
+  {
+   "name": "Animación del selector año/mes/días (agenda-view-in 0,3 s)",
+   "ok": true,
+   "detail": "agenda-view-in 0.3s"
+  },
+  {
+   "name": "Animación del diálogo de agenda (agenda-dialog-in 0,25 s)",
+   "ok": true,
+   "detail": "agenda-dialog-in 0.25s"
+  },
+  {
+   "name": "Animación del día seleccionado (agenda-day-in)",
+   "ok": true,
+   "detail": "agenda-day-in 0.2s"
+  },
+  {
+   "name": "Animación del panel de pestaña (medical-tab-enter)",
+   "ok": true,
+   "detail": "medical-tab-enter 0.225s"
+  },
+  {
+   "name": "Animación del panel lateral (medical-panel-enter 0,29 s)",
+   "ok": true,
+   "detail": "medical-panel-enter 0.29s"
+  },
+  {
+   "name": "Con prefers-reduced-motion la animación se desactiva",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "name": "Asistente: Agenda y Citas médicas no aparecen en su menú",
+   "ok": true,
+   "detail": "Dashboard, Pacientes, Actividades"
+  },
+  {
+   "name": "Asistente: acceso directo a /agenda denegado",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Asistente: /agenda no realiza consultas a /api/agenda",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "Asistente: acceso directo a /citas-medicas denegado",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Asistente: /citas-medicas no realiza consultas a /api/agenda",
+   "ok": true,
+   "detail": "0"
+  }
+ ],
+ "errors": [],
+ "http5xx": [],
+ "api": [
+  "POST /agenda/cita-medica → 201",
+  "POST /agenda/cita-medica → 409",
+  "PUT /agenda/01a2163d-a015-71bf-bc02-bd15098e022c → 200",
+  "PUT /agenda/01a2163d-a015-71bf-bc02-bd15098e022c → 200",
+  "PUT /agenda/01a2163d-a015-71bf-bc02-bd15098e022c/cancelar → 200",
+  "PUT /agenda/solicitud/99600d46-176c-4059-bd71-e5671907a036/programar → 200"
+ ],
+ "resumen": {
+  "ok": 29,
+  "total": 29
+ }
+}

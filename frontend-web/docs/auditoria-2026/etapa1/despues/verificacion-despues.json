@@ -1,0 +1,107 @@
+{
+  "phase": "despues",
+  "pid": "01a21020-2e8e-708b-987c-88f482bd7bf6",
+  "axe": {
+    "/inicio": [],
+    "/acceso": [],
+    "/": [],
+    "/agenda": [],
+    "/citas-medicas": [],
+    "/actividades": [],
+    "/caja": [],
+    "/pacientes": [],
+    "/pacientes/P/historial": [],
+    "/pacientes/P/diagnosticos?apartado=odontograma": [],
+    "/pacientes/P/radiografias": [],
+    "/servicios": [],
+    "/reportes": [],
+    "/usuarios": [],
+    "/configuracion": [],
+    "/agenda (combobox abierto)": []
+  },
+  "odontogram": {
+    "390": {
+      "total": 32,
+      "clipped": [],
+      "minWidth": 32,
+      "pageOverflowX": false
+    },
+    "820": {
+      "total": 32,
+      "clipped": [],
+      "minWidth": 34,
+      "pageOverflowX": false
+    },
+    "1280": {
+      "total": 32,
+      "clipped": [],
+      "minWidth": 47,
+      "pageOverflowX": false
+    },
+    "1440": {
+      "total": 32,
+      "clipped": [],
+      "minWidth": 34,
+      "pageOverflowX": false
+    },
+    "1920": {
+      "total": 32,
+      "clipped": [],
+      "minWidth": 46,
+      "pageOverflowX": false
+    }
+  },
+  "loginFocus": {
+    "active": "password",
+    "alert": "El usuario o la contraseña son incorrectos."
+  },
+  "session": {
+    "doctora-retorna": {
+      "after401": {
+        "path": "/acceso",
+        "alert": "Tu sesión expiró. Inicia sesión nuevamente."
+      },
+      "afterLogin": {
+        "path": "/pacientes",
+        "h1": "Pacientes"
+      }
+    },
+    "asistente-ruta-permitida": {
+      "after401": {
+        "path": "/acceso",
+        "alert": "Tu sesión expiró. Inicia sesión nuevamente."
+      },
+      "afterLogin": {
+        "path": "/pacientes",
+        "h1": "Pacientes"
+      }
+    },
+    "doctora-recarga-caja": {
+      "after401": {
+        "path": "/acceso",
+        "alert": "Tu sesión expiró. Inicia sesión nuevamente."
+      },
+      "afterLogin": {
+        "path": "/caja?periodo=mes",
+        "h1": "Caja"
+      }
+    },
+    "asistente-sin-permiso-caja": {
+      "after401": {
+        "path": "/acceso",
+        "alert": "Tu sesión expiró. Inicia sesión nuevamente."
+      },
+      "afterLogin": {
+        "path": "/",
+        "h1": "Bienvenido al consultorio"
+      }
+    }
+  },
+  "comboOptions": [
+    {
+      "text": "Lucía Ficticia Mora Código: 001",
+      "label": null,
+      "labelledby": null
+    }
+  ]
+}

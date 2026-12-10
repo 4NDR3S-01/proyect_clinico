@@ -173,7 +173,8 @@ class EvidenciaClinicaController extends Controller
         $datos = $request->validate([
             'tipo' => [
                 'required',
-                'in:caso_clinico,rx,documento',
+                // El caso clínico (fotos de la consulta) lo registra solo la doctora.
+                'in:rx,documento',
             ],
             'archivo' => self::REGLAS_ARCHIVO,
             'descripcion' => [

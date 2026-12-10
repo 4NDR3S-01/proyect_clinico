@@ -1,0 +1,674 @@
+{
+  "pid": "01a21020-336e-709f-9f1a-8edb808ac44f",
+  "runs": [
+    {
+      "role": "doctora",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "loginMs": 15047,
+      "pages": [
+        {
+          "route": "/",
+          "finalUrl": "/",
+          "ms": 992,
+          "h1": "Tu salud dental merece una atención cercana.",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "n": 11,
+              "help": "Elements must meet minimum color contrast ratio thresholds",
+              "sample": ".public-brand-link > .public-brand > .public-brand-copy > small"
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".public-brand-link"
+            }
+          ]
+        },
+        {
+          "route": "/agenda",
+          "finalUrl": "/inicio",
+          "ms": 986,
+          "h1": "Tu salud dental merece una atención cercana.",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "n": 11,
+              "help": "Elements must meet minimum color contrast ratio thresholds",
+              "sample": ".public-brand-link > .public-brand > .public-brand-copy > small"
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".public-brand-link"
+            }
+          ]
+        },
+        {
+          "route": "/citas-medicas",
+          "finalUrl": "/inicio",
+          "ms": 993,
+          "h1": "Tu salud dental merece una atención cercana.",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "n": 11,
+              "help": "Elements must meet minimum color contrast ratio thresholds",
+              "sample": ".public-brand-link > .public-brand > .public-brand-copy > small"
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".public-brand-link"
+            }
+          ]
+        },
+        {
+          "route": "/actividades",
+          "finalUrl": "/inicio",
+          "ms": 976,
+          "h1": "Tu salud dental merece una atención cercana.",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "n": 11,
+              "help": "Elements must meet minimum color contrast ratio thresholds",
+              "sample": ".public-brand-link > .public-brand > .public-brand-copy > small"
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".public-brand-link"
+            }
+          ]
+        },
+        {
+          "route": "/caja",
+          "finalUrl": "/inicio",
+          "ms": 986,
+          "h1": "Tu salud dental merece una atención cercana.",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "n": 11,
+              "help": "Elements must meet minimum color contrast ratio thresholds",
+              "sample": ".public-brand-link > .public-brand > .public-brand-copy > small"
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".public-brand-link"
+            }
+          ]
+        },
+        {
+          "route": "/pacientes",
+          "finalUrl": "/inicio",
+          "ms": 981,
+          "h1": "Tu salud dental merece una atención cercana.",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "n": 11,
+              "help": "Elements must meet minimum color contrast ratio thresholds",
+              "sample": ".public-brand-link > .public-brand > .public-brand-copy > small"
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".public-brand-link"
+            }
+          ]
+        },
+        {
+          "route": "/pacientes/01a21020-336e-709f-9f1a-8edb808ac44f/historial",
+          "finalUrl": "/inicio",
+          "ms": 977,
+          "h1": "Tu salud dental merece una atención cercana.",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "n": 11,
+              "help": "Elements must meet minimum color contrast ratio thresholds",
+              "sample": ".public-brand-link > .public-brand > .public-brand-copy > small"
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".public-brand-link"
+            }
+          ]
+        },
+        {
+          "route": "/pacientes/01a21020-336e-709f-9f1a-8edb808ac44f/diagnosticos",
+          "finalUrl": "/inicio",
+          "ms": 968,
+          "h1": "Tu salud dental merece una atención cercana.",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "n": 11,
+              "help": "Elements must meet minimum color contrast ratio thresholds",
+              "sample": ".public-brand-link > .public-brand > .public-brand-copy > small"
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".public-brand-link"
+            }
+          ]
+        },
+        {
+          "route": "/pacientes/01a21020-336e-709f-9f1a-8edb808ac44f/diagnosticos?apartado=odontograma",
+          "finalUrl": "/inicio",
+          "ms": 977,
+          "h1": "Tu salud dental merece una atención cercana.",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "n": 11,
+              "help": "Elements must meet minimum color contrast ratio thresholds",
+              "sample": ".public-brand-link > .public-brand > .public-brand-copy > small"
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".public-brand-link"
+            }
+          ]
+        },
+        {
+          "route": "/pacientes/01a21020-336e-709f-9f1a-8edb808ac44f/radiografias",
+          "finalUrl": "/inicio",
+          "ms": 977,
+          "h1": "Tu salud dental merece una atención cercana.",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "n": 11,
+              "help": "Elements must meet minimum color contrast ratio thresholds",
+              "sample": ".public-brand-link > .public-brand > .public-brand-copy > small"
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".public-brand-link"
+            }
+          ]
+        },
+        {
+          "route": "/servicios",
+          "finalUrl": "/inicio",
+          "ms": 968,
+          "h1": "Tu salud dental merece una atención cercana.",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "n": 11,
+              "help": "Elements must meet minimum color contrast ratio thresholds",
+              "sample": ".public-brand-link > .public-brand > .public-brand-copy > small"
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".public-brand-link"
+            }
+          ]
+        },
+        {
+          "route": "/reportes",
+          "finalUrl": "/inicio",
+          "ms": 991,
+          "h1": "Tu salud dental merece una atención cercana.",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "n": 11,
+              "help": "Elements must meet minimum color contrast ratio thresholds",
+              "sample": ".public-brand-link > .public-brand > .public-brand-copy > small"
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".public-brand-link"
+            }
+          ]
+        },
+        {
+          "route": "/usuarios",
+          "finalUrl": "/inicio",
+          "ms": 977,
+          "h1": "Tu salud dental merece una atención cercana.",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "n": 11,
+              "help": "Elements must meet minimum color contrast ratio thresholds",
+              "sample": ".public-brand-link > .public-brand > .public-brand-copy > small"
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".public-brand-link"
+            }
+          ]
+        },
+        {
+          "route": "/configuracion",
+          "finalUrl": "/inicio",
+          "ms": 976,
+          "h1": "Tu salud dental merece una atención cercana.",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false,
+          "axe": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "n": 11,
+              "help": "Elements must meet minimum color contrast ratio thresholds",
+              "sample": ".public-brand-link > .public-brand > .public-brand-copy > small"
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "impact": "serious",
+              "n": 1,
+              "help": "Elements must have their visible text as part of their accessible name",
+              "sample": ".public-brand-link"
+            }
+          ]
+        }
+      ],
+      "console": [
+        "[error] /acceso :: Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+      ],
+      "failed": [
+        "POST /auth/login -> 429 (en /acceso)"
+      ],
+      "apiCalls": [
+        "POST /auth/login 429"
+      ]
+    },
+    {
+      "role": "asistente",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "loginMs": 623,
+      "pages": [
+        {
+          "route": "/",
+          "finalUrl": "/",
+          "ms": 2683,
+          "h1": "Bienvenido al consultorio",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false
+        },
+        {
+          "route": "/agenda",
+          "finalUrl": "/agenda",
+          "ms": 1367,
+          "h1": "Acceso no autorizado",
+          "denied": true,
+          "alerts": [],
+          "overflowX": false
+        },
+        {
+          "route": "/citas-medicas",
+          "finalUrl": "/citas-medicas",
+          "ms": 1400,
+          "h1": "Acceso no autorizado",
+          "denied": true,
+          "alerts": [],
+          "overflowX": false
+        },
+        {
+          "route": "/actividades",
+          "finalUrl": "/actividades",
+          "ms": 2281,
+          "h1": "Actividades",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false
+        },
+        {
+          "route": "/caja",
+          "finalUrl": "/caja",
+          "ms": 1345,
+          "h1": "Acceso no autorizado",
+          "denied": true,
+          "alerts": [],
+          "overflowX": false
+        },
+        {
+          "route": "/pacientes",
+          "finalUrl": "/pacientes",
+          "ms": 2209,
+          "h1": "Pacientes",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false
+        },
+        {
+          "route": "/pacientes/01a21020-336e-709f-9f1a-8edb808ac44f/historial",
+          "finalUrl": "/pacientes/01a21020-336e-709f-9f1a-8edb808ac44f/historial",
+          "ms": 3586,
+          "h1": "Andrés Mock Zambrano",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false
+        },
+        {
+          "route": "/pacientes/01a21020-336e-709f-9f1a-8edb808ac44f/diagnosticos",
+          "finalUrl": "/pacientes/01a21020-336e-709f-9f1a-8edb808ac44f/diagnosticos",
+          "ms": 3079,
+          "h1": "Andrés Mock Zambrano",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false
+        },
+        {
+          "route": "/pacientes/01a21020-336e-709f-9f1a-8edb808ac44f/diagnosticos?apartado=odontograma",
+          "finalUrl": "/pacientes/01a21020-336e-709f-9f1a-8edb808ac44f/diagnosticos?apartado=odontograma",
+          "ms": 2876,
+          "h1": "Andrés Mock Zambrano",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false
+        },
+        {
+          "route": "/pacientes/01a21020-336e-709f-9f1a-8edb808ac44f/radiografias",
+          "finalUrl": "/pacientes/01a21020-336e-709f-9f1a-8edb808ac44f/radiografias",
+          "ms": 3083,
+          "h1": "Andrés Mock Zambrano",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false
+        },
+        {
+          "route": "/servicios",
+          "finalUrl": "/servicios",
+          "ms": 1410,
+          "h1": "Acceso no autorizado",
+          "denied": true,
+          "alerts": [],
+          "overflowX": false
+        },
+        {
+          "route": "/reportes",
+          "finalUrl": "/reportes",
+          "ms": 1341,
+          "h1": "Acceso no autorizado",
+          "denied": true,
+          "alerts": [],
+          "overflowX": false
+        },
+        {
+          "route": "/usuarios",
+          "finalUrl": "/usuarios",
+          "ms": 1342,
+          "h1": "Acceso no autorizado",
+          "denied": true,
+          "alerts": [],
+          "overflowX": false
+        },
+        {
+          "route": "/configuracion",
+          "finalUrl": "/configuracion",
+          "ms": 1366,
+          "h1": "Acceso no autorizado",
+          "denied": true,
+          "alerts": [],
+          "overflowX": false
+        }
+      ],
+      "console": [],
+      "failed": [
+        "FAILED http://127.0.0.1:5180/favicon.svg net::ERR_ABORTED"
+      ],
+      "apiCalls": [
+        "POST /auth/login 200",
+        "GET /user 200",
+        "GET /pacientes 200",
+        "GET /actividades?mes=11&anio=2026 200",
+        "GET /actividades/resumen?periodo=mes&mes=11&anio=2026 200",
+        "GET /pacientes?page=1 200",
+        "GET /pacientes/01a21020-336e-709f-9f1a-8edb808ac44f 200",
+        "GET /historiales-clinicos/paciente/01a21020-336e-709f-9f1a-8edb808ac44f 200",
+        "GET /odontogramas/paciente/01a21020-336e-709f-9f1a-8edb808ac44f 200",
+        "GET /evidencias-clinicas/paciente/01a21020-336e-709f-9f1a-8edb808ac44f 200"
+      ]
+    },
+    {
+      "role": "doctora",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "loginMs": 607,
+      "pages": [
+        {
+          "route": "/",
+          "finalUrl": "/",
+          "ms": 3350,
+          "h1": "Bienvenida, Doctora",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false
+        },
+        {
+          "route": "/agenda",
+          "finalUrl": "/agenda",
+          "ms": 1972,
+          "h1": "Agenda",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false
+        },
+        {
+          "route": "/citas-medicas",
+          "finalUrl": "/citas-medicas",
+          "ms": 2097,
+          "h1": "Citas médicas",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false
+        },
+        {
+          "route": "/pacientes",
+          "finalUrl": "/pacientes",
+          "ms": 2033,
+          "h1": "Pacientes",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false
+        },
+        {
+          "route": "/pacientes/01a21020-336e-709f-9f1a-8edb808ac44f/historial",
+          "finalUrl": "/pacientes/01a21020-336e-709f-9f1a-8edb808ac44f/historial",
+          "ms": 3489,
+          "h1": "Andrés Mock Zambrano",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false
+        },
+        {
+          "route": "/caja",
+          "finalUrl": "/caja",
+          "ms": 2127,
+          "h1": "Caja",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false
+        },
+        {
+          "route": "/actividades",
+          "finalUrl": "/actividades",
+          "ms": 2241,
+          "h1": "Actividades",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false
+        }
+      ],
+      "console": [],
+      "failed": [
+        "FAILED http://127.0.0.1:5180/favicon.svg net::ERR_ABORTED"
+      ],
+      "apiCalls": [
+        "POST /auth/login 200",
+        "GET /user 200",
+        "GET /agenda?mes=11&anio=2026 200",
+        "GET /agenda?estado=pendiente 200",
+        "GET /reportes/dashboard 200",
+        "GET /actividades?mes=11&anio=2026 200",
+        "GET /pacientes?page=1 200",
+        "GET /pacientes/01a21020-336e-709f-9f1a-8edb808ac44f 200",
+        "GET /historiales-clinicos/paciente/01a21020-336e-709f-9f1a-8edb808ac44f 200",
+        "GET /reportes/caja?periodo=dia&fecha=2026-11-24 200",
+        "GET /actividades/resumen?periodo=mes&mes=11&anio=2026 200"
+      ]
+    },
+    {
+      "role": "doctora",
+      "viewport": {
+        "width": 820,
+        "height": 1180
+      },
+      "loginMs": 591,
+      "pages": [
+        {
+          "route": "/",
+          "finalUrl": "/",
+          "ms": 3255,
+          "h1": "Bienvenida, Doctora",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false
+        },
+        {
+          "route": "/agenda",
+          "finalUrl": "/agenda",
+          "ms": 1868,
+          "h1": "Agenda",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false
+        },
+        {
+          "route": "/pacientes",
+          "finalUrl": "/pacientes",
+          "ms": 2112,
+          "h1": "Pacientes",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false
+        },
+        {
+          "route": "/caja",
+          "finalUrl": "/caja",
+          "ms": 1989,
+          "h1": "Caja",
+          "denied": false,
+          "alerts": [],
+          "overflowX": false
+        }
+      ],
+      "console": [],
+      "failed": [],
+      "apiCalls": [
+        "POST /auth/login 200",
+        "GET /user 200",
+        "GET /agenda?mes=11&anio=2026 200",
+        "GET /agenda?estado=pendiente 200",
+        "GET /reportes/dashboard 200",
+        "GET /actividades?mes=11&anio=2026 200",
+        "GET /pacientes?page=1 200",
+        "GET /reportes/caja?periodo=dia&fecha=2026-11-24 200"
+      ]
+    }
+  ]
+}

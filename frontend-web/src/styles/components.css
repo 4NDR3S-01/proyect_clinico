@@ -1,0 +1,196 @@
+/*
+ * Componentes compartidos del área administrativa (Etapa 2).
+ * Clases sin capa (@layer): prevalecen sobre las utilidades de Tailwind, como antes de la Etapa 2.
+ * Documentación y ejemplos: docs/sistema-diseno/README.md
+ */
+
+/* ── Contenedor administrativo y alias históricos ────────────────────────────
+   Los módulos existentes usan --primary, --border, etc. Se conservan como alias
+   de los tokens --ds-*; el código nuevo debe usar los tokens directamente. */
+.admin-shell {
+  --surface-base: var(--ds-surface-app);
+  --surface-raised: var(--ds-surface-raised);
+  --surface-glass: var(--ds-surface-glass);
+  --surface-dark: var(--ds-surface-inverse);
+  --primary: var(--ds-action-primary);
+  --primary-bright: var(--ds-action-primary-bright);
+  --accent-cyan: var(--ds-accent-cyan);
+  --text-primary: var(--ds-text-primary);
+  --text-secondary: var(--ds-text-secondary);
+  --border: var(--ds-border);
+  --danger: var(--ds-danger-text);
+  --success: var(--ds-success-text);
+  --warning: var(--ds-warning-700);
+  --shadow-surface: var(--ds-shadow-surface);
+  --shadow-raised: var(--ds-shadow-raised);
+  --radius-panel: var(--ds-radius-panel);
+  --color-ink-950: var(--ds-text-primary);
+  --color-clinic-50: var(--ds-brand-50);
+  --color-clinic-100: var(--ds-brand-100);
+  --color-clinic-200: var(--ds-brand-200);
+  --color-clinic-500: var(--ds-brand-500);
+  --color-clinic-600: var(--ds-brand-600);
+  --color-clinic-700: var(--ds-brand-700);
+  min-height: 100vh;
+  color: var(--text-primary);
+  background: radial-gradient(circle at 85% -18%, rgb(18 221 224 / 20%), transparent 34%), var(--surface-base);
+}
+.admin-shell :is(button, a, input, textarea, select) { transition: color var(--ds-duration-base) var(--ds-ease-standard), background-color var(--ds-duration-base) var(--ds-ease-standard), border-color var(--ds-duration-base) var(--ds-ease-standard), box-shadow var(--ds-duration-base) var(--ds-ease-standard), transform var(--ds-duration-base) var(--ds-ease-standard); }
+.admin-shell :is(button, a, input, textarea, select):focus-visible { outline-color: var(--primary-bright); }
+/* Etapa 7 · enlace de salto al contenido (visible solo con el foco del teclado). */
+.admin-skip-link { position: fixed; z-index: 100; top: 12px; left: 12px; padding: 10px 16px; border-radius: 10px; color: #fff; background: var(--ds-brand-700, #155253); font-size: var(--ds-text-sm, 0.875rem); font-weight: 600; box-shadow: var(--ds-shadow-md, 0 8px 24px rgb(0 0 0 / 18%)); transform: translateY(-160%); }
+.admin-skip-link:focus { transform: none; outline: 2px solid #fff; outline-offset: -4px; }
+.admin-shell .admin-skip-link { transition: none; } /* aparece al instante: sin transición heredada de .admin-shell a */
+.admin-main:focus { outline: none; }
+
+/* ── Superficies y tarjetas ─────────────────────────────────────────────── */
+.admin-surface { background: var(--ds-surface-raised); border: 1px solid var(--ds-border); box-shadow: var(--ds-shadow-surface); }
+.admin-surface-raised { background: var(--ds-surface-raised); border: 1px solid var(--ds-border); box-shadow: var(--ds-shadow-raised); }
+.admin-card { border-radius: var(--ds-radius-panel); padding: var(--ds-space-5); }
+@media (min-width: 640px) { .admin-card { padding: var(--ds-space-6); } }
+.admin-card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--ds-space-3); margin-bottom: var(--ds-space-5); }
+.admin-card-title { color: var(--ds-text-primary); font-size: var(--ds-text-lg); font-weight: var(--ds-weight-bold); letter-spacing: var(--ds-tracking-tight); line-height: var(--ds-leading-snug); }
+.admin-tint { background: var(--ds-surface-tint); border: 1px solid #d3f0f1; }
+
+/* ── Tipografía ─────────────────────────────────────────────────────────── */
+.admin-kicker { color: var(--ds-action-primary); font-size: var(--ds-text-xs); font-weight: 750; letter-spacing: var(--ds-tracking-kicker); text-transform: uppercase; }
+.admin-page-title { color: var(--ds-text-primary); font-size: var(--ds-text-display); font-weight: var(--ds-weight-heavy); letter-spacing: var(--ds-tracking-display); line-height: 1.12; }
+.admin-body { color: var(--ds-text-secondary); line-height: 1.65; }
+.admin-muted { color: var(--ds-text-secondary); }
+.admin-meta { color: var(--ds-text-meta); }
+.admin-divider { border-color: var(--ds-border); }
+
+/* ── Botones ────────────────────────────────────────────────────────────────
+   Variantes: admin-primary · admin-secondary · admin-ghost · admin-danger · admin-danger-outline · admin-danger-ghost
+   Tamaño: admin-btn (44 px, por defecto) · admin-btn admin-btn-sm (36 px, filas densas) */
+.admin-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--ds-space-2); min-height: var(--ds-control-md); padding-inline: var(--ds-space-4); border-radius: var(--ds-button-radius); font-size: var(--ds-button-font-size); font-weight: var(--ds-button-font-weight); line-height: 1.2; cursor: pointer; }
+.admin-btn-sm { min-height: var(--ds-control-sm); padding-inline: var(--ds-space-3); font-size: var(--ds-text-sm); }
+.admin-btn-block { width: 100%; }
+.admin-confirm-actions { display: flex; flex-wrap: wrap-reverse; justify-content: flex-end; gap: var(--ds-space-3); margin-top: var(--ds-space-6); }
+@media (max-width: 420px) { .admin-confirm-actions > .admin-btn { flex: 1 1 100%; } }
+.admin-primary { color: var(--ds-text-on-action); background: linear-gradient(125deg, #149496, #0d6a6c); border: 1px solid rgb(12 99 100 / 50%); box-shadow: var(--ds-shadow-action); }
+.admin-primary:hover:not(:disabled) { background: linear-gradient(125deg, #168587, #0b5a5b); box-shadow: var(--ds-shadow-action-hover); transform: translateY(var(--ds-lift)); }
+.admin-primary:active:not(:disabled), .admin-interactive:active:not(:disabled) { transform: translateY(0) scale(.985); }
+.admin-secondary { color: var(--ds-action-primary); background: var(--ds-surface-raised); border: 1px solid var(--ds-border-action); }
+.admin-secondary:hover:not(:disabled) { color: var(--ds-action-primary-hover); background: #e2fafa; border-color: var(--ds-brand-300); }
+.admin-ghost { color: var(--ds-text-secondary); background: transparent; border: 1px solid transparent; }
+.admin-ghost:hover:not(:disabled) { color: var(--ds-action-primary); background: var(--ds-brand-50); }
+.admin-danger { color: var(--ds-text-on-action); background: var(--ds-action-danger); border: 1px solid var(--ds-action-danger); }
+.admin-danger:hover:not(:disabled) { background: var(--ds-action-danger-hover); border-color: var(--ds-action-danger-hover); }
+.admin-danger-outline { color: var(--ds-danger-600); background: var(--ds-surface-raised); border: 1px solid var(--ds-danger-200); }
+.admin-danger-outline:hover:not(:disabled) { color: var(--ds-danger-700); background: var(--ds-danger-50); border-color: #ffa2a2; }
+.admin-danger-ghost { color: var(--ds-danger-600); background: transparent; }
+.admin-danger-ghost:hover:not(:disabled) { background: var(--ds-danger-50); }
+:is(button, a):is(.admin-danger, .admin-danger-outline, .admin-danger-ghost):focus-visible { outline-color: var(--ds-danger-600); }
+/* Estado deshabilitado único para todas las variantes: opacidad 60 % y cursor bloqueado. */
+:is(.admin-btn, .admin-primary, .admin-secondary, .admin-ghost, .admin-danger, .admin-danger-outline, .admin-danger-ghost):is(:disabled, [aria-disabled="true"]) { cursor: not-allowed; opacity: .6; }
+.admin-btn[aria-busy="true"] { cursor: progress; }
+.admin-interactive:hover:not(:disabled) { transform: translateY(var(--ds-lift)); }
+
+/* ── Campos de formulario ───────────────────────────────────────────────── */
+.admin-field { min-width: 0; }
+.admin-field-head { display: flex; align-items: baseline; gap: 2px; line-height: var(--ds-leading-snug); }
+.admin-field-label { display: block; color: var(--ds-text-primary); font-size: var(--ds-text-sm); font-weight: var(--ds-weight-medium); }
+.admin-field-required { margin-left: 2px; color: var(--ds-danger-600); line-height: 1; }
+.admin-field-hint { display: block; margin-top: var(--ds-space-1); color: var(--ds-text-meta); font-size: var(--ds-text-xs); line-height: var(--ds-leading-snug); }
+.admin-field-error { display: block; margin-top: 6px; color: var(--ds-danger-600); font-size: var(--ds-text-sm); font-weight: var(--ds-weight-regular); }
+.admin-input { min-height: var(--ds-control-lg); padding-inline: 14px; color: var(--ds-text-primary); background: var(--ds-surface-raised); border: 1px solid var(--ds-border-strong); border-radius: var(--ds-radius-input); }
+.admin-search-input { padding-left: 40px; }
+.admin-input:focus-visible { border-color: var(--ds-action-primary); box-shadow: var(--ds-focus-halo); }
+.admin-input::placeholder { color: var(--ds-text-placeholder); }
+.admin-input[aria-invalid="true"] { border-color: var(--ds-danger-600); }
+.admin-input[aria-invalid="true"]:focus-visible { box-shadow: 0 0 0 3px rgb(193 0 7 / 12%); }
+.admin-input:disabled { color: var(--ds-text-meta); background: var(--ds-surface-sunken); cursor: not-allowed; }
+.admin-search { position: relative; }
+.admin-search-icon { position: absolute; top: 50%; left: 12px; color: var(--ds-text-meta); transform: translateY(-50%); pointer-events: none; }
+
+/* ── Filtros ────────────────────────────────────────────────────────────── */
+.admin-filter-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ds-space-3); }
+.admin-filter-bar > * { min-width: 0; flex: 1 1 12rem; }
+.admin-filter-bar > .admin-filter-actions { flex: 0 0 auto; display: flex; gap: var(--ds-space-2); }
+
+/* ── Tablas ─────────────────────────────────────────────────────────────── */
+.admin-table-wrap { overflow-x: auto; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-lg); }
+.admin-table { width: 100%; border-collapse: collapse; color: var(--ds-text-secondary); font-size: var(--ds-text-sm); text-align: left; }
+.admin-table th { padding: 10px 14px; color: var(--ds-text-meta); background: #ecfafa; border-bottom: 1px solid var(--ds-border); font-size: var(--ds-text-xs); font-weight: var(--ds-weight-bold); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.admin-table td { padding: 12px 14px; border-bottom: 1px solid #e9f3f3; vertical-align: middle; }
+.admin-table tbody tr:last-child td { border-bottom: 0; }
+.admin-table tbody tr:hover td { background: #f2fdfd; }
+.admin-table .admin-table-num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ── Paginación ─────────────────────────────────────────────────────────── */
+.admin-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-space-3); }
+.admin-pagination-status { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px var(--ds-space-3); }
+.admin-pagination-actions { display: flex; gap: var(--ds-space-2); }
+
+/* ── Etiquetas de estado ────────────────────────────────────────────────── */
+.admin-pill { display: inline-flex; align-items: center; gap: 6px; width: fit-content; padding: 5px 10px; border-radius: var(--ds-radius-pill); font-size: var(--ds-text-xs); font-weight: var(--ds-weight-bold); letter-spacing: .02em; }
+/* «Activo» usa la identidad; el azul de información queda solo para «Programada». */
+.admin-pill-ready { color: var(--ds-brand-700); background: var(--ds-brand-50); border: 1px solid var(--ds-brand-200); }
+.admin-pill-pending { color: #496d6e; background: #e9f4f4; border: 1px solid #d5e8e8; }
+.admin-pill-completed { color: var(--ds-success-700); background: var(--ds-success-50); border: 1px solid var(--ds-success-200); }
+.admin-pill-cancelled { color: #9a3038; background: #fff1f1; border: 1px solid #f1c9cd; }
+.admin-pill-warning { color: var(--ds-warning-700); background: var(--ds-warning-50); border: 1px solid var(--ds-warning-200); }
+.admin-pill-dot::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+/* ── Avisos (notificaciones en línea) ───────────────────────────────────── */
+.admin-success { color: #075e65; background: #e7f8fb; border: 1px solid #c2ecf2; }
+.admin-notice { display: flex; align-items: flex-start; gap: var(--ds-space-3); padding: var(--ds-space-3) var(--ds-space-4); border: 1px solid; border-radius: var(--ds-radius-lg); font-size: var(--ds-text-sm); line-height: var(--ds-leading-snug); }
+.admin-notice-icon { flex: none; margin-top: 1px; }
+.admin-notice-body { min-width: 0; flex: 1; }
+.admin-notice-title { display: block; font-weight: var(--ds-weight-bold); }
+.admin-notice-dismiss { display: grid; flex: none; place-items: center; width: 32px; height: 32px; margin: -6px -8px -6px 0; border-radius: var(--ds-radius-sm); color: inherit; opacity: .8; }
+.admin-notice-dismiss:hover { opacity: 1; background: rgb(0 0 0 / 5%); }
+.admin-notice-info { color: #155253; background: #ddf9f9; border-color: #8ae2e4; }
+.admin-notice-success { color: #075e65; background: #e7f8fb; border-color: #c2ecf2; }
+.admin-notice-warning { color: #6f4f12; background: var(--ds-warning-50); border-color: var(--ds-warning-200); }
+.admin-notice-error { color: #9f0712; background: var(--ds-danger-50); border-color: var(--ds-danger-200); }
+
+/* ── Tooltip (WCAG 1.4.13: descartable con Escape, apuntable y persistente) ─ */
+.admin-tooltip-anchor { position: relative; display: inline-flex; }
+.admin-tooltip { position: absolute; z-index: var(--ds-z-tooltip); bottom: calc(100% + 8px); left: 50%; width: max-content; max-width: 16rem; padding: 6px 10px; border-radius: var(--ds-radius-sm); color: #fff; background: var(--ds-ink-950); box-shadow: var(--ds-shadow-raised); font-size: var(--ds-text-xs); font-weight: var(--ds-weight-medium); line-height: var(--ds-leading-snug); text-align: center; transform: translateX(-50%); animation: admin-fade var(--ds-duration-fast) ease-out both; }
+.admin-tooltip-bottom { top: calc(100% + 8px); bottom: auto; }
+
+/* ── Avatares, iconos y filas navegables ────────────────────────────────── */
+.admin-avatar { display: grid; place-items: center; flex: none; color: #0f696b; background: linear-gradient(145deg, #d7f8f9, #aff1f2); border: 1px solid #9beeef; font-weight: 750; letter-spacing: -.04em; }
+.admin-module-link { transition: background-color var(--ds-duration-base) ease, border-color var(--ds-duration-base) ease, transform var(--ds-duration-base) ease, box-shadow var(--ds-duration-base) ease; }
+.admin-module-link:hover { background: #e8fbfb; transform: translateY(var(--ds-lift)); box-shadow: var(--ds-shadow-hover); }
+.admin-module-icon { display: grid; place-items: center; flex: none; color: #178385; background: linear-gradient(145deg, #e5fafb, #c5f5f6); border: 1px solid #9cf0f1; }
+.admin-fact { min-width: 0; padding-block: 16px; border-top: 1px solid var(--ds-border); }
+.admin-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--ds-text-secondary); border-bottom: 2px solid transparent; transition: color var(--ds-duration-fast) ease, border-color var(--ds-duration-fast) ease, background-color var(--ds-duration-fast) ease; }
+.admin-tab:hover { color: var(--ds-action-primary); background: var(--ds-surface-tint); }
+.admin-tab[aria-current="page"] { color: var(--ds-action-primary); border-bottom-color: var(--ds-action-primary-bright); }
+.admin-history-block { background: #f6fdfe; border: 1px solid #d8eeef; border-left: 2px solid #12d5d9; }
+
+/* ── Bloques de cabecera oscuros (pendientes, usuario) ──────── */
+.admin-pending-hero { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(circle at 95% -20%, rgb(17 204 207 / 27%), transparent 37%), linear-gradient(125deg, #0c2223, #145758); }
+.admin-pending-hero::after { content: ''; position: absolute; z-index: -1; width: 230px; height: 230px; right: -100px; bottom: -160px; border: 1px solid rgb(62 236 239 / 22%); border-radius: 50%; box-shadow: 0 0 0 44px rgb(62 236 239 / 4%); }
+.admin-user-aside { background: radial-gradient(circle at 100% 0, rgb(17 212 215 / 26%), transparent 55%), linear-gradient(150deg, #0f2b2c, #0e4c4d); }
+
+/* ── Modal ─────────────────────────────────────────────────────────────── */
+.admin-dialog-header { border-bottom: 1px solid var(--ds-border); background: var(--ds-surface-sunken); }
+.admin-dialog-close { color: var(--ds-text-secondary); border-radius: var(--ds-radius-md); }
+.admin-dialog-close:hover:not(:disabled) { background: #d0f7f7; }
+
+/* ── Carga: indicador giratorio y skeleton ──────────────────────────────── */
+.admin-spinner { display: inline-block; flex: none; width: 1em; height: 1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; opacity: .75; animation: admin-spin .7s linear infinite; }
+.admin-loading { display: flex; align-items: center; gap: var(--ds-space-2); }
+.admin-skeleton { display: block; border-radius: 6px; background: linear-gradient(100deg, #e2efef 30%, #eef7f8 50%, #e2efef 70%) 0 0 / 300% 100%; animation: admin-shimmer 1.4s ease-in-out infinite; }
+.admin-skeleton-stack { display: grid; gap: var(--ds-space-3); }
+@keyframes admin-spin { to { transform: rotate(360deg); } }
+@keyframes admin-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .admin-skeleton { animation: none; }
+  .admin-spinner { animation-duration: 1.6s; }
+  .admin-tooltip { animation: none; }
+}
+
+/* Etapa 5.4 · acceso directo al expediente desde registros relacionados */
+.patient-record-link { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; margin-top: 2px; color: var(--ds-action-primary); font-size: var(--ds-text-xs); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.patient-record-link:hover { color: var(--ds-action-primary-hover); }
+.patient-record-link:focus-visible { outline: 2px solid var(--ds-brand-600); outline-offset: 2px; border-radius: 4px; }
+
+/* Barra de acciones fija al pie de un diálogo: cubre también el relleno inferior del cuerpo,
+   para que el contenido que se desplaza no asome por debajo de los botones. */
+.admin-dialog-panel :is(.agenda-form-actions, .medical-appointment-form-actions).sticky { bottom: -1.5rem; padding-bottom: 1.5rem; }
+@media (min-width: 640px) { .admin-dialog-panel :is(.agenda-form-actions, .medical-appointment-form-actions).sticky { bottom: -2rem; padding-bottom: 2rem; } }

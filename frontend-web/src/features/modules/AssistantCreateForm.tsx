@@ -2,6 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import type { CreateAssistantValues } from '../assistant/assistantService'
+import { useServerFieldErrors, type ServerFieldErrors } from '../../utils/serverValidation'
+import { assistantFormFields } from '../assistant/assistantFormFields'
 
 const schema = z.object({
   name: z.string().trim().min(1, 'El nombre es obligatorio.').max(255, 'Máximo 255 caracteres.'),
@@ -12,11 +14,12 @@ const schema = z.object({
 
 const inputClassName = 'admin-input mt-2 w-full focus-visible:outline-2 focus-visible:outline-offset-2'
 
-export function AssistantCreateForm({ onCreate, onCancel, error }: { onCreate: (values: CreateAssistantValues) => Promise<boolean>; onCancel?: () => void; error: string | null }) {
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<CreateAssistantValues>({
+export function AssistantCreateForm({ onCreate, onCancel, error, fieldErrors }: { onCreate: (values: CreateAssistantValues) => Promise<boolean>; onCancel?: () => void; error: string | null; fieldErrors?: ServerFieldErrors | null }) {
+  const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm<CreateAssistantValues>({
     resolver: zodResolver(schema),
     defaultValues: { name: '', email: '', username: '', password: '' },
   })
+  useServerFieldErrors(fieldErrors, assistantFormFields, setError)
 
   const submit = async (values: CreateAssistantValues) => {
     if (await onCreate(values)) reset()

@@ -45,6 +45,7 @@ class AuthController extends Controller
             'message' => 'Inicio de sesión correcto.',
             'token_type' => 'Bearer',
             'access_token' => $resultado['token'],
+            'expires_at' => $resultado['expires_at'],
             'user' => [
                 'id' => $user->id,
                 'name' => $user->name,

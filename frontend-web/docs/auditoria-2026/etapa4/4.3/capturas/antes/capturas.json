@@ -1,0 +1,367 @@
+{
+  "fecha": "2026-11-30T23:36:31.330Z",
+  "base": "http://127.0.0.1:5180",
+  "api": "http://127.0.0.1:8010/api",
+  "total": 52,
+  "aprobadas": 52,
+  "results": [
+    {
+      "name": "historial 375px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 375
+      }
+    },
+    {
+      "name": "historial 375px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "odontograma 375px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 375
+      }
+    },
+    {
+      "name": "odontograma 375px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "diagnostico 375px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 375
+      }
+    },
+    {
+      "name": "diagnostico 375px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "evidencias 375px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 375
+      }
+    },
+    {
+      "name": "evidencias 375px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "actividades 375px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 375
+      }
+    },
+    {
+      "name": "actividades 375px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "historial-edicion 375px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 375
+      }
+    },
+    {
+      "name": "historial-edicion 375px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "evidencia-registro 375px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 375
+      }
+    },
+    {
+      "name": "evidencia-registro 375px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "375px sin errores JS",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "historial 768px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 768
+      }
+    },
+    {
+      "name": "historial 768px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "odontograma 768px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 768
+      }
+    },
+    {
+      "name": "odontograma 768px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "diagnostico 768px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 768
+      }
+    },
+    {
+      "name": "diagnostico 768px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "evidencias 768px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 768
+      }
+    },
+    {
+      "name": "evidencias 768px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "actividades 768px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 768
+      }
+    },
+    {
+      "name": "actividades 768px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "768px sin errores JS",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "historial 1024px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 1024
+      }
+    },
+    {
+      "name": "historial 1024px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "odontograma 1024px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 1024
+      }
+    },
+    {
+      "name": "odontograma 1024px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "diagnostico 1024px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 1024
+      }
+    },
+    {
+      "name": "diagnostico 1024px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "evidencias 1024px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 1024
+      }
+    },
+    {
+      "name": "evidencias 1024px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "actividades 1024px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 1024
+      }
+    },
+    {
+      "name": "actividades 1024px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "1024px sin errores JS",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "historial 1440px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 1440
+      }
+    },
+    {
+      "name": "historial 1440px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "odontograma 1440px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 1440
+      }
+    },
+    {
+      "name": "odontograma 1440px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "diagnostico 1440px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 1440
+      }
+    },
+    {
+      "name": "diagnostico 1440px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "evidencias 1440px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 1440
+      }
+    },
+    {
+      "name": "evidencias 1440px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "actividades 1440px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 1440
+      }
+    },
+    {
+      "name": "actividades 1440px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "historial-edicion 1440px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 1440
+      }
+    },
+    {
+      "name": "historial-edicion 1440px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "evidencia-registro 1440px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 1440
+      }
+    },
+    {
+      "name": "evidencia-registro 1440px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "1440px sin errores JS",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "axe": {
+    "historial-375": [],
+    "odontograma-375": [],
+    "diagnostico-375": [],
+    "evidencias-375": [],
+    "actividades-375": [],
+    "historial-edicion-375": [],
+    "evidencia-registro-375": [],
+    "historial-768": [],
+    "odontograma-768": [],
+    "diagnostico-768": [],
+    "evidencias-768": [],
+    "actividades-768": [],
+    "historial-1024": [],
+    "odontograma-1024": [],
+    "diagnostico-1024": [],
+    "evidencias-1024": [],
+    "actividades-1024": [],
+    "historial-1440": [],
+    "odontograma-1440": [],
+    "diagnostico-1440": [],
+    "evidencias-1440": [],
+    "actividades-1440": [],
+    "historial-edicion-1440": [],
+    "evidencia-registro-1440": []
+  }
+}

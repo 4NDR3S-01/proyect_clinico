@@ -14,3 +14,6 @@ export const createPatientSchema = z.object({
 })
 
 export type CreatePatientFormValues = z.infer<typeof createPatientSchema>
+
+/** Campos del formulario que pueden recibir errores 422 del servidor. */
+export const patientFormFields = ['nombres', 'cedula', 'telefono', 'direccion', 'fecha_nacimiento'] as const

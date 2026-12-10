@@ -2,6 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import type { ChangeAssistantPasswordValues } from './assistantService'
+import { useServerFieldErrors, type ServerFieldErrors } from '../../utils/serverValidation'
+import { assistantPasswordFields } from './assistantFormFields'
 
 const schema = z.object({
   password: z.string().min(8, 'La contraseña debe tener al menos 8 caracteres.'),
@@ -11,11 +13,12 @@ const schema = z.object({
   message: 'Las contraseñas deben coincidir.',
 })
 
-export function AssistantPasswordForm({ onChangePassword, error, disabled = false }: { onChangePassword: (values: ChangeAssistantPasswordValues) => Promise<boolean>; error: string | null; disabled?: boolean }) {
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<ChangeAssistantPasswordValues>({
+export function AssistantPasswordForm({ onChangePassword, error, fieldErrors, disabled = false }: { onChangePassword: (values: ChangeAssistantPasswordValues) => Promise<boolean>; error: string | null; fieldErrors?: ServerFieldErrors | null; disabled?: boolean }) {
+  const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm<ChangeAssistantPasswordValues>({
     resolver: zodResolver(schema),
     defaultValues: { password: '', password_confirmation: '' },
   })
+  useServerFieldErrors(fieldErrors, assistantPasswordFields, setError)
   const submit = async (values: ChangeAssistantPasswordValues) => {
     if (await onChangePassword(values)) reset()
   }
