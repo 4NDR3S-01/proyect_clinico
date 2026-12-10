@@ -34,9 +34,9 @@ describe('formato de datos de personas', () => {
 })
 
 describe('reglas del formulario de paciente', () => {
-  const errors = (values: Partial<typeof valid>, initial?: Partial<typeof valid>) => {
+  const errors = (values: Partial<typeof valid>, initial?: Partial<typeof valid>): Record<string, string> => {
     const result = patientSchema(initial).safeParse({ ...valid, ...values })
-    return result.success ? {} : Object.fromEntries(result.error.issues.map((issue) => [issue.path[0], issue.message]))
+    return result.success ? {} : Object.fromEntries(result.error.issues.map((issue) => [String(issue.path[0]), issue.message]))
   }
 
   it('acepta datos válidos y guarda el nombre formateado', () => {

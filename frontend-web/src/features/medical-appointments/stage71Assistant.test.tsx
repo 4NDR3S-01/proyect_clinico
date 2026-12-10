@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { getMedicalAppointments, getPendingRequests, programRequest, updateAgendaEntry } from '../agenda/agendaService'
+import { getPendingRequests, programRequest, updateAgendaEntry } from '../agenda/agendaService'
 import { mockListing } from '../../test/medicalListing'
 import { AuthContext } from '../auth/authContext'
 import type { UserRole } from '../auth/authService'

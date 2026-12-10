@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import { AuthContext } from '../auth/authContext'
-import { getMedicalAppointments, getPendingRequests, markNoShow, registerArrival } from '../agenda/agendaService'
+import { getPendingRequests, markNoShow, registerArrival } from '../agenda/agendaService'
 import { mockListing } from '../../test/medicalListing'
 import { getActiveServices } from '../catalog/catalogService'
 import { MedicalAppointmentsPage } from './MedicalAppointmentsPage'
