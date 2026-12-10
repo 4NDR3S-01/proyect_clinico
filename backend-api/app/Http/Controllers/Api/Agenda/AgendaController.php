@@ -7,6 +7,7 @@ use App\Services\AgendaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use App\Rules\HorarioDeAtencion;
+use App\Support\DatosPersona;
 
 class AgendaController extends Controller
 {
@@ -144,6 +145,11 @@ class AgendaController extends Controller
     public function crearCitaMedica(
         Request $request
     ): JsonResponse {
+        // Reserva sin registro: el nombre se guarda como "Juan Mero".
+        if ($request->has('nombre_reserva')) {
+            $request->merge(['nombre_reserva' => DatosPersona::formatearNombre($request->input('nombre_reserva'))]);
+        }
+
         $datos = $request->validate([
             'codigo_paciente' => [
                 'nullable',
@@ -154,8 +160,7 @@ class AgendaController extends Controller
             ],
             'nombre_reserva' => [
                 'nullable',
-                'string',
-                'max:255',
+                ...DatosPersona::reglasNombre(),
                 'required_without:codigo_paciente',
                 'prohibits:codigo_paciente',
             ],
@@ -182,7 +187,7 @@ class AgendaController extends Controller
                 'uuid',
                 'exists:servicios_consultorio,id',
             ],
-        ]);
+        ], DatosPersona::mensajesNombre('nombre_reserva', 'El nombre de la reserva debe'));
 
         $resultado = $this
             ->agendaService
