@@ -1,0 +1,161 @@
+
+ RUN  v5.0.1 C:/Users/hache/Desktop/gestion/proyect_clinico/frontend-web
+
+ ❯ src/features/activities/ActivitiesPage.test.tsx (38 tests | 1 failed) 7329ms
+   ❯ ActivitiesPage (34)
+     × closes Editar actividad with a local exit transition and restores the trigger focus 439ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/activities/ActivitiesPage.test.tsx > ActivitiesPage > closes Editar actividad with a local exit transition and restores the trigger focus
+Error: [2mexpect([22m[31melement[39m[2m).toHaveFocus()[22m
+
+Expected element with focus:
+  [32m<button
+  aria-expanded="false"
+  aria-haspopup="menu"
+  aria-label="Opciones de actividad para Paciente recibido"
+  class="admin-secondary grid size-10 place-items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clinic-600"
+  data-menu-trigger="true"
+  type="button"
+>
+  <svg
+    aria-hidden="true"
+    class="lucide lucide-ellipsis-vertical lucide-more-vertical"
+    fill="none"
+    height="18"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="2"
+    viewBox="0 0 24 24"
+    width="18"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <circle
+      cx="12"
+      cy="12"
+      r="1"
+    />
+    <circle
+      cx="12"
+      cy="5"
+      r="1"
+    />
+    <circle
+      cx="12"
+      cy="19"
+      r="1"
+    />
+  </svg>
+</button>[39m
+Received element with focus:
+  [31m<body
+  style="overflow: hidden;"
+>
+  <div>
+    <div
+      class="admin-reveal max-w-[1390px] space-y-4"
+    >
+      <header
+        class="flex flex-wrap items-end justify-between gap-4"
+      >
+        <div>
+          <p … />
+          <h1 … />
+          <p … />
+        </div>
+        <button
+          class="admin-primary inline-flex min-h-11 items-center gap-2 rounded-[10px] px-5 text-sm font-semibold"
+          data-activity-create-trigger="true"
+          type="button"
+        >
+          <svg … />
+          Registrar actividad
+        </button>
+      </header>
+      <section
+        aria-label="Filtros de actividades"
+        class="admin-surface rounded-[20px] p-3 sm:p-4 lg:flex lg:items-start lg:gap-3 xl:items-end"
+      >
+        <div
+          aria-label="Período"
+          class="flex w-full flex-wrap gap-1 rounded-xl border border-[#dbe6f2] bg-[#f3f8fe] p-1 sm:w-fit lg:shrink-0"
+          role="group"
+        >
+          <button … />
+          <button … />
+          <button … />
+          <button … />
+        </div>
+        <div
+          class="mt-2 grid min-w-0 gap-2 sm:grid-cols-2 lg:mt-0 lg:flex-1 xl:flex xl:items-end"
+        >
+          <label … />
+          <label … />
+          <label … />
+          <button … />
+          <button … />
+        </div>
+      </section>
+      <section
+        aria-label="Total económico del período"
+        class="admin-surface flex flex-col items-start gap-2 rounded-[20px] p-3 sm:flex-row sm:items-center sm:gap-4 sm:px-4 sm:py-3"
+      >
+        <div
+          class="flex min-w-0 items-center gap-3"
+        >
+          <span … />
+          <div … />
+        </div>
+        <p
+          class="self-end text-2xl font-bold tracking-tight text-ink-950 sm:ml-auto sm:shrink-0 sm:self-auto"
+        >
+          $25.00
+        </p>
+      </section>
+      <section
+        aria-label="Actividades registradas"
+        class="admin-surface flex min-h-0 min-w-0 flex-col rounded-[20px] p-3 sm:p-4"
+        style="max-height: 744px;"
+      >
+        <div
+          class="flex shrink-0 flex-wrap items-end justify-between gap-x-4 gap-y-1 border-b border-[#e3ecf6] pb-3"
+        >
+          <div … />
+          <div … />
+        </div>
+        <div
+          aria-label="Lista de actividades"
+          class="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pb-1 pt-2 pr-1 sm:pr-2"
+          data-activity-scroll="true"
+          role="region"
+          tabindex="0"
+        >
+          <div … />
+        </div>
+      </section>
+    </div>
+  </div>
+</body>[39m
+ ❯ src/features/activities/ActivitiesPage.test.tsx:56:21
+     54|     expect(dialog.querySelector('[data-activities-dialog]')).toHaveAtt…
+     55|     await waitFor(() => expect(screen.queryByRole('dialog', { name: ti…
+     56|     expect(trigger).toHaveFocus()
+       |                     ^
+     57|   })
+     58|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 57 passed (58)
+      Tests  1 failed | 572 passed (573)
+   Start at  00:16:33
+   Duration  15.73s (tests 39%, environment 37%, setup 12%, transform 6%, import 5%)
+
+Environment  jsdom was created 58 times · 77.08s total, 37% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+exit=1

@@ -9,6 +9,12 @@ use Illuminate\Http\Request;
 
 class AuditoriaController extends Controller
 {
+    private const REGLAS_PAGINACION = [
+        'fecha' => ['nullable', 'date'],
+        'page' => ['nullable', 'integer', 'min:1'],
+        'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+    ];
+
     public function __construct(
         private AuditoriaService $auditoriaService
     ) {
@@ -17,33 +23,31 @@ class AuditoriaController extends Controller
     public function acciones(
         Request $request
     ): JsonResponse {
-        $acciones = $this
-            ->auditoriaService
-            ->listarAcciones(
-                $request->only([
-                    'fecha',
-                ])
-            );
+        $filtros = $request->validate(self::REGLAS_PAGINACION);
 
-        return response()->json([
-            'acciones' => $acciones,
-        ]);
+        return response()->json(
+            $this
+                ->auditoriaService
+                ->listarAcciones(
+                    $filtros,
+                    $this->porPagina($request)
+                )
+        );
     }
 
     public function sesiones(
         Request $request
     ): JsonResponse {
-        $sesiones = $this
-            ->auditoriaService
-            ->listarSesiones(
-                $request->only([
-                    'fecha',
-                ])
-            );
+        $filtros = $request->validate(self::REGLAS_PAGINACION);
 
-        return response()->json([
-            'sesiones' => $sesiones,
-        ]);
+        return response()->json(
+            $this
+                ->auditoriaService
+                ->listarSesiones(
+                    $filtros,
+                    $this->porPagina($request)
+                )
+        );
     }
 
     public function cambios(

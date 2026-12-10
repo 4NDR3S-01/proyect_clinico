@@ -1,0 +1,153 @@
+{
+  "fecha": "2026-12-02T22:21:20.597Z",
+  "base": "http://127.0.0.1:4181",
+  "api": "http://127.0.0.1:8010/api",
+  "total": 28,
+  "aprobadas": 28,
+  "results": [
+    {
+      "name": "sin conexión: módulo no descargado → aviso en el layout, sin trazas, menú disponible",
+      "ok": true,
+      "detail": "No fue posible cargar esta sección\n\nComprueba la conexión a internet y vuelve a cargar la página. Las demás secciones siguen disponibles desde el menú.\n\nVolver "
+    },
+    {
+      "name": "al reconectar, otra sección carga y el aviso desaparece",
+      "ok": true
+    },
+    {
+      "name": "«Volver a cargar» recupera la sección que falló",
+      "ok": true
+    },
+    {
+      "name": "consulta sin conexión → error visible; tras reconectar, «Reintentar» recupera los datos",
+      "ok": true
+    },
+    {
+      "name": "casos de conexión: sin errores JS ni diálogos nativos",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "500 → error con «Reintentar» (no se presenta como lista vacía) y el reintento recupera la lista",
+      "ok": true
+    },
+    {
+      "name": "respuesta incompleta → error controlado, sin datos parciales",
+      "ok": true
+    },
+    {
+      "name": "403 → aviso «Acceso no autorizado» y la sesión continúa",
+      "ok": true
+    },
+    {
+      "name": "404 real → «Paciente no encontrado»",
+      "ok": true
+    },
+    {
+      "name": "códigos HTTP: sin errores JS ni diálogos nativos",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "401 → /acceso con «Tu sesión expiró» y sin token",
+      "ok": true
+    },
+    {
+      "name": "tras volver a iniciar sesión regresa a la ruta pedida (/agenda)",
+      "ok": true
+    },
+    {
+      "name": "401: sin errores JS ni diálogos nativos",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "carga lenta → indicador de carga visible",
+      "ok": true
+    },
+    {
+      "name": "navegar durante una carga lenta: se ve el expediente nuevo y no el anterior",
+      "ok": true,
+      "detail": "Paciente E2E Ficticio 192555"
+    },
+    {
+      "name": "la petición abandonada del expediente anterior se cancela",
+      "ok": true,
+      "detail": [
+        "net::ERR_ABORTED"
+      ]
+    },
+    {
+      "name": "lentitud: sin errores JS",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "doble clic al guardar → una sola petición POST",
+      "ok": true,
+      "detail": {
+        "posts": 1
+      }
+    },
+    {
+      "name": "422 → error junto al campo y el formulario sigue abierto con los datos",
+      "ok": true
+    },
+    {
+      "name": "doble clic: sin errores JS",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "cambio de usuario: búsquedas y buscador global vacíos",
+      "ok": true,
+      "detail": {
+        "search": "",
+        "paletteInput": ""
+      }
+    },
+    {
+      "name": "cambio de usuario: «Atrás» no muestra diagnósticos de la sesión anterior",
+      "ok": true
+    },
+    {
+      "name": "cambio de usuario: todas las peticiones posteriores usan el token nuevo",
+      "ok": true,
+      "detail": {
+        "peticiones": 7
+      }
+    },
+    {
+      "name": "sesiones consecutivas: sin errores JS",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "concurrencia: la franja ocupada por otra sesión se rechaza (409) y se explica en el formulario",
+      "ok": true,
+      "detail": {
+        "primero": 201,
+        "segundo": 409,
+        "aviso": "Ese horario ya se encuentra ocupado."
+      }
+    },
+    {
+      "name": "concurrencia: no se creó el registro rechazado",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "concurrencia: sin errores JS",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "limpieza: no quedan registros ficticios de este guion",
+      "ok": true
+    }
+  ],
+  "barreraRed": {
+    "proxy": "http://127.0.0.1:9",
+    "intentosBloqueados": []
+  }
+}

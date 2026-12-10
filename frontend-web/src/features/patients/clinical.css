@@ -1,0 +1,231 @@
+/* Expediente clínico: historial, evaluación, odontograma y evidencias. Solo clases .clinical-* (y .odontogram-chart, que usan las pruebas). */
+
+/* ——— Base compartida ——— */
+.clinical-panel { padding: var(--ds-space-5); border-radius: var(--ds-radius-panel); }
+@media (min-width: 640px) { .clinical-panel { padding: var(--ds-space-8); } }
+.clinical-panel-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--ds-space-4); }
+.clinical-panel-title { margin-top: 4px; color: var(--ds-text-primary); font-size: var(--ds-text-xl); font-weight: var(--ds-weight-semibold); letter-spacing: var(--ds-tracking-tight); }
+.clinical-panel-text { margin-top: 4px; color: var(--ds-text-meta); font-size: var(--ds-text-sm); line-height: var(--ds-leading-body); }
+.clinical-section-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--ds-space-3); }
+.clinical-section-title { color: var(--ds-text-primary); font-size: var(--ds-text-lg); font-weight: var(--ds-weight-semibold); }
+.clinical-section-text { max-width: 46rem; margin-top: 4px; color: var(--ds-text-meta); font-size: var(--ds-text-sm); line-height: var(--ds-leading-body); }
+.clinical-field-label { display: block; margin-bottom: var(--ds-space-2); color: var(--ds-text-primary); font-size: var(--ds-text-sm); font-weight: var(--ds-weight-semibold); }
+.clinical-textarea { display: block; width: 100%; min-height: 5rem; padding-block: 10px; font-size: var(--ds-text-sm); line-height: 1.6; resize: vertical; }
+.clinical-counter { margin-top: 4px; color: var(--ds-text-meta); font-size: var(--ds-text-xs); text-align: right; font-variant-numeric: tabular-nums; }
+.clinical-icon-button { display: inline-grid; place-items: center; width: 40px; height: 40px; color: var(--ds-text-secondary); background: var(--ds-surface-raised); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-md); transition: color var(--ds-duration-fast) ease, border-color var(--ds-duration-fast) ease, background-color var(--ds-duration-fast) ease; }
+.clinical-icon-button:hover { color: var(--ds-action-primary); border-color: var(--ds-border-action); background: var(--ds-surface-tint); }
+
+/* Barra de acciones fija al pie mientras hay cambios (edición larga sin perder los botones). */
+.clinical-actionbar { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-space-3); margin-inline: calc(var(--ds-space-5) * -1); padding: var(--ds-space-3) var(--ds-space-5); background: rgb(255 255 255 / 94%); border-top: 1px solid var(--ds-border); backdrop-filter: blur(6px); }
+@media (min-width: 640px) { .clinical-actionbar { margin-inline: calc(var(--ds-space-8) * -1); padding-inline: var(--ds-space-8); } }
+.clinical-actionbar.is-dirty { position: sticky; bottom: 0; box-shadow: 0 -8px 20px rgb(20 47 47 / 7%); }
+.clinical-actionbar-status { display: inline-flex; align-items: center; gap: var(--ds-space-2); color: var(--ds-text-meta); font-size: var(--ds-text-sm); }
+.clinical-actionbar.is-dirty .clinical-actionbar-status { color: var(--ds-warning-700); font-weight: var(--ds-weight-semibold); }
+.clinical-actionbar-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ds-space-2); margin-left: auto; }
+.clinical-dirty-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: clinical-pulse 1.6s ease-in-out infinite; }
+@keyframes clinical-pulse { 50% { opacity: .35; } }
+@media (max-width: 520px) { .clinical-actionbar { gap: var(--ds-space-2); padding-block: var(--ds-space-2); } .clinical-actionbar-buttons { width: 100%; } .clinical-actionbar-buttons > .admin-btn { flex: 1 1 calc(50% - var(--ds-space-2)); padding-inline: var(--ds-space-2); } .clinical-actionbar:not(.is-dirty) .clinical-actionbar-status { display: none; } }
+
+/* ——— Estados dentales: color + inicial + texto ——— */
+.clinical-tooth-sano { --tooth-fg: #0f766e; --tooth-bg: #ecfdf8; --tooth-line: #8fd8c8; }
+.clinical-tooth-caries { --tooth-fg: #b4232f; --tooth-bg: #fff1f2; --tooth-line: #f4a9b1; }
+.clinical-tooth-restauracion { --tooth-fg: #0d6d6f; --tooth-bg: #e2fafa; --tooth-line: #1bd5d8; }
+.clinical-tooth-ausente { --tooth-fg: #536f6f; --tooth-bg: #f0f6f6; --tooth-line: #adc8c8; }
+.clinical-tooth-pendiente { --tooth-fg: #9a5b00; --tooth-bg: #fff7e8; --tooth-line: #f0c983; }
+
+/* ——— Odontograma ——— */
+.clinical-odontogram { display: grid; gap: var(--ds-space-5); }
+.clinical-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-2) var(--ds-space-4); padding: var(--ds-space-3) var(--ds-space-4); background: var(--ds-surface-sunken); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-lg); }
+.clinical-legend-total { color: var(--ds-text-primary); font-size: var(--ds-text-sm); font-weight: var(--ds-weight-semibold); }
+.clinical-legend-list { display: flex; flex-wrap: wrap; gap: var(--ds-space-2); }
+.clinical-legend-item { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 2px 10px 2px 3px; color: var(--ds-text-secondary); background: var(--ds-surface-raised); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-pill); font-size: var(--ds-text-xs); font-weight: var(--ds-weight-medium); }
+.clinical-legend-swatch { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; color: var(--tooth-fg); background: var(--tooth-bg); border: 1px solid var(--tooth-line); border-radius: 50%; font-size: 11px; font-weight: var(--ds-weight-bold); }
+.clinical-legend-count { min-width: 1.25rem; color: var(--ds-text-primary); font-weight: var(--ds-weight-bold); text-align: right; font-variant-numeric: tabular-nums; }
+
+.clinical-odontogram-layout { display: grid; gap: var(--ds-space-4); }
+@media (min-width: 1180px) { .clinical-odontogram-layout { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; } .clinical-tooth-panel { position: sticky; top: 88px; } }
+
+.clinical-chart { container-type: inline-size; min-width: 0; padding: var(--ds-space-3) var(--ds-space-2); background: linear-gradient(180deg, #f8fefe, #effcfc); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-xl); }
+@media (min-width: 640px) { .clinical-chart { padding: var(--ds-space-5); } }
+.clinical-chart-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-space-2); margin-bottom: var(--ds-space-3); padding-inline: var(--ds-space-1); }
+.clinical-chart-title { color: var(--ds-text-primary); font-size: var(--ds-text-sm); font-weight: var(--ds-weight-semibold); }
+.clinical-orientation { display: none; }
+.clinical-chart-hint { display: none; margin-top: var(--ds-space-3); color: var(--ds-text-meta); font-size: var(--ds-text-xs); text-align: center; }
+@media (hover: hover) and (pointer: fine) { .clinical-chart-hint { display: block; } }
+.clinical-arcade { display: grid; gap: var(--ds-space-2); }
+.clinical-arcade-lower { margin-top: var(--ds-space-4); padding-top: var(--ds-space-4); border-top: 1px dashed #b6dcdc; }
+.clinical-arcade-label { color: var(--ds-text-meta); font-size: var(--ds-text-2xs, 11px); font-weight: var(--ds-weight-bold); letter-spacing: var(--ds-tracking-kicker); text-align: center; text-transform: uppercase; }
+.clinical-arch { display: grid; gap: var(--ds-space-3); width: 100%; max-width: 34rem; margin-inline: auto; }
+.clinical-quadrant { min-width: 0; }
+.clinical-quadrant-caption { margin-bottom: 4px; color: var(--ds-text-meta); font-size: var(--ds-text-xs); font-weight: var(--ds-weight-semibold); text-align: center; }
+.clinical-quadrant-teeth { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; }
+
+.clinical-tooth { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; width: 100%; min-width: 0; min-height: 3.5rem; padding: 5px 0 4px; color: var(--tooth-fg, var(--ds-text-secondary)); background: var(--tooth-bg, var(--ds-surface-raised)); border: 1px solid var(--tooth-line, #d3e9e9); border-radius: 10px; transition: transform var(--ds-duration-fast) var(--ds-ease-out), box-shadow var(--ds-duration-fast) ease, border-color var(--ds-duration-fast) ease, background-color var(--ds-duration-fast) ease; }
+.clinical-tooth:hover { border-color: var(--ds-border-action); transform: translateY(-1px); box-shadow: var(--ds-shadow-xs); }
+.clinical-tooth:focus-visible { outline: var(--ds-focus-width) solid var(--ds-focus-color); outline-offset: 2px; }
+.clinical-tooth.is-selected { z-index: 1; border-color: var(--ds-action-primary); box-shadow: 0 0 0 2px var(--ds-action-primary-bright), var(--ds-shadow-sm); transform: translateY(-2px); }
+.clinical-tooth-ausente .clinical-tooth-icon { opacity: .45; }
+.clinical-tooth-ausente { border-style: dashed; }
+.clinical-tooth-icon { width: 100%; max-width: 1.75rem; height: auto; aspect-ratio: 1; }
+.clinical-tooth-sano .clinical-tooth-crown, .clinical-tooth-caries .clinical-tooth-crown, .clinical-tooth-restauracion .clinical-tooth-crown, .clinical-tooth-pendiente .clinical-tooth-crown { fill: color-mix(in srgb, var(--tooth-fg) 14%, transparent); }
+.clinical-tooth-number { color: var(--ds-text-primary); font-size: 12px; font-weight: var(--ds-weight-bold); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.clinical-tooth-mark { min-height: 12px; font-size: 10px; font-weight: var(--ds-weight-bold); line-height: 1.2; }
+.clinical-tooth.is-saved { animation: clinical-saved 1.4s var(--ds-ease-out); }
+@keyframes clinical-saved { 0% { box-shadow: 0 0 0 0 rgb(15 118 110 / 55%); } 70% { box-shadow: 0 0 0 7px rgb(15 118 110 / 0%); } }
+
+@container (min-width: 42rem) {
+  .clinical-orientation { display: flex; justify-content: space-between; width: 100%; color: var(--ds-text-meta); font-size: var(--ds-text-xs); }
+  .clinical-chart-head { flex-direction: column; align-items: stretch; }
+  .clinical-arch { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; max-width: 54rem; }
+  .clinical-quadrant:first-child { padding-right: var(--ds-space-2); border-right: 2px solid #b6dcdc; }
+  .clinical-quadrant:last-child { padding-left: var(--ds-space-2); }
+  .clinical-arcade-lower .clinical-quadrant-caption { order: 2; margin: 4px 0 0; }
+  .clinical-arcade-lower .clinical-quadrant { display: flex; flex-direction: column; }
+  .clinical-arcade-lower .clinical-quadrant-teeth { order: 1; }
+  .clinical-quadrant-teeth { gap: 5px; }
+  .clinical-tooth { min-height: 4rem; }
+  .clinical-tooth-icon { max-width: 2rem; }
+}
+
+.clinical-tooth-panel { display: grid; gap: var(--ds-space-4); padding: var(--ds-space-5); background: var(--ds-surface-raised); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-xl); box-shadow: var(--ds-shadow-xs); }
+.clinical-tooth-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ds-space-3); }
+.clinical-tooth-panel-title { margin-top: 2px; color: var(--ds-text-primary); font-size: var(--ds-text-2xl); font-weight: var(--ds-weight-bold); letter-spacing: var(--ds-tracking-tight); }
+.clinical-tooth-panel-name { color: var(--ds-text-secondary); font-size: var(--ds-text-sm); }
+.clinical-tooth-panel-status { color: var(--ds-text-meta); font-size: var(--ds-text-sm); }
+.clinical-tooth-stepper { display: flex; gap: 6px; }
+.clinical-conditions { min-width: 0; }
+.clinical-conditions:disabled { opacity: .7; }
+.clinical-condition-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-space-2); }
+.clinical-condition { position: relative; display: flex; align-items: center; gap: var(--ds-space-2); min-height: 44px; padding: 6px 10px 6px 8px; color: var(--ds-text-primary); background: var(--ds-surface-raised); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-md); font-size: var(--ds-text-sm); cursor: pointer; transition: border-color var(--ds-duration-fast) ease, background-color var(--ds-duration-fast) ease, box-shadow var(--ds-duration-fast) ease; }
+.clinical-condition:last-child { grid-column: 1 / -1; }
+.clinical-condition:hover { border-color: var(--tooth-line); background: var(--tooth-bg); }
+.clinical-condition.is-checked { color: var(--tooth-fg); background: var(--tooth-bg); border-color: var(--tooth-fg); box-shadow: inset 0 0 0 1px var(--tooth-fg); font-weight: var(--ds-weight-semibold); }
+.clinical-condition:has(input:focus-visible) { outline: var(--ds-focus-width) solid var(--ds-focus-color); outline-offset: 2px; }
+.clinical-conditions:disabled .clinical-condition { cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) {
+  .clinical-tooth, .clinical-tooth:hover, .clinical-tooth.is-selected { transform: none; transition: none; }
+  .clinical-tooth.is-saved, .clinical-dirty-dot { animation: none; }
+}
+
+/* ——— Historial clínico ——— */
+.clinical-history-layout { display: grid; gap: var(--ds-space-5); align-items: start; }
+@media (min-width: 1100px) { .clinical-history-layout { grid-template-columns: minmax(0, 1fr) 300px; } .clinical-history-aside { position: sticky; top: 88px; } }
+.clinical-history-aside { padding: var(--ds-space-5); }
+.clinical-aside-title { margin-top: 4px; color: var(--ds-text-primary); font-size: var(--ds-text-base); font-weight: var(--ds-weight-semibold); }
+.clinical-panel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-3); }
+.clinical-history-absent { display: flex; align-items: center; gap: var(--ds-space-3); padding: var(--ds-space-4); color: var(--ds-text-secondary); background: var(--ds-surface-sunken); border: 1px dashed var(--ds-border-strong); border-radius: var(--ds-radius-lg); font-size: var(--ds-text-sm); }
+.clinical-history-absent svg { flex: none; color: var(--ds-action-primary); }
+.clinical-history-view { display: grid; gap: var(--ds-space-5); margin-top: var(--ds-space-6); }
+.clinical-history-general { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--ds-space-3) var(--ds-space-6); padding: var(--ds-space-4) var(--ds-space-5); background: var(--ds-surface-tint); border: 1px solid #d3f0f1; border-radius: var(--ds-radius-lg); }
+.clinical-history-general dt { color: var(--ds-text-meta); font-size: var(--ds-text-xs); font-weight: var(--ds-weight-semibold); letter-spacing: .02em; }
+.clinical-history-general dd { margin-top: 2px; color: var(--ds-text-primary); font-weight: var(--ds-weight-semibold); overflow-wrap: anywhere; }
+.clinical-history-blocks { display: grid; gap: var(--ds-space-4); }
+@media (min-width: 900px) { .clinical-history-blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); } .clinical-history-blocks > :first-child { grid-column: 1 / -1; } }
+.clinical-tone-background { --tone: #c2410c; --tone-bg: #fff7ed; }
+.clinical-tone-surgery { --tone: #7c3aed; --tone-bg: #f5f3ff; }
+.clinical-tone-medication { --tone: #0f766e; --tone-bg: #effcf8; }
+.clinical-history-block { padding: var(--ds-space-4) var(--ds-space-5); background: var(--ds-surface-raised); border: 1px solid var(--ds-border); border-left: 3px solid var(--tone); border-radius: var(--ds-radius-lg); }
+.clinical-history-block-title { display: flex; align-items: center; gap: var(--ds-space-2); color: var(--ds-text-primary); font-size: var(--ds-text-sm); font-weight: var(--ds-weight-bold); }
+.clinical-history-block-title svg, .clinical-history-field-icon { flex: none; color: var(--tone); }
+.clinical-history-text { margin-top: var(--ds-space-2); color: var(--ds-text-primary); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.clinical-history-empty { margin-top: var(--ds-space-2); color: var(--ds-text-meta); font-style: italic; font-weight: var(--ds-weight-regular) !important; }
+.clinical-history-general .clinical-history-empty { margin-top: 2px; }
+
+.clinical-history-form { display: grid; gap: var(--ds-space-6); }
+.clinical-history-form.is-saving input, .clinical-history-form.is-saving textarea { color: var(--ds-text-meta); background: var(--ds-surface-sunken); }
+.clinical-form-section { display: grid; gap: var(--ds-space-4); padding-bottom: var(--ds-space-6); border-bottom: 1px solid var(--ds-border); }
+.clinical-form-section:last-of-type { padding-bottom: 0; border-bottom: 0; }
+.clinical-form-section-title { color: var(--ds-action-primary); font-size: var(--ds-text-base); font-weight: var(--ds-weight-semibold); }
+.clinical-form-grid { display: grid; gap: var(--ds-space-4); }
+@media (min-width: 640px) { .clinical-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.clinical-history-field .admin-field-head { align-items: center; gap: 6px; }
+.clinical-autogrow { field-sizing: content; min-height: 6rem; max-height: 26rem; }
+@media (hover: none) { .clinical-history-form .clinical-actionbar:not(.is-dirty) .clinical-actionbar-status { visibility: hidden; } }
+
+/* ——— Evaluación clínica: segmentos y línea de tiempo ——— */
+.clinical-segments { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-top: var(--ds-space-5); padding: 4px; background: var(--ds-surface-sunken); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-lg); }
+.clinical-segment { min-height: 40px; padding-inline: var(--ds-space-4); color: var(--ds-text-secondary); border-radius: var(--ds-radius-md); font-size: var(--ds-text-sm); font-weight: var(--ds-weight-semibold); transition: color var(--ds-duration-fast) ease, background-color var(--ds-duration-fast) ease, box-shadow var(--ds-duration-fast) ease; }
+.clinical-segment:hover { color: var(--ds-action-primary); }
+.clinical-segment[aria-pressed="true"] { color: var(--ds-action-primary); background: var(--ds-surface-raised); box-shadow: var(--ds-shadow-xs), inset 0 0 0 1px var(--ds-border-action); }
+.clinical-segment:focus-visible { outline: var(--ds-focus-width) solid var(--ds-focus-color); outline-offset: 2px; }
+@media (max-width: 420px) { .clinical-segments { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; } .clinical-segment { padding-inline: 6px; } }
+.clinical-evaluation-body { margin-top: var(--ds-space-5); padding-top: var(--ds-space-5); border-top: 1px solid var(--ds-border); }
+
+.clinical-kind-diagnosis { --kind: var(--ds-brand-700); --kind-bg: var(--ds-brand-50); --kind-line: var(--ds-brand-200); }
+.clinical-kind-treatment { --kind: #0f766e; --kind-bg: #ecfdf8; --kind-line: #a7e3d6; }
+.clinical-timeline { position: relative; display: grid; gap: var(--ds-space-4); margin-top: var(--ds-space-4); }
+.clinical-timeline::before { content: ''; position: absolute; top: 8px; bottom: 8px; left: 27px; width: 2px; background: var(--ds-border); }
+.clinical-timeline-item { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: var(--ds-space-3); align-items: start; }
+.clinical-date-mark { position: relative; display: grid; justify-items: center; padding: 6px 0; color: var(--kind); background: var(--ds-surface-raised); border: 1px solid var(--kind-line); border-radius: var(--ds-radius-md); line-height: 1.1; }
+.clinical-date-mark-empty { color: var(--ds-text-meta); }
+.clinical-date-day { font-size: var(--ds-text-lg); font-weight: var(--ds-weight-bold); font-variant-numeric: tabular-nums; }
+.clinical-date-month { font-size: var(--ds-text-xs); font-weight: var(--ds-weight-semibold); text-transform: uppercase; }
+.clinical-date-year { color: var(--ds-text-meta); font-size: 11px; }
+.clinical-timeline-card { min-width: 0; padding: var(--ds-space-4); background: var(--ds-surface-raised); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-lg); box-shadow: var(--ds-shadow-xs); }
+.clinical-timeline-meta { display: inline-flex; align-items: center; gap: 6px; color: var(--ds-text-meta); font-size: var(--ds-text-xs); font-weight: var(--ds-weight-semibold); }
+.clinical-kind-label { display: inline-flex; align-items: center; gap: 6px; margin-top: var(--ds-space-2); margin-left: var(--ds-space-2); padding: 2px 10px; color: var(--kind); background: var(--kind-bg); border: 1px solid var(--kind-line); border-radius: var(--ds-radius-pill); font-size: var(--ds-text-xs); font-weight: var(--ds-weight-bold); }
+.clinical-timeline-text { margin-top: var(--ds-space-2); color: var(--ds-text-primary); font-size: var(--ds-text-base); line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.clinical-observation { display: flex; gap: var(--ds-space-2); margin-top: var(--ds-space-3); padding: var(--ds-space-2) var(--ds-space-3); color: #7a4b00; background: var(--ds-warning-50); border-left: 3px solid #e0a43b; border-radius: var(--ds-radius-sm); font-size: var(--ds-text-sm); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.clinical-observation svg { flex: none; margin-top: 3px; }
+.clinical-observation-label { font-weight: var(--ds-weight-semibold); }
+.clinical-timeline-link { display: inline-flex; align-items: center; min-height: 40px; margin-top: var(--ds-space-2); color: var(--ds-action-primary); font-size: var(--ds-text-sm); font-weight: var(--ds-weight-semibold); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 480px) { .clinical-timeline::before { left: 21px; } .clinical-timeline-item { grid-template-columns: 44px minmax(0, 1fr); gap: var(--ds-space-2); } .clinical-date-day { font-size: var(--ds-text-base); } }
+
+/* ——— Evidencias clínicas ——— */
+.clinical-evidence-filters { margin-top: var(--ds-space-5); }
+.clinical-segment-count { margin-left: 4px; padding: 0 6px; color: var(--ds-text-meta); background: var(--ds-surface-raised); border-radius: var(--ds-radius-pill); font-size: var(--ds-text-xs); font-variant-numeric: tabular-nums; }
+.clinical-evidence-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--ds-space-4); margin-top: var(--ds-space-5); }
+.clinical-evidence-rx { --type: var(--ds-brand-700); --type-bg: var(--ds-brand-50); --type-line: var(--ds-brand-200); }
+.clinical-evidence-caso_clinico { --type: #6d28d9; --type-bg: #f5f3ff; --type-line: #ddd6fe; }
+.clinical-evidence-documento { --type: #405859; --type-bg: #eff6f6; --type-line: #c2d8d9; }
+.clinical-evidence-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: var(--ds-surface-raised); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-xl); box-shadow: var(--ds-shadow-xs); transition: box-shadow var(--ds-duration-base) ease, border-color var(--ds-duration-base) ease, transform var(--ds-duration-base) var(--ds-ease-out); animation: admin-fade var(--ds-duration-base) ease-out both; }
+.clinical-evidence-card:hover { border-color: var(--type-line); box-shadow: var(--ds-shadow-hover); transform: translateY(-2px); }
+.clinical-evidence-media { position: relative; display: grid; aspect-ratio: 16 / 9; background: var(--type-bg); border-bottom: 1px solid var(--ds-border); }
+.clinical-evidence-thumb { display: block; width: 100%; height: 100%; overflow: hidden; cursor: zoom-in; }
+.clinical-evidence-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--ds-duration-slow) var(--ds-ease-out); }
+.clinical-evidence-thumb:hover img { transform: scale(1.03); }
+.clinical-evidence-thumb:focus-visible { outline: var(--ds-focus-width) solid var(--ds-focus-color); outline-offset: -3px; }
+.clinical-evidence-placeholder { display: grid; place-content: center; justify-items: center; gap: 6px; color: var(--type); font-size: var(--ds-text-xs); font-weight: var(--ds-weight-bold); letter-spacing: .06em; }
+.clinical-evidence-type { position: absolute; top: 10px; left: 10px; display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; color: var(--type); background: rgb(255 255 255 / 94%); border: 1px solid var(--type-line); border-radius: var(--ds-radius-pill); font-size: var(--ds-text-xs); font-weight: var(--ds-weight-bold); }
+.clinical-evidence-body { display: flex; flex: 1; flex-direction: column; gap: var(--ds-space-3); padding: var(--ds-space-4); }
+.clinical-evidence-title { color: var(--ds-text-primary); font-weight: var(--ds-weight-semibold); line-height: var(--ds-leading-snug); overflow-wrap: anywhere; }
+.clinical-evidence-file { margin-top: -6px; color: var(--ds-text-meta); font-size: var(--ds-text-xs); overflow-wrap: anywhere; }
+.clinical-evidence-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-space-2) var(--ds-space-4); }
+.clinical-evidence-meta > div:first-child { grid-column: 1 / -1; }
+.clinical-evidence-meta dt { color: var(--ds-text-meta); font-size: 11px; font-weight: var(--ds-weight-semibold); text-transform: uppercase; letter-spacing: .04em; }
+.clinical-evidence-meta dd { color: var(--ds-text-secondary); font-size: var(--ds-text-sm); font-variant-numeric: tabular-nums; }
+.clinical-evidence-description { display: -webkit-box; overflow: hidden; color: var(--ds-text-secondary); font-size: var(--ds-text-sm); line-height: 1.55; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow-wrap: anywhere; }
+.clinical-evidence-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-2) var(--ds-space-3); margin-top: auto; padding-top: var(--ds-space-3); border-top: 1px solid var(--ds-border); }
+.clinical-evidence-manage { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ds-space-2); width: 100%; padding-top: var(--ds-space-2); border-top: 1px dashed var(--ds-border); }
+.clinical-link { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; color: var(--ds-action-primary); font-size: var(--ds-text-sm); font-weight: var(--ds-weight-semibold); text-decoration: underline; text-underline-offset: 3px; }
+.clinical-preview { display: grid; place-items: center; min-height: 12rem; background: var(--ds-surface-sunken); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-lg); overflow: hidden; }
+.clinical-preview img { max-width: 100%; max-height: min(62dvh, 640px); object-fit: contain; }
+.clinical-preview iframe { width: 100%; height: min(62dvh, 640px); border: 0; background: #fff; }
+
+.clinical-evidence-form { display: grid; gap: var(--ds-space-5); }
+.clinical-dropzone-wrap { display: grid; gap: var(--ds-space-2); }
+.clinical-dropzone { display: grid; justify-items: center; gap: 6px; padding: var(--ds-space-6) var(--ds-space-4); color: var(--ds-action-primary); text-align: center; background: var(--ds-surface-tint); border: 2px dashed var(--ds-brand-300); border-radius: var(--ds-radius-lg); cursor: pointer; transition: background-color var(--ds-duration-fast) ease, border-color var(--ds-duration-fast) ease, transform var(--ds-duration-fast) var(--ds-ease-out); }
+.clinical-dropzone:hover, .clinical-dropzone.is-dragging { background: var(--ds-brand-50); border-color: var(--ds-action-primary-bright); }
+.clinical-dropzone.is-dragging { transform: scale(1.01); }
+.clinical-dropzone.has-file { padding-block: var(--ds-space-4); }
+.clinical-dropzone.is-busy { cursor: progress; opacity: .7; }
+.clinical-dropzone:has(input:focus-visible) { outline: var(--ds-focus-width) solid var(--ds-focus-color); outline-offset: 2px; }
+.clinical-dropzone-title { color: var(--ds-text-primary); font-size: var(--ds-text-sm); font-weight: var(--ds-weight-semibold); }
+.clinical-dropzone-hint { color: var(--ds-text-meta); font-size: var(--ds-text-xs); }
+.clinical-file-chip { display: flex; align-items: center; gap: var(--ds-space-3); padding: 6px 6px 6px var(--ds-space-3); color: var(--ds-text-secondary); background: var(--ds-surface-raised); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-md); }
+.clinical-file-chip.is-invalid { color: var(--ds-danger-700); background: var(--ds-danger-50); border-color: var(--ds-danger-200); }
+.clinical-file-name { flex: 1; min-width: 0; overflow: hidden; color: inherit; font-size: var(--ds-text-sm); font-weight: var(--ds-weight-semibold); text-overflow: ellipsis; white-space: nowrap; }
+.clinical-file-size { color: var(--ds-text-meta); font-size: var(--ds-text-xs); font-variant-numeric: tabular-nums; }
+.clinical-icon-button-sm { width: 32px; height: 32px; }
+.clinical-upload-progress { display: grid; gap: 6px; }
+.clinical-progress { position: relative; height: 8px; overflow: hidden; background: var(--ds-slate-100); border-radius: var(--ds-radius-pill); }
+.clinical-progress > span { display: block; height: 100%; background: linear-gradient(90deg, var(--ds-action-primary-bright), var(--ds-action-primary)); border-radius: inherit; transition: width var(--ds-duration-base) ease; }
+.clinical-progress.is-indeterminate > span { animation: clinical-indeterminate 1.2s ease-in-out infinite; }
+@keyframes clinical-indeterminate { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+.clinical-upload-label { color: var(--ds-text-secondary); font-size: var(--ds-text-sm); }
+@media (prefers-reduced-motion: reduce) {
+  .clinical-evidence-card, .clinical-evidence-card:hover, .clinical-evidence-thumb img, .clinical-dropzone { transform: none !important; transition: none; animation: none; }
+  .clinical-progress.is-indeterminate > span { animation: none; }
+}
+.clinical-link-quiet { color: var(--ds-text-secondary); font-weight: var(--ds-weight-medium); }

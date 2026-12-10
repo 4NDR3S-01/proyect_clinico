@@ -1,70 +1,236 @@
-import { Info, RotateCcw } from 'lucide-react'
-import { useState } from 'react'
+import { ChevronLeft, ChevronRight, RefreshCw, Trash2 } from 'lucide-react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useOutletContext } from 'react-router-dom'
+import { isAxiosError } from 'axios'
+import { ErrorState } from '../../components/states/ErrorState'
+import { LoadingState } from '../../components/states/LoadingState'
+import { Button } from '../../components/ui/Button'
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
+import { discardChangesOptions, useConfirmDialog } from '../../components/ui/useConfirmDialog'
+import { Notice } from '../../components/ui/Notice'
+import { StatusBadge } from '../../components/ui/StatusBadge'
+import { useAuth } from '../auth/authContext'
+import { chartEditable, toothDrafts, mergeTooth, getOdontogram, saveOdontogram, deleteOdontogram, type JsonObject, type Odontogram } from './odontogramService'
 
-const upperRight = [18, 17, 16, 15, 14, 13, 12, 11]
-const upperLeft = [21, 22, 23, 24, 25, 26, 27, 28]
-const lowerRight = [48, 47, 46, 45, 44, 43, 42, 41]
-const lowerLeft = [31, 32, 33, 34, 35, 36, 37, 38]
-const conditions = [
-  { id: 'sano', label: 'Sano', color: 'bg-slate-400', ring: 'border-slate-400 bg-slate-50' },
-  { id: 'caries', label: 'Caries', color: 'bg-rose-500', ring: 'border-rose-400 bg-rose-50' },
-  { id: 'restauracion', label: 'Restauración', color: 'bg-sky-500', ring: 'border-sky-400 bg-sky-50' },
-  { id: 'ausente', label: 'Ausente', color: 'bg-amber-500', ring: 'border-amber-400 bg-amber-50' },
-  { id: 'pendiente', label: 'Por evaluar', color: 'bg-violet-500', ring: 'border-violet-400 bg-violet-50' },
-] as const
-type Condition = typeof conditions[number]['id']
+class ChartConflictError extends Error { constructor() { super('Odontograma actualizado por otro usuario') } }
+import { useClinicalUnsavedChanges } from './odontogramUnsavedChanges'
+import { conditions, conditionOf, toothName, type Condition } from './odontogramDisplay'
+import type { Patient } from './patientService'
+import './clinical.css'
+
+type Quadrant = { teeth: number[]; label: string; caption: string }
+const upperRight: Quadrant = { teeth: [18, 17, 16, 15, 14, 13, 12, 11], label: 'Cuadrante 1, superior derecho', caption: '1 · Superior derecho' }
+const upperLeft: Quadrant = { teeth: [21, 22, 23, 24, 25, 26, 27, 28], label: 'Cuadrante 2, superior izquierdo', caption: '2 · Superior izquierdo' }
+const lowerRight: Quadrant = { teeth: [48, 47, 46, 45, 44, 43, 42, 41], label: 'Cuadrante 4, inferior derecho', caption: '4 · Inferior derecho' }
+const lowerLeft: Quadrant = { teeth: [31, 32, 33, 34, 35, 36, 37, 38], label: 'Cuadrante 3, inferior izquierdo', caption: '3 · Inferior izquierdo' }
+/** Orden visual de las dos arcadas (de la derecha a la izquierda del paciente), para el teclado y «anterior/siguiente». */
+const upperRow = [...upperRight.teeth, ...upperLeft.teeth]
+const lowerRow = [...lowerRight.teeth, ...lowerLeft.teeth]
+const order = [...upperRow, ...lowerRow]
 type ToothDraft = { condition: Condition; note: string }
+const NOTE_LIMIT = 250
 
 function ToothSymbol() {
-  return <svg aria-hidden="true" className="h-8 w-8" fill="none" viewBox="0 0 36 36">
-    <path d="M9.4 5.6c-3.4 1-4.8 4.9-3.8 9.2l2.7 10.8c.5 2 1.2 4.7 3.4 4.7 2.3 0 2.1-4.6 4.1-7.2.6-.8 1.6-.8 2.2 0 2 2.6 1.8 7.2 4.1 7.2 2.2 0 2.9-2.7 3.4-4.7l2.7-10.8c1-4.3-.4-8.2-3.8-9.2-2.5-.8-4.3.6-6.4.6s-3.9-1.4-6.4-.6Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8"/>
+  return <svg aria-hidden="true" className="clinical-tooth-icon" fill="none" viewBox="0 0 36 36">
+    <path className="clinical-tooth-crown" d="M9.4 5.6c-3.4 1-4.8 4.9-3.8 9.2l2.7 10.8c.5 2 1.2 4.7 3.4 4.7 2.3 0 2.1-4.6 4.1-7.2.6-.8 1.6-.8 2.2 0 2 2.6 1.8 7.2 4.1 7.2 2.2 0 2.9-2.7 3.4-4.7l2.7-10.8c1-4.3-.4-8.2-3.8-9.2-2.5-.8-4.3.6-6.4.6s-3.9-1.4-6.4-.6Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8"/>
     <path d="M12 13.7c1.6 1.2 3.7 1.8 6 1.8s4.4-.6 6-1.8" stroke="currentColor" strokeLinecap="round" strokeWidth="1.4"/>
   </svg>
 }
 
-function ToothRow({ right, left, selected, drafts, onSelect }: {
-  right: number[]; left: number[]; selected: number; drafts: Record<number, ToothDraft>;
-  onSelect: (tooth: number) => void
+function ToothArch({ right, left, selected, drafts, saved, onSelect, onKey }: {
+  right: Quadrant; left: Quadrant; selected: number; drafts: Record<number, ToothDraft>; saved: ReadonlySet<number>
+  onSelect: (tooth: number) => void; onKey: (event: KeyboardEvent<HTMLButtonElement>, tooth: number) => void
 }) {
   const renderTooth = (number: number) => {
-    const condition = conditions.find(({ id }) => id === drafts[number]?.condition)
-    return <button aria-label={`Pieza ${number}`} aria-pressed={selected === number} className={`group flex w-11 shrink-0 flex-col items-center gap-1 rounded-xl border px-1 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clinic-600 ${selected === number ? 'border-clinic-600 bg-clinic-50 text-clinic-700 shadow-sm' : condition ? `${condition.ring} text-ink-950` : 'border-[#dbe6f2] bg-white text-ink-950 hover:border-clinic-400 hover:bg-clinic-50'}`} key={number} onClick={() => onSelect(number)} type="button">
-      <ToothSymbol/><span>{number}</span><span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${condition?.color ?? 'bg-transparent'}`}/>
+    const condition = conditionOf(drafts[number]?.condition)
+    const stateId = `tooth-${number}-state`
+    return <button aria-describedby={stateId} aria-label={`Pieza ${number}`} aria-pressed={selected === number} className={['clinical-tooth', condition ? `clinical-tooth-${condition.id}` : '', selected === number ? 'is-selected' : '', saved.has(number) ? 'is-saved' : ''].filter(Boolean).join(' ')} data-tooth={number} key={number} onClick={() => onSelect(number)} onKeyDown={(event) => onKey(event, number)} tabIndex={selected === number ? 0 : -1} title={`${toothName(number)} · ${condition?.label ?? 'Sin evaluación'}`} type="button">
+      <ToothSymbol/>
+      <span className="clinical-tooth-number">{number}</span>
+      <span aria-hidden="true" className="clinical-tooth-mark">{condition?.short ?? ''}</span>
+      <span className="sr-only" id={stateId}>{condition?.label ?? 'Sin evaluación'}</span>
     </button>
   }
-  return <div className="flex justify-center gap-3">
-    <div className="flex gap-1.5">{right.map(renderTooth)}</div>
-    <div className="flex gap-1.5">{left.map(renderTooth)}</div>
+  const renderQuadrant = ({ teeth, label, caption }: Quadrant) => <div aria-label={label} className="clinical-quadrant" key={label} role="group">
+    <p aria-hidden="true" className="clinical-quadrant-caption">{caption}</p>
+    <div className="clinical-quadrant-teeth">{teeth.map(renderTooth)}</div>
   </div>
+  return <div className="clinical-arch">{renderQuadrant(right)}{renderQuadrant(left)}</div>
 }
 
 export function OdontogramPreview() {
+  const patient = useOutletContext<Patient>()
+  const { user } = useAuth()
+  const canWrite = user?.role === 'doctora'
   const [selected, setSelected] = useState(11)
-  const [drafts, setDrafts] = useState<Record<number, ToothDraft>>({})
-  const selectedDraft = drafts[selected] ?? { condition: 'sano' as Condition, note: '' }
-  const updateDraft = (change: Partial<ToothDraft>) => setDrafts((previous) => ({
-    ...previous, [selected]: { ...previous[selected], condition: previous[selected]?.condition ?? 'sano', note: previous[selected]?.note ?? '', ...change },
-  }))
-  const marked = Object.keys(drafts).length
+  const [chart, setChart] = useState<Odontogram | null>(null)
+  const [data, setData] = useState<Odontogram['datos']>({})
+  const [baseline, setBaseline] = useState('{}')
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [revision, setRevision] = useState(0)
+  const [saved, setSaved] = useState<ReadonlySet<number>>(() => new Set())
+  const pending = useRef(false)
+  const epoch = useRef(0)
+  const chartRef = useRef<HTMLDivElement>(null)
+  const { confirm, dialog: confirmDialog } = useConfirmDialog()
+  const drafts = toothDrafts(data)
+  const baselineDrafts = toothDrafts(JSON.parse(baseline) as Odontogram['datos'])
+  const dirty = JSON.stringify(data) !== baseline
+  const formatSupported = chartEditable(data)
+  const editable = canWrite && formatSupported && !busy
+  const selectedDraft = drafts[selected] ?? { condition: undefined, note: '' }
+  const changedTeeth = order.filter((tooth) => JSON.stringify(drafts[tooth] ?? null) !== JSON.stringify(baselineDrafts[tooth] ?? null))
+  useClinicalUnsavedChanges(dirty || busy)
 
-  return <div className="space-y-5">
-    <div className="flex flex-wrap items-start justify-between gap-4"><div><h3 className="text-lg font-semibold text-ink-950">Odontograma</h3><p className="admin-muted mt-1 max-w-2xl text-sm">Explora las piezas dentales y prueba cómo se registrarían los hallazgos.</p></div><span className="rounded-full border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-clinic-700">Vista previa</span></div>
-    <p className="flex items-start gap-2 rounded-xl border border-sky-100 bg-sky-50/60 p-3 text-sm text-ink-950" role="status"><Info aria-hidden="true" className="mt-0.5 shrink-0 text-clinic-700" size={17}/>Los cambios de esta vista son temporales y no se guardan en el expediente.</p>
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
-      <div className="min-w-0 rounded-2xl border border-[#e0e9f3] bg-[#fbfdff] p-4 sm:p-6">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-2"><div><p className="text-sm font-semibold text-ink-950">Dentición permanente</p><p className="admin-muted mt-1 text-xs">Numeración de dos dígitos · 32 piezas</p></div><p className="admin-muted text-xs">{marked} {marked === 1 ? 'pieza marcada' : 'piezas marcadas'}</p></div>
-        <div className="overflow-x-auto pb-2"><div className="mx-auto w-max space-y-6">
-          <div><p className="admin-muted mb-2 text-center text-xs font-semibold uppercase tracking-wide">Arcada superior</p><ToothRow drafts={drafts} left={upperLeft} onSelect={setSelected} right={upperRight} selected={selected}/></div>
-          <div className="border-t border-dashed border-[#cbd9e8] pt-6"><p className="admin-muted mb-2 text-center text-xs font-semibold uppercase tracking-wide">Arcada inferior</p><ToothRow drafts={drafts} left={lowerLeft} onSelect={setSelected} right={lowerRight} selected={selected}/></div>
-        </div></div>
-        <div className="mt-5 border-t border-[#e0e9f3] pt-4"><p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-950">Leyenda de ejemplo</p><div className="flex flex-wrap gap-x-4 gap-y-2">{conditions.map(({ id, label, color }) => <span className="admin-muted inline-flex items-center gap-2 text-xs" key={id}><span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${color}`}/>{label}</span>)}</div></div>
+  useEffect(() => {
+    const controller = new AbortController()
+    const requestEpoch = epoch
+    const generation = ++requestEpoch.current
+    void getOdontogram(patient.id, controller.signal).then((record) => {
+      if (generation !== epoch.current) return
+      const next = record?.datos ?? {}
+      setChart(record); setData(next); setBaseline(JSON.stringify(next)); setLoading(false)
+    }, (cause: unknown) => {
+      if (generation !== epoch.current) return
+      setLoadError(isAxiosError(cause) && cause.response?.status === 404 ? 'Paciente no encontrado.' : 'No fue posible cargar el odontograma.'); setLoading(false)
+    })
+    return () => { ++requestEpoch.current; controller.abort() }
+  }, [patient.id, revision])
+
+  useEffect(() => {
+    if (!saved.size) return
+    const timer = window.setTimeout(() => setSaved(new Set()), 1600)
+    return () => window.clearTimeout(timer)
+  }, [saved])
+
+  const updateDraft = (change: Partial<ToothDraft>) => {
+    if (!editable) return
+    setSuccess(null)
+    setData((previous) => mergeTooth(previous as JsonObject, selected, { condition: drafts[selected]?.condition ?? 'pendiente', note: drafts[selected]?.note ?? '', ...change }))
+  }
+
+  const select = (tooth: number, focus = false) => {
+    setSelected(tooth)
+    if (focus) chartRef.current?.querySelector<HTMLButtonElement>(`[data-tooth="${tooth}"]`)?.focus()
+  }
+
+  /** Flechas: recorren la arcada; arriba y abajo cambian de arcada en la misma posición. Inicio y Fin van a los extremos. */
+  const onToothKey = (event: KeyboardEvent<HTMLButtonElement>, tooth: number) => {
+    const row = upperRow.includes(tooth) ? upperRow : lowerRow
+    const index = row.indexOf(tooth)
+    const target = ({
+      ArrowRight: row[Math.min(index + 1, row.length - 1)],
+      ArrowLeft: row[Math.max(index - 1, 0)],
+      ArrowDown: lowerRow[index],
+      ArrowUp: upperRow[index],
+      Home: row[0],
+      End: row[row.length - 1],
+    } as Record<string, number | undefined>)[event.key]
+    if (target === undefined) return
+    event.preventDefault()
+    select(target, true)
+  }
+
+  const mutate = async (remove: boolean) => {
+    if (!canWrite || pending.current || (!remove && !chartEditable(data))) return
+    pending.current = true; setBusy(true); setError(null); setSuccess(null)
+    const generation = epoch.current
+    const changed = changedTeeth
+    try {
+      const latest = await getOdontogram(patient.id)
+      if (generation !== epoch.current) return
+      // El backend reemplaza «datos» completo sin control de versión: se aborta si cambió desde la carga (evita perder piezas ajenas).
+      if (latest?.id !== chart?.id || JSON.stringify(latest?.datos ?? {}) !== baseline) throw new ChartConflictError()
+      if (remove) {
+        const message = await deleteOdontogram(patient.id)
+        if (generation !== epoch.current) return
+        setChart(null); setData({}); setBaseline('{}'); setSuccess(message); setConfirmDelete(false)
+      } else {
+        if (!chartEditable(data)) return
+        const record = await saveOdontogram(patient.id, data)
+        if (generation !== epoch.current) return
+        setChart(record); setData(record.datos); setBaseline(JSON.stringify(record.datos)); setSuccess('Odontograma guardado correctamente.'); setSaved(new Set(changed))
+      }
+    } catch (reason) {
+      if (generation === epoch.current) setError(reason instanceof ChartConflictError
+        ? 'Otra persona modificó este odontograma desde que lo abriste, así que no se guardó nada para no sobrescribir su trabajo. Tus cambios siguen disponibles: anótalos y usa «Consultar nuevamente» para ver la versión actual.'
+        : 'No fue posible verificar el cambio. Tus cambios siguen disponibles; consulta nuevamente antes de repetir la operación.')
+    } finally { pending.current = false; if (generation === epoch.current) setBusy(false) }
+  }
+
+  const reload = async () => {
+    if (dirty && !(await confirm(discardChangesOptions('Hay cambios sin guardar en el odontograma. Si vuelves a consultarlo, se perderán.', 'Descartar y consultar')))) return
+    setLoading(true); setError(null); setSuccess(null); setRevision((value) => value + 1)
+  }
+  const discard = async () => {
+    if (!(await confirm(discardChangesOptions(`Se descartarán los cambios de ${changedTeeth.length === 1 ? '1 pieza' : `${changedTeeth.length} piezas`} y se recuperará el odontograma guardado.`)))) return
+    setData(JSON.parse(baseline) as Odontogram['datos']); setError(null)
+  }
+
+  const marked = Object.keys(drafts).length
+  const counts = conditions.map((condition) => ({ ...condition, total: Object.values(drafts).filter((draft) => draft.condition === condition.id).length }))
+  const position = order.indexOf(selected)
+  const previous = order[(position - 1 + order.length) % order.length]
+  const next = order[(position + 1) % order.length]
+  if (loading) return <LoadingState label="Cargando odontograma…" rows={6}/>
+  if (loadError) return <ErrorState description={loadError} onRetry={() => { setLoading(true); setLoadError(null); setRevision((value) => value + 1) }}/>
+
+  return <div className="clinical-odontogram">
+    <div className="clinical-section-head">
+      <div><h3 className="clinical-section-title">Odontograma</h3><p className="clinical-section-text">Selecciona una pieza para consultar o registrar su estado. Una pieza sin evaluación registrada no se considera sana.</p></div>
+      {canWrite ? null : <StatusBadge tone="pending">Solo lectura</StatusBadge>}
+    </div>
+
+    <div aria-label="Leyenda y resumen del odontograma" className="clinical-legend" role="group">
+      <p className="clinical-legend-total">{marked} {marked === 1 ? 'pieza marcada' : 'piezas marcadas'}</p>
+      <ul className="clinical-legend-list">{counts.map(({ id, label, short, total }) => <li className={`clinical-legend-item clinical-tooth-${id}`} key={id}><span aria-hidden="true" className="clinical-legend-swatch">{short}</span>{label}<span className="clinical-legend-count">{total}</span></li>)}</ul>
+    </div>
+
+    <div className="clinical-odontogram-layout">
+      <div className="odontogram-chart clinical-chart" ref={chartRef}>
+        <div className="clinical-chart-head"><p className="clinical-chart-title">Dentición permanente · 32 piezas</p><p aria-hidden="true" className="clinical-orientation"><span>Derecha del paciente</span><span>Izquierda del paciente</span></p></div>
+        <div aria-label="Arcada superior" className="clinical-arcade" role="group"><p aria-hidden="true" className="clinical-arcade-label">Arcada superior</p><ToothArch drafts={drafts} left={upperLeft} onKey={onToothKey} onSelect={select} right={upperRight} saved={saved} selected={selected}/></div>
+        <div aria-label="Arcada inferior" className="clinical-arcade clinical-arcade-lower" role="group"><ToothArch drafts={drafts} left={lowerLeft} onKey={onToothKey} onSelect={select} right={lowerRight} saved={saved} selected={selected}/><p aria-hidden="true" className="clinical-arcade-label">Arcada inferior</p></div>
+        <p className="clinical-chart-hint">Usa las flechas para moverte entre piezas.</p>
       </div>
-      <aside aria-label={`Detalle de la pieza ${selected}`} className="rounded-2xl border border-[#e0e9f3] bg-white p-5"><p className="admin-kicker">Pieza seleccionada</p><h4 className="mt-1 text-2xl font-bold text-ink-950">{selected}</h4><p className="admin-muted mt-1 text-sm">Selecciona un estado para probar la vista.</p>
-        <fieldset className="mt-5"><legend className="mb-2 text-sm font-semibold text-ink-950">Estado</legend><div className="grid gap-2">{conditions.map(({ id, label, color }) => <label className={`flex min-h-10 cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-sm ${selectedDraft.condition === id ? 'border-clinic-500 bg-clinic-50 text-clinic-800' : 'border-[#e0e9f3] text-ink-950 hover:bg-slate-50'}`} key={id}><input checked={selectedDraft.condition === id} className="accent-blue-600" name={`condition-${selected}`} onChange={() => updateDraft({ condition: id })} type="radio"/><span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${color}`}/>{label}</label>)}</div></fieldset>
-        <label className="mt-5 block text-sm font-semibold text-ink-950">Observación<textarea className="admin-input mt-1 min-h-20 w-full resize-y text-sm" maxLength={250} onChange={(event) => updateDraft({ note: event.target.value })} placeholder="Anotación breve de esta pieza" rows={3} value={selectedDraft.note}/></label>
-        <button className="admin-secondary mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold" onClick={() => setDrafts((previous) => { const next = { ...previous }; delete next[selected]; return next })} type="button"><RotateCcw aria-hidden="true" size={15}/>Limpiar pieza</button>
+
+      <aside aria-label={`Detalle de la pieza ${selected}`} className="clinical-tooth-panel">
+        <div className="clinical-tooth-panel-head">
+          <div className="min-w-0"><p className="admin-kicker">Pieza seleccionada</p><h4 className="clinical-tooth-panel-title">Pieza {selected}</h4><p className="clinical-tooth-panel-name">{toothName(selected)}</p></div>
+          <div className="clinical-tooth-stepper"><button aria-label={`Pieza anterior, ${previous}`} className="clinical-icon-button" onClick={() => select(previous)} type="button"><ChevronLeft aria-hidden="true" size={18}/></button><button aria-label={`Pieza siguiente, ${next}`} className="clinical-icon-button" onClick={() => select(next)} type="button"><ChevronRight aria-hidden="true" size={18}/></button></div>
+        </div>
+        <p className="clinical-tooth-panel-status">{drafts[selected] ? 'Evaluación registrada para esta pieza.' : 'Sin evaluación registrada'}</p>
+        <fieldset className="clinical-conditions" disabled={!editable}><legend className="clinical-field-label">Estado</legend><div className="clinical-condition-grid">{conditions.map(({ id, label, short }) => <label className={`clinical-condition clinical-tooth-${id}${selectedDraft.condition === id ? ' is-checked' : ''}`} key={id}><input checked={selectedDraft.condition === id} className="sr-only" name={`condition-${selected}`} onChange={() => updateDraft({ condition: id })} type="radio"/><span aria-hidden="true" className="clinical-legend-swatch">{short}</span>{label}</label>)}</div></fieldset>
+        <div className="clinical-note">
+          <label className="clinical-field-label" htmlFor={`tooth-note-${selected}`}>Observación</label>
+          <textarea aria-describedby={`tooth-note-${selected}-count`} className="admin-input clinical-textarea" disabled={!editable} id={`tooth-note-${selected}`} maxLength={NOTE_LIMIT} onChange={(event) => updateDraft({ note: event.target.value })} placeholder="Anotación breve de esta pieza" rows={3} value={selectedDraft.note}/>
+          <p className="clinical-counter" id={`tooth-note-${selected}-count`}>{selectedDraft.note.length}/{NOTE_LIMIT} caracteres</p>
+        </div>
+        {editable ? <Button onClick={() => updateDraft({ condition: 'pendiente', note: '' })} size="sm" variant="ghost">Marcar por evaluar</Button> : null}
       </aside>
     </div>
-    <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[#e6edf6] pt-5"><p className="admin-muted text-sm">El guardado se habilitará cuando se defina el formato de datos con Laravel.</p><button className="admin-primary min-h-11 cursor-not-allowed rounded-lg px-5 text-sm font-semibold opacity-50" disabled type="button">Guardar odontograma</button></div>
+
+    {!formatSupported ? <Notice tone="warning">El odontograma contiene un formato anterior que se conserva íntegro. La edición gráfica no está disponible para este formato.</Notice> : null}
+    {Object.keys(data).some((key) => key !== 'frontend_web_v1') ? <p className="clinical-section-text">Los datos de otros formatos se conservan sin interpretar.</p> : null}
+    {error && !confirmDelete ? <Notice tone="error">{error}</Notice> : null}
+    {success ? <Notice onDismiss={() => setSuccess(null)} tone="success">{success}</Notice> : null}
+
+    {canWrite ? <div className={`clinical-actionbar${dirty ? ' is-dirty' : ''}`}>
+      {dirty ? <p className="clinical-actionbar-status" role="status"><span aria-hidden="true" className="clinical-dirty-dot"/>Cambios sin guardar · {changedTeeth.length === 1 ? '1 pieza modificada' : `${changedTeeth.length} piezas modificadas`}</p> : <p className="clinical-actionbar-status">Sin cambios pendientes</p>}
+      <div className="clinical-actionbar-buttons">
+        <Button disabled={busy} onClick={() => { void reload() }} size="sm" variant="ghost"><RefreshCw aria-hidden="true" size={15}/>Consultar nuevamente</Button>
+        {chart ? <Button disabled={busy} onClick={() => setConfirmDelete(true)} size="sm" variant="danger-outline"><Trash2 aria-hidden="true" size={15}/>Eliminar odontograma</Button> : null}
+        {dirty ? <Button disabled={busy} onClick={() => { void discard() }} size="sm" variant="secondary">Descartar cambios</Button> : null}
+        <Button disabled={!editable || !dirty} loading={busy && !confirmDelete} onClick={() => { void mutate(false) }} size="sm">{busy && !confirmDelete ? 'Guardando…' : 'Guardar odontograma'}</Button>
+      </div>
+    </div> : null}
+
+    {confirmDelete ? <ConfirmDialog busy={busy} cancelLabel="Cancelar" confirmLabel="Confirmar eliminación" message={<>¿Eliminar el odontograma completo del paciente? Esta acción elimina también los datos de otros formatos y no se puede deshacer.{dirty ? ' Los cambios sin guardar se descartarán.' : ''}</>} onCancel={() => { if (!busy) { setConfirmDelete(false); setError(null) } }} onConfirm={() => { void mutate(true) }} title="Eliminar odontograma">{error ? <Notice className="mt-4" tone="error">{error}</Notice> : null}</ConfirmDialog> : null}
+    {confirmDialog}
   </div>
 }

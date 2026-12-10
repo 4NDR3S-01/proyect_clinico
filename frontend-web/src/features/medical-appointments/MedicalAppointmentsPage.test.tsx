@@ -1,24 +1,77 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MedicalAppointmentsPage } from './MedicalAppointmentsPage'
-import { cancelAppointment, completeAppointment, createMedicalAppointment, createPersonalEntry, deleteAgendaEntry, getAgendaMonth, getPendingRequests, programRequest, registerClinicalData, updateAgendaEntry } from '../agenda/agendaService'
+import * as clinicalQuery from '../../services/clinicalQuery'
+import { attendAppointment, cancelAppointment, completeAppointment, createMedicalAppointment, createPersonalEntry, deleteAgendaEntry, getAgendaMonth, getPendingRequests, programRequest, registerClinicalData, updateAgendaEntry } from '../agenda/agendaService'
+import { getActiveServices } from '../catalog/catalogService'
+import { MemoryRouter } from 'react-router-dom'
+import { AuthContext } from '../auth/authContext'
+// Etapa 7.1 · la página lee el estado de navegación («Abrir solicitud» desde una notificación): requiere un Router.
 
-vi.mock('../agenda/agendaService', () => ({ getAgendaMonth: vi.fn(), getPendingRequests: vi.fn(), createMedicalAppointment: vi.fn(), createPersonalEntry: vi.fn(), programRequest: vi.fn(), updateAgendaEntry: vi.fn(), cancelAppointment: vi.fn(), completeAppointment: vi.fn(), deleteAgendaEntry: vi.fn(), registerClinicalData: vi.fn() }))
+vi.mock('../catalog/catalogService', () => ({ getActiveServices: vi.fn() }))
+vi.mock('../agenda/agendaService', () => ({ getAgendaMonth: vi.fn(), getPendingRequests: vi.fn(), createMedicalAppointment: vi.fn(), createPersonalEntry: vi.fn(), programRequest: vi.fn(), updateAgendaEntry: vi.fn(), attendAppointment: vi.fn(), cancelAppointment: vi.fn(), completeAppointment: vi.fn(), deleteAgendaEntry: vi.fn(), registerClinicalData: vi.fn() }))
 const personal = { id: 'personal-1', paciente_id: null, fecha: '2026-10-05', hora_inicio: '08:00', hora_fin: '09:00', tipo: 'personal' as const, descripcion: 'Reunión personal', estado: null, diagnostico: null, tratamiento: null, observacion: null, paciente: null }
 const medical = { ...personal, id: 'medical-1', paciente_id: 'patient-1', tipo: 'cita_medica' as const, descripcion: 'Control recibido', estado: 'programada' as const, paciente: { codigo_paciente: '001', nombres: 'Paciente recibido' }, hora_inicio: '10:00', hora_fin: '11:00' }
 const readyMedical = { ...medical, diagnostico: 'Diagnóstico previo', tratamiento: 'Tratamiento previo' }
+const doneMedical = { ...medical, estado: 'completada' as const }
+const previousClinical = { diagnostico: 'Diagnóstico previo', tratamiento: 'Tratamiento previo', observacion: null }
+const cleaning = { id: 'service-1', categoria_id: 'category-1', nombre: 'Limpieza dental', descripcion: 'Profilaxis', imagen: null, precio: '35.00', duracion_minutos: 45, activo: true }
 const pending = { ...medical, id: 'request-1', fecha: null, hora_inicio: null, hora_fin: null, descripcion: null, estado: 'pendiente' as const }
 
-beforeEach(() => { vi.resetAllMocks(); vi.mocked(getAgendaMonth).mockResolvedValue([personal, medical]); vi.mocked(getPendingRequests).mockResolvedValue([pending]) })
+afterEach(() => { vi.useRealTimers() })
+beforeEach(() => { vi.resetAllMocks(); vi.mocked(getAgendaMonth).mockResolvedValue([personal, medical]); vi.mocked(getPendingRequests).mockResolvedValue([pending]); vi.mocked(getActiveServices).mockResolvedValue([]) })
 afterEach(() => { vi.unstubAllGlobals() })
 
 async function renderOctober() {
-  render(<MedicalAppointmentsPage/>)
+  render(<AuthContext.Provider value={{ status: 'authenticated', user: { id: 'staff-1', name: 'Doctora', username: 'doctora', role: 'doctora', paciente_id: null, activo: true }, sessionError: null, login: async () => {}, logout: async () => {} }}><MemoryRouter><MedicalAppointmentsPage/></MemoryRouter></AuthContext.Provider>)
   fireEvent.change(screen.getByLabelText('Mes'), { target: { value: '2026-10' } })
   await screen.findAllByRole('button', { name: 'Ver detalles' })
 }
 
 describe('MedicalAppointmentsPage', () => {
+  it.each(['cancel', 'delete'] as const)('identifies reservations in the %s confirmation and uses their appointment ID', async (kind) => {
+    vi.mocked(getAgendaMonth).mockResolvedValue([{ ...medical, paciente_id: null, paciente: null, nombre_reserva: 'Ana Reserva' }])
+    vi.mocked(cancelAppointment).mockResolvedValue('Cancelada')
+    vi.mocked(deleteAgendaEntry).mockResolvedValue('Eliminada')
+    await renderOctober()
+    if (kind === 'cancel') {
+      fireEvent.click(screen.getByRole('button', { name: 'Ver detalles' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Cancelar cita' }))
+    } else {
+      fireEvent.click(screen.getByRole('button', { name: 'Opciones de cita para Ana Reserva' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }))
+    }
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByText(/Ana Reserva/)).toBeInTheDocument()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirmar' }))
+    await waitFor(() => expect(kind === 'cancel' ? cancelAppointment : deleteAgendaEntry).toHaveBeenCalledWith('medical-1'))
+  })
+
+  it('completes an unregistered reservation without clinical fields or actions', async () => {
+    const stale = vi.spyOn(clinicalQuery, 'markClinicalQueriesStale')
+    vi.mocked(getAgendaMonth).mockResolvedValue([{ ...medical, paciente_id: null, paciente: null, nombre_reserva: 'Ana Reserva' }])
+    vi.mocked(attendAppointment).mockResolvedValue('Reserva completada')
+    await renderOctober()
+    expect(screen.getByText('Ana Reserva')).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Buscar paciente'), { target: { value: 'ana reserva' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Ver detalles' }))
+    const details = screen.getByRole('region', { name: 'Detalles de la cita' })
+    expect(within(details).queryByText('Diagnóstico')).not.toBeInTheDocument()
+    expect(within(details).queryByRole('button', { name: /datos clínicos/ })).not.toBeInTheDocument()
+    fireEvent.click(within(details).getByRole('button', { name: 'Atender cita' }))
+    const form = screen.getByRole('form', { name: 'Atender cita' })
+    expect(within(form).queryByText(/deben estar registrados/)).not.toBeInTheDocument()
+    fireEvent.change(within(form).getByLabelText('Actividad realizada'), { target: { value: 'Consulta' } })
+    fireEvent.change(within(form).getByLabelText('Precio'), { target: { value: '20' } })
+    fireEvent.submit(form)
+    await waitFor(() => expect(attendAppointment).toHaveBeenCalledWith('medical-1', { servicio_id: null, actividad: 'Consulta', precio: 20 }))
+    expect(registerClinicalData).not.toHaveBeenCalled()
+    expect(stale).toHaveBeenCalledWith(['cash'])
+    expect(stale).toHaveBeenCalledWith(['activities'])
+    expect(stale).toHaveBeenCalledWith(['activities-total'])
+    stale.mockRestore()
+  })
+
   it('loads the confirmed month and shows only received medical appointments', async () => {
     await renderOctober()
     expect(getAgendaMonth).toHaveBeenCalledWith(10, 2026, expect.any(AbortSignal))
@@ -177,6 +230,9 @@ describe('MedicalAppointmentsPage', () => {
     expect(date).toHaveValue('2026-10-05')
     fireEvent.change(date, { target: { value: '2026-10-06' } })
     fireEvent.change(within(dialog).getByLabelText('Descripción'), { target: { value: 'Cambio' } })
+    // Etapa 7.1 · horario de atención (backend 3a383c2): reprogramar exige fecha no pasada del mes en curso. Se fija el reloj a
+    // jueves 1 de octubre de 2026, 07:00 en Guayaquil, para que la cita de octubre siga siendo reprogramable.
+    vi.setSystemTime(new Date('2026-10-01T12:00:00Z'))
     fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }))
     await waitFor(() => expect(updateAgendaEntry).toHaveBeenCalledExactlyOnceWith('medical-1', { fecha: '2026-10-06', hora_inicio: '10:00', hora_fin: '11:00', descripcion: 'Cambio' }))
   })
@@ -199,18 +255,18 @@ describe('MedicalAppointmentsPage', () => {
   })
 
   it('asks for an activity and price, then completes the appointment with one request', async () => {
-    vi.mocked(completeAppointment).mockResolvedValue('Cita marcada como completada.')
+    vi.mocked(attendAppointment).mockResolvedValue('Cita marcada como completada.')
     vi.mocked(getAgendaMonth).mockResolvedValue([readyMedical])
     await renderOctober()
     const calls = vi.mocked(getAgendaMonth).mock.calls.length
     fireEvent.click(screen.getByRole('button', { name: 'Ver detalles' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Completar cita' }))
-    const dialog = screen.getByRole('dialog', { name: 'Completar cita médica' })
+    fireEvent.click(screen.getByRole('button', { name: 'Atender cita' }))
+    const dialog = screen.getByRole('dialog', { name: 'Atender cita' })
     expect(within(dialog).getByText(/Actividades/)).toBeInTheDocument()
     fireEvent.change(within(dialog).getByLabelText('Actividad realizada'), { target: { value: 'Limpieza dental' } })
     fireEvent.change(within(dialog).getByLabelText('Precio'), { target: { value: '35.50' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Completar cita' }))
-    await waitFor(() => expect(completeAppointment).toHaveBeenCalledExactlyOnceWith('medical-1', { actividad: 'Limpieza dental', precio: 35.5 }))
+    await waitFor(() => expect(attendAppointment).toHaveBeenCalledExactlyOnceWith('medical-1', { ...previousClinical, servicio_id: null, actividad: 'Limpieza dental', precio: 35.5 }))
     await waitFor(() => expect(getAgendaMonth).toHaveBeenCalledTimes(calls + 1))
     expect(await screen.findByText('Cita marcada como completada.')).toBeInTheDocument()
   })
@@ -219,8 +275,8 @@ describe('MedicalAppointmentsPage', () => {
     vi.mocked(getAgendaMonth).mockResolvedValue([readyMedical])
     await renderOctober()
     fireEvent.click(screen.getByRole('button', { name: 'Ver detalles' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Completar cita' }))
-    const dialog = screen.getByRole('dialog', { name: 'Completar cita médica' })
+    fireEvent.click(screen.getByRole('button', { name: 'Atender cita' }))
+    const dialog = screen.getByRole('dialog', { name: 'Atender cita' })
     const complete = within(dialog).getByRole('button', { name: 'Completar cita' })
     fireEvent.click(complete)
     expect(within(dialog).getByRole('alert')).toHaveTextContent('actividad')
@@ -228,22 +284,22 @@ describe('MedicalAppointmentsPage', () => {
     fireEvent.change(within(dialog).getByLabelText('Precio'), { target: { value: '35.999' } })
     fireEvent.click(complete)
     expect(within(dialog).getByRole('alert')).toHaveTextContent('precio')
-    expect(completeAppointment).not.toHaveBeenCalled()
+    expect(attendAppointment).not.toHaveBeenCalled()
   })
 
   it('blocks a second completion while the first request is pending', async () => {
-    vi.mocked(completeAppointment).mockReturnValue(new Promise(() => {}))
+    vi.mocked(attendAppointment).mockReturnValue(new Promise(() => {}))
     vi.mocked(getAgendaMonth).mockResolvedValue([readyMedical])
     await renderOctober()
     fireEvent.click(screen.getByRole('button', { name: 'Ver detalles' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Completar cita' }))
-    const dialog = screen.getByRole('dialog', { name: 'Completar cita médica' })
+    fireEvent.click(screen.getByRole('button', { name: 'Atender cita' }))
+    const dialog = screen.getByRole('dialog', { name: 'Atender cita' })
     fireEvent.change(within(dialog).getByLabelText('Actividad realizada'), { target: { value: 'Limpieza dental' } })
     fireEvent.change(within(dialog).getByLabelText('Precio'), { target: { value: '35.50' } })
-    const form = within(dialog).getByRole('form', { name: 'Actividad realizada en la cita' })
+    const form = within(dialog).getByRole('form', { name: 'Atender cita' })
     fireEvent.submit(form)
     fireEvent.submit(form)
-    expect(completeAppointment).toHaveBeenCalledTimes(1)
+    expect(attendAppointment).toHaveBeenCalledTimes(1)
     expect(within(dialog).getByRole('button', { name: 'Guardando…' })).toBeDisabled()
   })
 
@@ -261,19 +317,19 @@ describe('MedicalAppointmentsPage', () => {
   })
 
   it('registers clinical data and shows the confirmed values after refetch', async () => {
-    vi.mocked(getAgendaMonth).mockResolvedValueOnce([medical]).mockResolvedValueOnce([{ ...medical, diagnostico: 'Diagnóstico recibido', tratamiento: 'Tratamiento recibido' }])
+    vi.mocked(getAgendaMonth).mockResolvedValueOnce([doneMedical]).mockResolvedValueOnce([{ ...doneMedical, diagnostico: 'Diagnóstico recibido', tratamiento: 'Tratamiento recibido' }])
     vi.mocked(registerClinicalData).mockResolvedValue('Datos clínicos registrados correctamente.')
     await renderOctober()
     fireEvent.click(screen.getByRole('button', { name: 'Ver detalles' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Registrar datos clínicos' }))
-    const dialog = screen.getByRole('dialog', { name: 'Registrar datos clínicos' })
+    fireEvent.click(screen.getByRole('button', { name: 'Editar datos clínicos' }))
+    const dialog = screen.getByRole('dialog', { name: 'Editar datos clínicos' })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }))
     expect(within(dialog).getByRole('alert')).toHaveTextContent('El diagnóstico y el tratamiento son obligatorios.')
     fireEvent.change(within(dialog).getByLabelText('Diagnóstico * (obligatorio)'), { target: { value: 'Diagnóstico recibido' } })
     fireEvent.change(within(dialog).getByLabelText('Tratamiento * (obligatorio)'), { target: { value: 'Tratamiento recibido' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }))
     await waitFor(() => expect(registerClinicalData).toHaveBeenCalledExactlyOnceWith('medical-1', { diagnostico: 'Diagnóstico recibido', tratamiento: 'Tratamiento recibido', observacion: null }))
-    expect(await screen.findByRole('button', { name: 'Completar cita' })).toBeInTheDocument()
+    expect(await screen.findByText('Datos clínicos registrados correctamente.')).toBeInTheDocument()
     expect(screen.getByText(/Diagnóstico recibido/)).toBeInTheDocument()
     expect(screen.getByText(/Tratamiento recibido/)).toBeInTheDocument()
   })
@@ -300,8 +356,8 @@ describe('MedicalAppointmentsPage', () => {
     expect(within(panel).getByText('Código: 001')).toBeInTheDocument()
     expect(within(panel).getByText('Control recibido')).toBeInTheDocument()
     expect(within(panel).getAllByText('Sin datos registrados')).toHaveLength(3)
-    expect(within(panel).getByRole('button', { name: 'Registrar datos clínicos' })).toBeInTheDocument()
-    expect(within(panel).queryByRole('button', { name: 'Completar cita' })).not.toBeInTheDocument()
+    expect(within(panel).getByRole('button', { name: 'Atender cita' })).toBeInTheDocument()
+    expect(within(panel).queryByRole('button', { name: /datos clínicos/ })).not.toBeInTheDocument()
     expect(within(panel).getByRole('button', { name: 'Cerrar detalles' })).toHaveFocus()
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByRole('region', { name: 'Detalles de la cita' })).not.toBeInTheDocument()
@@ -321,14 +377,14 @@ describe('MedicalAppointmentsPage', () => {
   })
 
   it('keeps the selected panel and list position after saving clinical data', async () => {
-    vi.mocked(getAgendaMonth).mockResolvedValueOnce([medical]).mockResolvedValueOnce([{ ...medical, diagnostico: 'Nuevo diagnóstico', tratamiento: 'Nuevo tratamiento' }])
+    vi.mocked(getAgendaMonth).mockResolvedValueOnce([doneMedical]).mockResolvedValueOnce([{ ...doneMedical, diagnostico: 'Nuevo diagnóstico', tratamiento: 'Nuevo tratamiento' }])
     vi.mocked(registerClinicalData).mockResolvedValue('Datos clínicos guardados.')
     await renderOctober()
     const list = screen.getByRole('list', { name: 'Listado de citas' })
     list.scrollTop = 120
     fireEvent.click(screen.getByRole('button', { name: 'Ver detalles' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Registrar datos clínicos' }))
-    const dialog = screen.getByRole('dialog', { name: 'Registrar datos clínicos' })
+    fireEvent.click(screen.getByRole('button', { name: 'Editar datos clínicos' }))
+    const dialog = screen.getByRole('dialog', { name: 'Editar datos clínicos' })
     fireEvent.change(within(dialog).getByLabelText('Diagnóstico * (obligatorio)'), { target: { value: 'Nuevo diagnóstico' } })
     fireEvent.change(within(dialog).getByLabelText('Tratamiento * (obligatorio)'), { target: { value: 'Nuevo tratamiento' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }))
@@ -341,11 +397,12 @@ describe('MedicalAppointmentsPage', () => {
   })
 
   it('keeps the panel and restores its action focus after cancelling an edit', async () => {
+    vi.mocked(getAgendaMonth).mockResolvedValue([doneMedical])
     await renderOctober()
     fireEvent.click(screen.getByRole('button', { name: 'Ver detalles' }))
-    const action = screen.getByRole('button', { name: 'Registrar datos clínicos' })
+    const action = screen.getByRole('button', { name: 'Editar datos clínicos' })
     fireEvent.click(action)
-    fireEvent.click(within(screen.getByRole('dialog', { name: 'Registrar datos clínicos' })).getByRole('button', { name: 'Cancelar' }))
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Editar datos clínicos' })).getByRole('button', { name: 'Cancelar' }))
     expect(screen.getByRole('region', { name: 'Detalles de la cita' })).toBeInTheDocument()
     expect(action).toHaveFocus()
   })
@@ -365,8 +422,8 @@ describe('MedicalAppointmentsPage', () => {
     await renderOctober()
     const triggers = screen.getAllByRole('button', { name: 'Ver detalles' })
     fireEvent.click(triggers[0])
-    expect(within(screen.getByRole('region', { name: 'Detalles de la cita' })).getByRole('button', { name: 'Completar cita' })).toBeInTheDocument()
-    expect(within(screen.getByRole('region', { name: 'Detalles de la cita' })).getByRole('button', { name: 'Editar datos clínicos' })).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Detalles de la cita' })).getByRole('button', { name: 'Atender cita' })).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Detalles de la cita' })).queryByRole('button', { name: 'Editar datos clínicos' })).not.toBeInTheDocument()
     fireEvent.click(triggers[1])
     const panel = screen.getByRole('region', { name: 'Detalles de la cita' })
     expect(within(panel).getByRole('button', { name: 'Editar datos clínicos' })).toBeInTheDocument()
@@ -397,12 +454,12 @@ describe('MedicalAppointmentsPage', () => {
   })
 
   it('shows backend 409 when completion lacks clinical data', async () => {
-    vi.mocked(completeAppointment).mockRejectedValue({ isAxiosError: true, response: { status: 409, data: { message: 'Debes registrar el diagnóstico y tratamiento antes de completar la cita.' } } })
+    vi.mocked(attendAppointment).mockRejectedValue({ isAxiosError: true, response: { status: 409, data: { message: 'Debes registrar el diagnóstico y tratamiento antes de completar la cita.' } } })
     vi.mocked(getAgendaMonth).mockResolvedValue([readyMedical])
     await renderOctober()
     fireEvent.click(screen.getByRole('button', { name: 'Ver detalles' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Completar cita' }))
-    const dialog = screen.getByRole('dialog', { name: 'Completar cita médica' })
+    fireEvent.click(screen.getByRole('button', { name: 'Atender cita' }))
+    const dialog = screen.getByRole('dialog', { name: 'Atender cita' })
     fireEvent.change(within(dialog).getByLabelText('Actividad realizada'), { target: { value: 'Limpieza dental' } })
     fireEvent.change(within(dialog).getByLabelText('Precio'), { target: { value: '35.50' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Completar cita' }))
@@ -410,26 +467,27 @@ describe('MedicalAppointmentsPage', () => {
   })
 
   it('keeps the completion form open when Laravel rejects the activity or price', async () => {
-    vi.mocked(completeAppointment).mockRejectedValue({ isAxiosError: true, response: { status: 422, data: { message: 'El precio no es válido.' } } })
+    vi.mocked(attendAppointment).mockRejectedValue({ isAxiosError: true, response: { status: 422, data: { message: 'El precio no es válido.' } } })
     vi.mocked(getAgendaMonth).mockResolvedValue([readyMedical])
     await renderOctober()
     fireEvent.click(screen.getByRole('button', { name: 'Ver detalles' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Completar cita' }))
-    const dialog = screen.getByRole('dialog', { name: 'Completar cita médica' })
+    fireEvent.click(screen.getByRole('button', { name: 'Atender cita' }))
+    const dialog = screen.getByRole('dialog', { name: 'Atender cita' })
     fireEvent.change(within(dialog).getByLabelText('Actividad realizada'), { target: { value: 'Control' } })
     fireEvent.change(within(dialog).getByLabelText('Precio'), { target: { value: '0' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Completar cita' }))
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('El precio no es válido.')
-    expect(completeAppointment).toHaveBeenCalledExactlyOnceWith('medical-1', { actividad: 'Control', precio: 0 })
+    expect(attendAppointment).toHaveBeenCalledExactlyOnceWith('medical-1', { ...previousClinical, servicio_id: null, actividad: 'Control', precio: 0 })
     expect(dialog).toBeInTheDocument()
   })
 
   it.each([[404, 'Cita no encontrada.'], [409, 'La cita todavía no ha sido programada.'], [422, 'Los datos clínicos no son válidos.']] as const)('shows backend %i from clinical registration', async (status, message) => {
     vi.mocked(registerClinicalData).mockRejectedValueOnce({ isAxiosError: true, response: { status, data: { message } } })
+    vi.mocked(getAgendaMonth).mockResolvedValue([doneMedical])
     await renderOctober()
     fireEvent.click(screen.getByRole('button', { name: 'Ver detalles' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Registrar datos clínicos' }))
-    const dialog = screen.getByRole('dialog', { name: 'Registrar datos clínicos' })
+    fireEvent.click(screen.getByRole('button', { name: 'Editar datos clínicos' }))
+    const dialog = screen.getByRole('dialog', { name: 'Editar datos clínicos' })
     fireEvent.change(within(dialog).getByLabelText('Diagnóstico * (obligatorio)'), { target: { value: 'Diagnóstico' } })
     fireEvent.change(within(dialog).getByLabelText('Tratamiento * (obligatorio)'), { target: { value: 'Tratamiento' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }))
@@ -438,10 +496,11 @@ describe('MedicalAppointmentsPage', () => {
 
   it.each([[{ isAxiosError: true }, 'No fue posible comunicarse con el servidor.'], [new Error('Respuesta inválida'), 'No fue posible completar la operación. Inténtalo de nuevo.']] as const)('keeps the clinical form open on %s', async (cause, message) => {
     vi.mocked(registerClinicalData).mockRejectedValueOnce(cause)
+    vi.mocked(getAgendaMonth).mockResolvedValue([doneMedical])
     await renderOctober()
     fireEvent.click(screen.getByRole('button', { name: 'Ver detalles' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Registrar datos clínicos' }))
-    const dialog = screen.getByRole('dialog', { name: 'Registrar datos clínicos' })
+    fireEvent.click(screen.getByRole('button', { name: 'Editar datos clínicos' }))
+    const dialog = screen.getByRole('dialog', { name: 'Editar datos clínicos' })
     fireEvent.change(within(dialog).getByLabelText('Diagnóstico * (obligatorio)'), { target: { value: 'Diagnóstico' } })
     fireEvent.change(within(dialog).getByLabelText('Tratamiento * (obligatorio)'), { target: { value: 'Tratamiento' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }))
@@ -452,10 +511,11 @@ describe('MedicalAppointmentsPage', () => {
   it('blocks repeated clinical mutation while the first request is pending', async () => {
     let resolveMutation: (message: string) => void = () => {}
     vi.mocked(registerClinicalData).mockImplementation(() => new Promise((resolve) => { resolveMutation = resolve }))
+    vi.mocked(getAgendaMonth).mockResolvedValue([doneMedical])
     await renderOctober()
     fireEvent.click(screen.getByRole('button', { name: 'Ver detalles' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Registrar datos clínicos' }))
-    const dialog = screen.getByRole('dialog', { name: 'Registrar datos clínicos' })
+    fireEvent.click(screen.getByRole('button', { name: 'Editar datos clínicos' }))
+    const dialog = screen.getByRole('dialog', { name: 'Editar datos clínicos' })
     fireEvent.change(within(dialog).getByLabelText('Diagnóstico * (obligatorio)'), { target: { value: 'Diagnóstico' } })
     fireEvent.change(within(dialog).getByLabelText('Tratamiento * (obligatorio)'), { target: { value: 'Tratamiento' } })
     const form = within(dialog).getByRole('form', { name: 'Datos clínicos de la cita' })
@@ -465,5 +525,59 @@ describe('MedicalAppointmentsPage', () => {
     expect(within(dialog).getByRole('button', { name: 'Guardando…' })).toBeDisabled()
     resolveMutation('Datos clínicos registrados correctamente.')
     await waitFor(() => expect(getAgendaMonth).toHaveBeenCalledTimes(2))
+  })
+
+  it('attends a scheduled appointment in one step: clinical data and charge in a single request', async () => {
+    vi.mocked(attendAppointment).mockResolvedValue('Cita atendida y completada correctamente.')
+    await renderOctober()
+    fireEvent.click(screen.getByRole('button', { name: 'Ver detalles' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Atender cita' }))
+    const dialog = screen.getByRole('dialog', { name: 'Atender cita' })
+    fireEvent.change(within(dialog).getByLabelText('Actividad realizada'), { target: { value: 'Consulta' } })
+    fireEvent.change(within(dialog).getByLabelText('Precio'), { target: { value: '20' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Completar cita' }))
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('El diagnóstico y el tratamiento son obligatorios.')
+    expect(attendAppointment).not.toHaveBeenCalled()
+    fireEvent.change(within(dialog).getByLabelText('Diagnóstico *'), { target: { value: 'Caries' } })
+    fireEvent.change(within(dialog).getByLabelText('Tratamiento *'), { target: { value: 'Resina' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Completar cita' }))
+    await waitFor(() => expect(attendAppointment).toHaveBeenCalledExactlyOnceWith('medical-1', { diagnostico: 'Caries', tratamiento: 'Resina', observacion: null, servicio_id: null, actividad: 'Consulta', precio: 20 }))
+    expect(registerClinicalData).not.toHaveBeenCalled()
+    expect(completeAppointment).not.toHaveBeenCalled()
+    expect(await screen.findByText('Cita atendida y completada correctamente.')).toBeInTheDocument()
+  })
+
+  it('prefills the activity and price from the service linked to the appointment', async () => {
+    vi.mocked(getActiveServices).mockResolvedValue([cleaning])
+    vi.mocked(attendAppointment).mockResolvedValue('Cita atendida y completada correctamente.')
+    vi.mocked(getAgendaMonth).mockResolvedValue([{ ...readyMedical, servicio_id: 'service-1', servicio: { id: 'service-1', nombre: 'Limpieza dental', precio: '35.00', duracion_minutos: 45 } }])
+    await renderOctober()
+    fireEvent.click(screen.getByRole('button', { name: 'Ver detalles' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Atender cita' }))
+    const dialog = screen.getByRole('dialog', { name: 'Atender cita' })
+    expect(within(dialog).getByLabelText('Actividad realizada')).toHaveValue('Limpieza dental')
+    expect(within(dialog).getByLabelText('Precio')).toHaveValue(35)
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Completar cita' }))
+    await waitFor(() => expect(attendAppointment).toHaveBeenCalledExactlyOnceWith('medical-1', { ...previousClinical, servicio_id: 'service-1', actividad: 'Limpieza dental', precio: 35 }))
+  })
+
+  it('fills the activity and price when a service is chosen while attending', async () => {
+    vi.mocked(getActiveServices).mockResolvedValue([cleaning])
+    vi.mocked(getAgendaMonth).mockResolvedValue([readyMedical])
+    await renderOctober()
+    fireEvent.click(screen.getByRole('button', { name: 'Ver detalles' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Atender cita' }))
+    const dialog = screen.getByRole('dialog', { name: 'Atender cita' })
+    fireEvent.change(await within(dialog).findByLabelText(/^Servicio/), { target: { value: 'service-1' } })
+    expect(within(dialog).getByLabelText('Actividad realizada')).toHaveValue('Limpieza dental')
+    expect(within(dialog).getByLabelText('Precio')).toHaveValue(35)
+  })
+
+  it('opens the details of the appointment received from the agenda or the dashboard', async () => {
+    render(<AuthContext.Provider value={{ status: 'authenticated', user: { id: 'staff-1', name: 'Doctora', username: 'doctora', role: 'doctora', paciente_id: null, activo: true }, sessionError: null, login: async () => {}, logout: async () => {} }}><MemoryRouter initialEntries={[{ pathname: '/citas-medicas', state: { cita: { id: medical.id, fecha: medical.fecha } } }]}><MedicalAppointmentsPage/></MemoryRouter></AuthContext.Provider>)
+    const panel = await screen.findByRole('region', { name: 'Detalles de la cita' })
+    expect(within(panel).getByRole('button', { name: 'Atender cita' })).toBeInTheDocument()
+    const [year, month] = String(medical.fecha).split('-').map(Number)
+    expect(getAgendaMonth).toHaveBeenCalledWith(month, year, expect.anything())
   })
 })

@@ -1,0 +1,133 @@
+{
+  "fecha": "2026-11-30T22:01:18.050Z",
+  "base": "http://127.0.0.1:5180",
+  "api": "http://127.0.0.1:8010/api",
+  "total": 18,
+  "aprobadas": 18,
+  "results": [
+    {
+      "name": "pacientes 375px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 375
+      }
+    },
+    {
+      "name": "pacientes 375px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "expediente 375px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 375
+      }
+    },
+    {
+      "name": "expediente 375px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "registro 375px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 375
+      }
+    },
+    {
+      "name": "registro 375px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "edicion 375px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 375
+      }
+    },
+    {
+      "name": "edicion 375px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "375px sin errores JS",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "pacientes 1440px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 1440
+      }
+    },
+    {
+      "name": "pacientes 1440px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "expediente 1440px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 1440
+      }
+    },
+    {
+      "name": "expediente 1440px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "registro 1440px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 1440
+      }
+    },
+    {
+      "name": "registro 1440px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "edicion 1440px sin desbordamiento horizontal",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "scrollWidth": 1440
+      }
+    },
+    {
+      "name": "edicion 1440px axe sin violaciones",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "1440px sin errores JS",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "axe": {
+    "pacientes-375": [],
+    "expediente-375": [],
+    "registro-375": [],
+    "edicion-375": [],
+    "pacientes-1440": [],
+    "expediente-1440": [],
+    "registro-1440": [],
+    "edicion-1440": []
+  }
+}

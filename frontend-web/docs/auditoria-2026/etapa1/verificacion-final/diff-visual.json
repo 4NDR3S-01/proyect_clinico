@@ -1,0 +1,152 @@
+[
+  {
+    "vista": "1440-acceso",
+    "exacto_pct": 0,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "1440-actividades",
+    "exacto_pct": 0.073,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "1440-agenda",
+    "exacto_pct": 0.026,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "1440-caja",
+    "exacto_pct": 0.026,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "1440-citas-medicas",
+    "exacto_pct": 0.026,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "1440-configuracion",
+    "exacto_pct": 0.06,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "1440-dashboard",
+    "exacto_pct": 0.154,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "1440-inicio",
+    "exacto_pct": 0.027,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "1440-pacientes-P-diagnosticos-apartado-odontograma",
+    "exacto_pct": 1.749,
+    "perceptual_pct": 0.478
+  },
+  {
+    "vista": "1440-pacientes-P-historial",
+    "exacto_pct": 0.193,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "1440-pacientes-P-radiografias",
+    "exacto_pct": 0.069,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "1440-pacientes",
+    "exacto_pct": 0.079,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "1440-reportes",
+    "exacto_pct": 0.182,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "1440-servicios",
+    "exacto_pct": 0.026,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "1440-usuarios",
+    "exacto_pct": 0.026,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "375-acceso",
+    "exacto_pct": 0,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "375-actividades",
+    "exacto_pct": 0,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "375-agenda",
+    "exacto_pct": 0,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "375-caja",
+    "exacto_pct": 0,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "375-citas-medicas",
+    "exacto_pct": 0,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "375-configuracion",
+    "exacto_pct": 0.132,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "375-dashboard",
+    "exacto_pct": 0.101,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "375-inicio",
+    "exacto_pct": 0.097,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "375-pacientes-P-diagnosticos-apartado-odontograma",
+    "exacto_pct": 9.367,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "375-pacientes-P-historial",
+    "exacto_pct": 0.505,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "375-pacientes-P-radiografias",
+    "exacto_pct": 0.159,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "375-pacientes",
+    "exacto_pct": 0.655,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "375-reportes",
+    "exacto_pct": 0.409,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "375-servicios",
+    "exacto_pct": 0,
+    "perceptual_pct": 0
+  },
+  {
+    "vista": "375-usuarios",
+    "exacto_pct": 0,
+    "perceptual_pct": 0
+  }
+]

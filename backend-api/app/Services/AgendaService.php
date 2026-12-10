@@ -4,12 +4,13 @@ namespace App\Services;
 
 use App\Models\Agenda;
 use App\Models\Paciente;
+use App\Models\ServicioConsultorio;
 use App\Models\User;
 use Carbon\Carbon;
 use Closure;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
-use App\Events\CitaActualizada;
+use App\Rules\HorarioDeAtencion;
 
 class AgendaService
 {
@@ -94,10 +95,10 @@ class AgendaService
         }
     }
 
-    public function listar(array $filtros)
+    public function listar(array $filtros, ?User $user = null): \Illuminate\Support\Collection
     {
         $query = Agenda::query()
-            ->with('paciente')
+            ->with(['paciente', 'servicio'])
             ->orderBy('fecha')
             ->orderBy('hora_inicio');
 
@@ -122,6 +123,23 @@ class AgendaService
                 );
         }
 
+        // Sin filtro de fecha: el mes actual, más las solicitudes pendientes
+        // (que aún no tienen fecha). Así nunca se carga todo el historial.
+        if (
+            empty($filtros['fecha']) &&
+            (empty($filtros['mes']) || empty($filtros['anio']))
+        ) {
+            $hoy = Carbon::today();
+
+            $query->where(function ($q) use ($hoy) {
+                $q->where(function ($mes) use ($hoy) {
+                    $mes->whereMonth('fecha', $hoy->month)
+                        ->whereYear('fecha', $hoy->year);
+                })
+                    ->orWhereNull('fecha');
+            });
+        }
+
         if (!empty($filtros['tipo'])) {
             $query->where(
                 'tipo',
@@ -136,14 +154,46 @@ class AgendaService
             );
         }
 
-        return $query->get();
+        return $query->get()
+            ->each(fn (Agenda $registro) => $this->presentarSegunRol($registro, $user));
     }
 
     public function obtenerPorId(
-        string $id
+        string $id,
+        ?User $user = null
     ): ?Agenda {
-        return Agenda::with('paciente')
+        $registro = Agenda::with(['paciente', 'servicio'])
             ->find($id);
+
+        return $this->presentarSegunRol($registro, $user);
+    }
+
+    /**
+     * Ajusta lo que se responde según el rol, sin tocar la base:
+     * - La asistente ve los eventos personales de la doctora solo como
+     *   "Ocupado": sabe que el horario no está libre, pero no el detalle.
+     * - La asistente gestiona citas, pero los datos clínicos (diagnóstico,
+     *   tratamiento y observación) son solo para la doctora. Se envían en
+     *   null para mantener el mismo formato de respuesta.
+     * No guardes el registro después de llamarlo.
+     */
+    public function presentarSegunRol(
+        ?Agenda $registro,
+        ?User $user
+    ): ?Agenda {
+        if (!$registro || $user?->role !== 'asistente') {
+            return $registro;
+        }
+
+        if ($registro->tipo === 'personal') {
+            $registro->setAttribute('descripcion', 'Ocupado');
+        }
+
+        foreach (['diagnostico', 'tratamiento', 'observacion'] as $campo) {
+            $registro->setAttribute($campo, null);
+        }
+
+        return $registro;
     }
 
     public function crearPersonal(
@@ -233,6 +283,7 @@ class AgendaService
                     'hora_inicio' => $datos['hora_inicio'],
                     'hora_fin' => $datos['hora_fin'],
                     'tipo' => 'cita_medica',
+                    'servicio_id' => $datos['servicio_id'] ?? null,
                     'descripcion' => $datos['descripcion'] ?? null,
                     'estado' => 'programada',
                 ]);
@@ -254,7 +305,7 @@ class AgendaService
 
                 return [
                     'estado' => 'creado',
-                    'registro' => $registro->load('paciente'),
+                    'registro' => $registro->load(['paciente', 'servicio']),
                 ];
             }
         );
@@ -320,12 +371,6 @@ class AgendaService
             ];
         }
 
-        event(new CitaActualizada(
-            $registro->id,
-            $registro->paciente_id,
-            'solicitada'
-        ));
-
         return [
             'estado' => 'creado',
             'registro' => $registro,
@@ -376,9 +421,11 @@ class AgendaService
                     'hora_inicio' => $datos['hora_inicio'],
                     'hora_fin' => $datos['hora_fin'],
                     'estado' => 'programada',
+                    'servicio_id' => $datos['servicio_id']
+                        ?? $registro->servicio_id,
                 ]);
 
-                $registro->load('paciente');
+                $registro->load(['paciente', 'servicio']);
 
                 AuditoriaService::registrarAccion(
                     $user,
@@ -411,6 +458,38 @@ class AgendaService
                         'estado' => 'no_encontrado',
                         'registro' => null,
                     ];
+                }
+
+                // Los eventos personales son de la doctora: la asistente solo los
+                // ve como "Ocupado" y no puede editarlos (tampoco leerlos vía PUT).
+                if (
+                    $registro->tipo === 'personal' &&
+                    $user->role !== 'doctora'
+                ) {
+                    return [
+                        'estado' => 'sin_permiso',
+                        'registro' => null,
+                    ];
+                }
+
+                // Solo cuenta como cambio de horario si el valor enviado es distinto
+                // del guardado: reenviar el mismo horario (p. ej. al corregir solo la
+                // descripción de una cita pasada) no debe activar sus validaciones.
+                $guardado = [
+                    'fecha' => $registro->fecha?->toDateString(),
+                    'hora_inicio' => $registro->hora_inicio ? substr($registro->hora_inicio, 0, 5) : null,
+                    'hora_fin' => $registro->hora_fin ? substr($registro->hora_fin, 0, 5) : null,
+                ];
+
+                foreach ($guardado as $campo => $valor) {
+                    if (
+                        array_key_exists($campo, $datos) &&
+                        $datos[$campo] !== null &&
+                        $valor !== null &&
+                        substr((string) $datos[$campo], 0, $campo === 'fecha' ? 10 : 5) === $valor
+                    ) {
+                        unset($datos[$campo]);
+                    }
                 }
 
                 $cambiaHorario =
@@ -458,6 +537,24 @@ class AgendaService
                     ];
                 }
 
+                // El horario de atención solo aplica a citas por atender.
+                // Una cita completada puede corregirse aunque su fecha ya pasó.
+                if (
+                    $cambiaHorario &&
+                    $registro->tipo === 'cita_medica' &&
+                    in_array($registro->estado, ['pendiente', 'programada'], true)
+                ) {
+                    $motivo = HorarioDeAtencion::verificar($fecha, $horaInicio, $horaFin);
+
+                    if ($motivo) {
+                        return [
+                            'estado' => 'fuera_de_horario',
+                            'registro' => $registro,
+                            'motivo' => $motivo,
+                        ];
+                    }
+                }
+
                 if (
                     $cambiaHorario &&
                     $registro->estado !== 'cancelada' &&
@@ -474,6 +571,15 @@ class AgendaService
                     ];
                 }
 
+                // Al mover la cita a otro día, la llegada registrada deja de valer.
+                if (
+                    $registro->llegada_en &&
+                    isset($datos['fecha']) &&
+                    $registro->fecha?->format('Y-m-d') !== $datos['fecha']
+                ) {
+                    $datos['llegada_en'] = null;
+                }
+
                 $registro->update($datos);
 
                 if (
@@ -487,7 +593,7 @@ class AgendaService
                     ]);
                 }
 
-                $registro->load('paciente');
+                $registro->load(['paciente', 'servicio']);
 
                 if ($registro->tipo === 'personal') {
                     $detalle =
@@ -587,6 +693,131 @@ class AgendaService
         );
     }
 
+    /**
+     * Atiende una cita en un solo paso: guarda los datos clínicos, la marca
+     * como completada y registra la actividad cobrada.
+     *
+     * El nombre de la actividad y el precio salen del servicio del catálogo
+     * cuando no se envían; la doctora solo los escribe si quiere cambiarlos.
+     * Todo ocurre en una transacción: o queda todo registrado o nada.
+     */
+    public function atenderCita(
+        string $id,
+        array $datos,
+        User $user
+    ): array {
+        return DB::transaction(
+            function () use ($id, $datos, $user) {
+                $registro = Agenda::lockForUpdate()
+                    ->find($id);
+
+                if (!$registro) {
+                    return [
+                        'estado' => 'no_encontrado',
+                        'registro' => null,
+                    ];
+                }
+
+                if (
+                    $registro->tipo !== 'cita_medica' ||
+                    $registro->estado !== 'programada'
+                ) {
+                    return [
+                        'estado' => 'no_programada',
+                        'registro' => $registro,
+                    ];
+                }
+
+                $diagnostico = trim(
+                    $datos['diagnostico'] ?? $registro->diagnostico ?? ''
+                );
+                $tratamiento = trim(
+                    $datos['tratamiento'] ?? $registro->tratamiento ?? ''
+                );
+
+                /*
+                 * Solo el paciente registrado lleva datos clínicos.
+                 * La reserva sin registro solo registra actividad y precio.
+                 */
+                if (
+                    $registro->paciente_id &&
+                    ($diagnostico === '' || $tratamiento === '')
+                ) {
+                    return [
+                        'estado' => 'sin_datos_clinicos',
+                        'registro' => $registro,
+                    ];
+                }
+
+                $servicioId = array_key_exists('servicio_id', $datos)
+                    ? $datos['servicio_id']
+                    : $registro->servicio_id;
+
+                $servicio = $servicioId
+                    ? ServicioConsultorio::find($servicioId)
+                    : null;
+
+                $precio = $datos['precio'] ?? $servicio?->precio;
+
+                if ($precio === null) {
+                    return [
+                        'estado' => 'sin_precio',
+                        'registro' => $registro,
+                    ];
+                }
+
+                $cambios = [
+                    'estado' => 'completada',
+                    'servicio_id' => $servicio?->id,
+                ];
+
+                if ($registro->paciente_id) {
+                    $cambios['diagnostico'] = $diagnostico;
+                    $cambios['tratamiento'] = $tratamiento;
+
+                    if (array_key_exists('observacion', $datos)) {
+                        $cambios['observacion'] = $datos['observacion'];
+                    }
+                }
+
+                $registro->update($cambios);
+
+                $registro->load(['paciente', 'servicio']);
+
+                app(
+                    ActividadService::class
+                )->crearDesdeCita(
+                    $registro,
+                    [
+                        'actividad' => $datos['actividad']
+                            ?? $servicio?->nombre
+                            ?? 'Consulta médica',
+                        'precio' => $precio,
+                    ],
+                    $user
+                );
+
+                $registro->load('actividad');
+
+                $detalle = $registro->paciente
+                    ? "Atendiste y completaste la cita médica del paciente {$registro->paciente->codigo_paciente}."
+                    : "Atendiste y completaste la cita médica de {$registro->nombre_reserva}.";
+
+                AuditoriaService::registrarAccion(
+                    $user,
+                    'agenda',
+                    'completar_cita',
+                    $detalle
+                );
+
+                return [
+                    'estado' => 'completada',
+                    'registro' => $registro,
+                ];
+            }
+        );
+    }
+
     public function cancelarCita(
         string $id,
         User $user
@@ -648,6 +879,115 @@ class AgendaService
                     'estado' => 'cancelada',
                     'registro' => $registro,
                 ];
+            }
+        );
+    }
+
+    /**
+     * Recepción: registrar (o deshacer) la llegada del paciente al consultorio.
+     */
+    public function registrarLlegada(
+        string $id,
+        bool $presente,
+        User $user
+    ): array {
+        return DB::transaction(
+            function () use ($id, $presente, $user) {
+                $registro = Agenda::query()->lockForUpdate()->find($id);
+
+                if (!$registro) {
+                    return ['estado' => 'no_encontrado', 'registro' => null];
+                }
+
+                if (
+                    $registro->tipo !== 'cita_medica' ||
+                    $registro->estado !== 'programada'
+                ) {
+                    return ['estado' => 'no_programada', 'registro' => $registro];
+                }
+
+                if (
+                    $presente &&
+                    $registro->fecha?->format('Y-m-d') !== now()->format('Y-m-d')
+                ) {
+                    return ['estado' => 'otro_dia', 'registro' => $registro];
+                }
+
+                if ($presente && $registro->llegada_en) {
+                    return ['estado' => 'ya_registrada', 'registro' => $registro];
+                }
+
+                $registro->update([
+                    'llegada_en' => $presente ? now() : null,
+                ]);
+
+                $registro->load(['paciente', 'servicio']);
+
+                $quien = $registro->paciente
+                    ? "del paciente {$registro->paciente->codigo_paciente}"
+                    : "de {$registro->nombre_reserva}";
+
+                AuditoriaService::registrarAccion(
+                    $user,
+                    'agenda',
+                    $presente ? 'registrar_llegada' : 'deshacer_llegada',
+                    $presente
+                        ? "Registraste la llegada {$quien} a su cita."
+                        : "Deshiciste el registro de llegada {$quien}."
+                );
+
+                return ['estado' => 'actualizada', 'registro' => $registro];
+            }
+        );
+    }
+
+    /**
+     * Cerrar una cita a la que el paciente no se presentó.
+     * Queda cancelada (libera el horario) con la marca de inasistencia.
+     */
+    public function marcarNoAsistio(
+        string $id,
+        User $user
+    ): array {
+        return DB::transaction(
+            function () use ($id, $user) {
+                $registro = Agenda::query()->lockForUpdate()->find($id);
+
+                if (!$registro) {
+                    return ['estado' => 'no_encontrado', 'registro' => null];
+                }
+
+                if (
+                    $registro->tipo !== 'cita_medica' ||
+                    $registro->estado !== 'programada'
+                ) {
+                    return ['estado' => 'no_programada', 'registro' => $registro];
+                }
+
+                if (!$this->yaInicio($registro)) {
+                    return ['estado' => 'aun_no_inicia', 'registro' => $registro];
+                }
+
+                $registro->update([
+                    'estado' => 'cancelada',
+                    'no_asistio' => true,
+                    'llegada_en' => null,
+                ]);
+
+                $registro->load(['paciente', 'servicio']);
+
+                $quien = $registro->paciente
+                    ? "El paciente {$registro->paciente->codigo_paciente}"
+                    : $registro->nombre_reserva;
+
+                AuditoriaService::registrarAccion(
+                    $user,
+                    'agenda',
+                    'no_asistio',
+                    "{$quien} no asistió a su cita médica."
+                );
+
+                return ['estado' => 'no_asistio', 'registro' => $registro];
             }
         );
     }
@@ -810,6 +1150,26 @@ class AgendaService
         );
     }
 
+    private function faltanMenosDe24Horas(
+        Agenda $registro
+    ): bool {
+        if (
+            !$registro->fecha ||
+            !$registro->hora_inicio
+        ) {
+            return false;
+        }
+
+        $inicio = Carbon::parse(
+            $registro->fecha->format('Y-m-d')
+                . ' '
+                . $registro->hora_inicio,
+            config('app.timezone')
+        );
+
+        return now()->diffInMinutes($inicio, false) < 24 * 60;
+    }
+
     public function cancelarMiCita(
         string $id,
         User $user
@@ -856,6 +1216,18 @@ class AgendaService
                     ];
                 }
 
+                // Una cita programada solo se cancela con más de 24 horas de anticipación.
+                // Una solicitud pendiente (sin fecha) se puede cancelar en cualquier momento.
+                if (
+                    $registro->estado === 'programada' &&
+                    $this->faltanMenosDe24Horas($registro)
+                ) {
+                    return [
+                        'estado' => 'menos_de_24_horas',
+                        'registro' => $registro,
+                    ];
+                }
+
                 $registro->update([
                     'estado' => 'cancelada',
                 ]);
@@ -873,140 +1245,6 @@ class AgendaService
                 ];
             }
         );
-    }
-
-    public function reprogramarMiCita(
-        string $id,
-        User $user,
-        ?string $motivo = null
-    ): array {
-        if (!$user->paciente_id) {
-            return [
-                'estado' => 'sin_paciente',
-                'registro' => null,
-            ];
-        }
-
-        try {
-            return DB::transaction(
-                function () use (
-                    $id,
-                    $user,
-                    $motivo
-                ) {
-                    $registro =
-                        $this->citaDelPaciente(
-                            $id,
-                            $user
-                        );
-
-                    if (!$registro) {
-                        return [
-                            'estado' => 'no_encontrado',
-                            'registro' => null,
-                        ];
-                    }
-
-                    if (
-                        $registro->estado !==
-                        'programada'
-                    ) {
-                        return [
-                            'estado' => 'no_programada',
-                            'registro' => $registro,
-                        ];
-                    }
-
-                    if ($this->yaInicio($registro)) {
-                        return [
-                            'estado' => 'ya_inicio',
-                            'registro' => $registro,
-                        ];
-                    }
-
-                    $pendiente = Agenda::where(
-                        'paciente_id',
-                        $user->paciente_id
-                    )
-                        ->where(
-                            'tipo',
-                            'cita_medica'
-                        )
-                        ->where(
-                            'estado',
-                            'pendiente'
-                        )
-                        ->exists();
-
-                    if ($pendiente) {
-                        return [
-                            'estado' =>
-                                'solicitud_existente',
-                            'registro' => $registro,
-                        ];
-                    }
-
-                    $nota =
-                        'Reprogramación solicitada por el paciente. Fecha anterior: '
-                        . $registro->fecha->format(
-                            'Y-m-d'
-                        )
-                        . ' '
-                        . substr(
-                            $registro->hora_inicio,
-                            0,
-                            5
-                        )
-                        . '.';
-
-                    if ($motivo) {
-                        $nota .=
-                            " Motivo: {$motivo}";
-                    }
-
-                    $registro->update([
-                        'fecha' => null,
-                        'hora_inicio' => null,
-                        'hora_fin' => null,
-                        'estado' => 'pendiente',
-                        'descripcion' => trim(
-                            ($registro->descripcion ?? '')
-                                . "\n"
-                                . $nota
-                        ),
-                    ]);
-
-                    AuditoriaService::registrarAccion(
-                        $user,
-                        'agenda',
-                        'reprogramar_cita_paciente',
-                        'Solicitaste reprogramar tu cita médica.'
-                    );
-
-                    return [
-                        'estado' =>
-                            'reprogramacion_solicitada',
-                        'registro' =>
-                            $registro->fresh(),
-                    ];
-                }
-            );
-        } catch (QueryException $exception) {
-            if (
-                !$this->violaRestriccion(
-                    $exception,
-                    '23505',
-                    'agenda_paciente_pendiente_unico'
-                )
-            ) {
-                throw $exception;
-            }
-
-            return [
-                'estado' => 'solicitud_existente',
-                'registro' => null,
-            ];
-        }
     }
 
     public function eliminar(

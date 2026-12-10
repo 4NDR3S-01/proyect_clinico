@@ -1,0 +1,8 @@
+{
+ "herramienta": "Claude in Chrome (extensión), Chrome del equipo a 1707 px, doctora, versión después (127.0.0.1:5180)",
+ "fecha": "2026-11-26",
+ "agenda": { "h1": "Agenda", "botonProgramarCita": true, "resumen": "Programadas 11 · Completadas 2 · Canceladas 2 · Actividades personales 2 · Hoy: 7 registros en agenda · próxima cita a las 07:00", "grupos": 9, "filas": 17, "tonos": ["completed", "personal", "cancelled", "scheduled"], "elementosConDataToneSinPrefijo": 0, "listaOverflowY": "auto", "listaConScrollPropio": true, "scrollHorizontal": false, "animacionSelectorAnios": "agenda-view-in" },
+ "citasMedicas": { "filas": 15, "columnasFila": [333, 499, 880, 1321, 1457], "columnasCabecera": [334, 500, 880, 1320, 1456], "atajos": ["Todas 15", "Programadas 11", "Completadas 2", "Canceladas 2"], "botonFiltrosEnEscritorio": "none", "scrollHorizontal": false },
+ "dashboard": { "dataToneMetrica": "blue", "--metric-accent": "#2775e8", "--agenda-tone en la métrica": "" },
+ "captura": "La captura de pantalla de la extensión funcionó (Dashboard); las capturas de evidencia son de Playwright"
+}

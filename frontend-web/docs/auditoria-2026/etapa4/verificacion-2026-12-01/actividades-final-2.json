@@ -1,0 +1,115 @@
+{
+  "fecha": "2026-12-01T13:46:24.846Z",
+  "base": "http://127.0.0.1:5180",
+  "api": "http://127.0.0.1:8010/api",
+  "total": 23,
+  "aprobadas": 23,
+  "results": [
+    {
+      "name": "dashboard: indicador de Actividades disponible",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "animación de apertura conservada (data-activities-dialog)",
+      "ok": true
+    },
+    {
+      "name": "código inexistente: error real del backend junto al campo",
+      "ok": true,
+      "detail": "Paciente no encontrado."
+    },
+    {
+      "name": "selector por nombre: completa y confirma el código real",
+      "ok": true,
+      "detail": "002"
+    },
+    {
+      "name": "doble clic → una sola actividad",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "la actividad nueva aparece en el listado",
+      "ok": true
+    },
+    {
+      "name": "animación de cierre conservada (diálogo retirado tras la transición)",
+      "ok": true
+    },
+    {
+      "name": "filtros: «Cambios sin aplicar» antes de aplicar",
+      "ok": true
+    },
+    {
+      "name": "filtros: solo actividades del código filtrado",
+      "ok": true,
+      "detail": [
+        "Código: 002"
+      ]
+    },
+    {
+      "name": "filtros: período Día incluye la actividad de hoy",
+      "ok": true
+    },
+    {
+      "name": "filtros: limpiar vuelve al mes actual",
+      "ok": true
+    },
+    {
+      "name": "dashboard: el indicador sube tras registrar (+1)",
+      "ok": true,
+      "detail": {
+        "before": 0,
+        "after": 1
+      }
+    },
+    {
+      "name": "edición: precio actualizado en la base y en la fila",
+      "ok": true,
+      "detail": "18.75"
+    },
+    {
+      "name": "eliminar: cancelar conserva la actividad",
+      "ok": true
+    },
+    {
+      "name": "eliminar: confirmada en la base y retirada del listado",
+      "ok": true
+    },
+    {
+      "name": "dashboard: el indicador vuelve al valor inicial",
+      "ok": true
+    },
+    {
+      "name": "conexión: error con «Reintentar»",
+      "ok": true
+    },
+    {
+      "name": "conexión: «Reintentar» recupera el listado (o su estado vacío)",
+      "ok": true
+    },
+    {
+      "name": "asistente: consulta sin registrar ni menús de acción",
+      "ok": true
+    },
+    {
+      "name": "asistente 375 px: sin desbordamiento horizontal",
+      "ok": true
+    },
+    {
+      "name": "403: el backend rechaza el registro de la asistente",
+      "ok": true,
+      "detail": 403
+    },
+    {
+      "name": "asistente: /caja por URL directa no muestra Caja",
+      "ok": true
+    },
+    {
+      "name": "sin errores JS, sin 5xx y sin diálogos nativos",
+      "ok": true,
+      "detail": []
+    }
+  ]
+}

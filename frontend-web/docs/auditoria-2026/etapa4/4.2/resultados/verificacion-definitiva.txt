@@ -1,0 +1,13 @@
+Verificación definitiva — Etapa 4.2 (30-11-2026, ~18:30, código sin cambios desde la validación final)
+oxlint ............ exit 0, 0 errores, 0 avisos
+tsc -b ............ exit 0
+vitest run ........ Test Files 59 passed (59) | Tests 588 passed (588)
+vite build ........ OK (PatientsPage 11,33 kB · PatientWorkspace 7,64 kB · CSS 105,11 kB)
+e2e:pacientes ..... 43/43 (e2e-pacientes-definitivo.json)
+e2e:capturas ...... 38/38, 0 violaciones axe, sin desbordamiento 375–1920 px (capturas-axe-definitivo.json)
+Claude in Chrome .. atajo «/» + búsqueda (1 resultado), limpiar con × nativo / Escape (36), paginación 2/2
+                    «Mostrando 21–36 de 36», retorno al listado conservando la página, edición de dirección
+                    persistente tras recarga (aviso «Datos incompletos» retirado), registro con doble clic
+                    → 1 fila en la base desechable, fila resaltada, aviso de éxito, borrador fuera del almacenamiento.
+Entorno ........... PostgreSQL 17 local :55432 (clinica_e2e_desechable), backend copia aislada :8010, Vite :5180.
+Ámbito ............ 0 cambios fuera de frontend-web/.

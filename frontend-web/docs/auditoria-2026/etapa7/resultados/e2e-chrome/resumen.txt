@@ -1,0 +1,12 @@
+preparar-entorno exit 0 4s :: 
+pacientes.e2e exit 0 80s :: 43/43 comprobaciones aprobadas → <usuario>\AppData\Lo
+clinico.e2e exit 0 42s :: 34/34 comprobaciones aprobadas → <usuario>\AppData\Lo
+actividades.e2e exit 0 29s :: 23/23 comprobaciones aprobadas → <usuario>\AppData\Lo
+regresion-general exit 0 80s :: 36/36 comprobaciones aprobadas → <usuario>\AppData\Lo
+caja-reportes.e2e exit 0 74s :: 51/51 comprobaciones aprobadas → <usuario>\AppData\Lo
+administracion.e2e exit 0 87s :: 50/50 comprobaciones aprobadas → <usuario>\AppData\Lo
+etapa5.e2e exit 0 124s :: 50/50 comprobaciones aprobadas → <usuario>\AppData\Lo
+etapa7-accesibilidad.e2e exit 0 100s :: 22/22 comprobaciones aprobadas → <usuario>\AppData\Lo
+etapa7-adversos.e2e exit 0 46s :: 28/28 comprobaciones aprobadas → <usuario>\AppData\Lo
+etapa7-compatibilidad.e2e-compat-chrome.json exit 1 33s :: 
+barrera-red-barrera-red-chrome.json exit 0 2s :: 7/7 comprobaciones aprobadas → <usuario>\AppData\Loca

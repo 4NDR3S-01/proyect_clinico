@@ -1,0 +1,859 @@
+{
+  "phase": "antes",
+  "pid": "01a21020-2e8e-708b-987c-88f482bd7bf6",
+  "axe": {
+    "/inicio": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": ".public-brand-link > .public-brand > .public-brand-copy > small",
+            "data": {
+              "fg": "#6d8490",
+              "bg": "#fafdfc",
+              "ratio": 3.83,
+              "size": "7.5pt (10px)"
+            },
+            "html": "<small>Atención odontológica</small>"
+          },
+          {
+            "target": ".public-clinic-copy > .public-eyebrow",
+            "data": {
+              "fg": "#058c91",
+              "bg": "#f7faf9",
+              "ratio": 3.87,
+              "size": "8.3pt (11px)"
+            },
+            "html": "<span class=\"public-eyebrow\">LA CLÍNICA</span>"
+          },
+          {
+            "target": ".public-clinic-copy > p",
+            "data": {
+              "fg": "#627986",
+              "bg": "#f7faf9",
+              "ratio": 4.34,
+              "size": "12.8pt (17px)"
+            },
+            "html": "<p>Cada visita comienza con una conversación. Conocer tus inquietudes nos ayuda a acompañarte durante tu atención y seguimiento dental.</p>"
+          },
+          {
+            "target": ".public-patient-heading > .public-eyebrow",
+            "data": {
+              "fg": "#058c91",
+              "bg": "#f7faf9",
+              "ratio": 3.87,
+              "size": "8.3pt (11px)"
+            },
+            "html": "<span class=\"public-eyebrow\">PARA PACIENTES</span>"
+          },
+          {
+            "target": ".public-patient-heading > p",
+            "data": {
+              "fg": "#627986",
+              "bg": "#f7faf9",
+              "ratio": 4.34,
+              "size": "12.8pt (17px)"
+            },
+            "html": "<p>La aplicación móvil reúne las funciones disponibles para los pacientes. El acceso del personal se mantiene separado en este sitio web.</p"
+          },
+          {
+            "target": ".public-patient-list > div:nth-child(1) > div > p",
+            "data": {
+              "fg": "#637a86",
+              "bg": "#f7faf9",
+              "ratio": 4.29,
+              "size": "10.5pt (14px)"
+            },
+            "html": "<p>Envía una solicitud desde la aplicación móvil.</p>"
+          },
+          {
+            "target": "div:nth-child(1) > .public-patient-index",
+            "data": {
+              "fg": "#9ab8bd",
+              "bg": "#f7faf9",
+              "ratio": 2,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<span class=\"public-patient-index\">01</span>"
+          },
+          {
+            "target": "div:nth-child(2) > div > p",
+            "data": {
+              "fg": "#637a86",
+              "bg": "#f7faf9",
+              "ratio": 4.29,
+              "size": "10.5pt (14px)"
+            },
+            "html": "<p>Revisa la información clínica disponible para tu cuenta.</p>"
+          },
+          {
+            "target": "div:nth-child(2) > .public-patient-index",
+            "data": {
+              "fg": "#9ab8bd",
+              "bg": "#f7faf9",
+              "ratio": 2,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<span class=\"public-patient-index\">02</span>"
+          },
+          {
+            "target": "div:nth-child(3) > div > p",
+            "data": {
+              "fg": "#637a86",
+              "bg": "#f7faf9",
+              "ratio": 4.29,
+              "size": "10.5pt (14px)"
+            },
+            "html": "<p>Descubre el catálogo activo publicado por la clínica.</p>"
+          },
+          {
+            "target": "div:nth-child(3) > .public-patient-index",
+            "data": {
+              "fg": "#9ab8bd",
+              "bg": "#f7faf9",
+              "ratio": 2,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<span class=\"public-patient-index\">03</span>"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": ".public-brand-link",
+            "html": "<a aria-label=\"Clínica Dental, ir al inicio\" class=\"public-brand-link\" href=\"/inicio\" data-discover=\"true\">"
+          }
+        ]
+      }
+    ],
+    "/acceso": [],
+    "/": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": ".tracking-\\[0\\.18em\\]",
+            "data": {
+              "fg": "#647f9f",
+              "bg": "#ffffff",
+              "ratio": 4.13,
+              "size": "7.5pt (10px)"
+            },
+            "html": "<p class=\"hidden text-[10px] font-bold uppercase tracking-[0.18em] text-[#647f9f] sm:block\">Clínica Dental / Portal clínico</p>"
+          },
+          {
+            "target": ".dashboard-panel-head > div > p",
+            "data": {
+              "fg": "#7187a2",
+              "bg": "#ffffff",
+              "ratio": 3.69,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<p>24 de noviembre de 2026</p>"
+          },
+          {
+            "target": ".dashboard-agenda-labels > span:nth-child(1)",
+            "data": {
+              "fg": "#778ba5",
+              "bg": "#fbfcfe",
+              "ratio": 3.39,
+              "size": "7.5pt (10px)"
+            },
+            "html": "<span>Paciente</span>"
+          },
+          {
+            "target": ".dashboard-agenda-labels > span:nth-child(2)",
+            "data": {
+              "fg": "#778ba5",
+              "bg": "#fbfcfe",
+              "ratio": 3.39,
+              "size": "7.5pt (10px)"
+            },
+            "html": "<span>Hora</span>"
+          },
+          {
+            "target": ".dashboard-agenda-labels > span:nth-child(3)",
+            "data": {
+              "fg": "#778ba5",
+              "bg": "#fbfcfe",
+              "ratio": 3.39,
+              "size": "7.5pt (10px)"
+            },
+            "html": "<span>Motivo / descripción</span>"
+          },
+          {
+            "target": ".dashboard-agenda-labels > span:nth-child(4)",
+            "data": {
+              "fg": "#778ba5",
+              "bg": "#fbfcfe",
+              "ratio": 3.39,
+              "size": "7.5pt (10px)"
+            },
+            "html": "<span>Estado</span>"
+          },
+          {
+            "target": "span:nth-child(5)",
+            "data": {
+              "fg": "#778ba5",
+              "bg": "#fbfcfe",
+              "ratio": 3.39,
+              "size": "7.5pt (10px)"
+            },
+            "html": "<span>Acción</span>"
+          },
+          {
+            "target": ".dashboard-patient-avatar",
+            "data": {
+              "fg": "#4a7be0",
+              "bg": "#eaf1ff",
+              "ratio": 3.56,
+              "size": "7.5pt (10px)"
+            },
+            "html": "<span aria-hidden=\"true\" class=\"dashboard-patient-avatar\">LF</span>"
+          },
+          {
+            "target": "small",
+            "data": {
+              "fg": "#7287a1",
+              "bg": "#ffffff",
+              "ratio": 3.68,
+              "size": "8.3pt (11px)"
+            },
+            "html": "<small>001</small>"
+          },
+          {
+            "target": ".dashboard-panel-message",
+            "data": {
+              "fg": "#6c829c",
+              "bg": "#ffffff",
+              "ratio": 3.95,
+              "size": "9.8pt (13px)"
+            },
+            "html": "<p class=\"dashboard-panel-message\">No hay solicitudes de citas pendientes.</p>"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": ".gap-2",
+            "html": "<button aria-expanded=\"false\" aria-haspopup=\"menu\" aria-label=\"Abrir menú de perfil\" class=\"admin-interactive flex min-h-11 items-center gap"
+          }
+        ]
+      }
+    ],
+    "/agenda": [
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": ".text-slate-600",
+            "html": "<button aria-expanded=\"false\" aria-haspopup=\"menu\" aria-label=\"Abrir menú de perfil\" class=\"admin-interactive flex min-h-11 items-center gap"
+          },
+          {
+            "target": ".inline-flex",
+            "html": "<button aria-label=\"Seleccionar año y mes\" class=\"inline-flex items-center gap-1 rounded-lg text-left hover:text-clinic-700 focus-visible:ou"
+          }
+        ]
+      }
+    ],
+    "/citas-medicas": [
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": ".px-1",
+            "html": "<button aria-expanded=\"false\" aria-haspopup=\"menu\" aria-label=\"Abrir menú de perfil\" class=\"admin-interactive flex min-h-11 items-center gap"
+          }
+        ]
+      }
+    ],
+    "/actividades": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": "li:nth-child(1) > .col-span-2.lg\\:col-span-1.lg\\:col-start-3 > .admin-meta.mt-0\\.5.text-xs",
+            "data": {
+              "fg": "#647b98",
+              "bg": "#ffffff",
+              "ratio": 4.34,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<p class=\"admin-meta mt-0.5 text-xs\">Sin cita vinculada</p>"
+          },
+          {
+            "target": "li:nth-child(2) > .col-span-2.lg\\:col-span-1.lg\\:col-start-3 > .admin-meta.mt-0\\.5.text-xs",
+            "data": {
+              "fg": "#647b98",
+              "bg": "#ffffff",
+              "ratio": 4.34,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<p class=\"admin-meta mt-0.5 text-xs\">Sin cita vinculada</p>"
+          },
+          {
+            "target": "li:nth-child(3) > .col-span-2.lg\\:col-span-1.lg\\:col-start-3 > .admin-meta.mt-0\\.5.text-xs",
+            "data": {
+              "fg": "#647b98",
+              "bg": "#ffffff",
+              "ratio": 4.34,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<p class=\"admin-meta mt-0.5 text-xs\">Vinculada a cita</p>"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": ".px-1",
+            "html": "<button aria-expanded=\"false\" aria-haspopup=\"menu\" aria-label=\"Abrir menú de perfil\" class=\"admin-interactive flex min-h-11 items-center gap"
+          }
+        ]
+      }
+    ],
+    "/caja": [
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": ".px-1",
+            "html": "<button aria-expanded=\"false\" aria-haspopup=\"menu\" aria-label=\"Abrir menú de perfil\" class=\"admin-interactive flex min-h-11 items-center gap"
+          }
+        ]
+      }
+    ],
+    "/pacientes": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": ".admin-directory-labels > span:nth-child(1)",
+            "data": {
+              "fg": "#667e9d",
+              "bg": "#f3f8fe",
+              "ratio": 3.9,
+              "size": "8.3pt (11px)"
+            },
+            "html": "<span>Paciente</span>"
+          },
+          {
+            "target": ".admin-directory-labels > span:nth-child(2)",
+            "data": {
+              "fg": "#667e9d",
+              "bg": "#f3f8fe",
+              "ratio": 3.9,
+              "size": "8.3pt (11px)"
+            },
+            "html": "<span>Código</span>"
+          },
+          {
+            "target": ".admin-directory-labels > span:nth-child(3)",
+            "data": {
+              "fg": "#667e9d",
+              "bg": "#f3f8fe",
+              "ratio": 3.9,
+              "size": "8.3pt (11px)"
+            },
+            "html": "<span>Cédula</span>"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": ".px-1",
+            "html": "<button aria-expanded=\"false\" aria-haspopup=\"menu\" aria-label=\"Abrir menú de perfil\" class=\"admin-interactive flex min-h-11 items-center gap"
+          }
+        ]
+      }
+    ],
+    "/pacientes/P/historial": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": ".admin-tab.py-4.focus-visible\\:outline-offset-\\[-3px\\]:nth-child(2)",
+            "data": {
+              "fg": "#627b98",
+              "bg": "#ffffff",
+              "ratio": 4.36,
+              "size": "9.8pt (13px)"
+            },
+            "html": "<a class=\"admin-tab shrink-0 px-3 py-4 text-[13px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-[-3px]\" href=\"/pacient"
+          },
+          {
+            "target": ".admin-tab.py-4.focus-visible\\:outline-offset-\\[-3px\\]:nth-child(3)",
+            "data": {
+              "fg": "#627b98",
+              "bg": "#ffffff",
+              "ratio": 4.36,
+              "size": "9.8pt (13px)"
+            },
+            "html": "<a class=\"admin-tab shrink-0 px-3 py-4 text-[13px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-[-3px]\" href=\"/pacient"
+          },
+          {
+            "target": ".admin-fact:nth-child(1) > dt",
+            "data": {
+              "fg": "#647b98",
+              "bg": "#ffffff",
+              "ratio": 4.34,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<dt class=\"admin-meta text-xs font-semibold uppercase tracking-wide\">Código de paciente</dt>"
+          },
+          {
+            "target": ".admin-fact:nth-child(2) > dt",
+            "data": {
+              "fg": "#647b98",
+              "bg": "#ffffff",
+              "ratio": 4.34,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<dt class=\"admin-meta text-xs font-semibold uppercase tracking-wide\">Nombres</dt>"
+          },
+          {
+            "target": ".admin-fact:nth-child(3) > dt",
+            "data": {
+              "fg": "#647b98",
+              "bg": "#ffffff",
+              "ratio": 4.34,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<dt class=\"admin-meta text-xs font-semibold uppercase tracking-wide\">Cédula</dt>"
+          },
+          {
+            "target": ".admin-fact:nth-child(4) > dt",
+            "data": {
+              "fg": "#647b98",
+              "bg": "#ffffff",
+              "ratio": 4.34,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<dt class=\"admin-meta text-xs font-semibold uppercase tracking-wide\">Teléfono</dt>"
+          },
+          {
+            "target": ".admin-fact:nth-child(5) > dt",
+            "data": {
+              "fg": "#647b98",
+              "bg": "#ffffff",
+              "ratio": 4.34,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<dt class=\"admin-meta text-xs font-semibold uppercase tracking-wide\">Dirección</dt>"
+          },
+          {
+            "target": ".admin-fact:nth-child(6) > dt",
+            "data": {
+              "fg": "#647b98",
+              "bg": "#ffffff",
+              "ratio": 4.34,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<dt class=\"admin-meta text-xs font-semibold uppercase tracking-wide\">Fecha de nacimiento</dt>"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": ".px-1",
+            "html": "<button aria-expanded=\"false\" aria-haspopup=\"menu\" aria-label=\"Abrir menú de perfil\" class=\"admin-interactive flex min-h-11 items-center gap"
+          }
+        ]
+      }
+    ],
+    "/pacientes/P/diagnosticos?apartado=odontograma": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": ".admin-tab.py-4.focus-visible\\:outline-offset-\\[-3px\\]:nth-child(1)",
+            "data": {
+              "fg": "#627b98",
+              "bg": "#ffffff",
+              "ratio": 4.36,
+              "size": "9.8pt (13px)"
+            },
+            "html": "<a class=\"admin-tab shrink-0 px-3 py-4 text-[13px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-[-3px]\" href=\"/pacient"
+          },
+          {
+            "target": ".admin-tab.py-4.focus-visible\\:outline-offset-\\[-3px\\]:nth-child(3)",
+            "data": {
+              "fg": "#627b98",
+              "bg": "#ffffff",
+              "ratio": 4.36,
+              "size": "9.8pt (13px)"
+            },
+            "html": "<a class=\"admin-tab shrink-0 px-3 py-4 text-[13px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-[-3px]\" href=\"/pacient"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": ".text-slate-600",
+            "html": "<button aria-expanded=\"false\" aria-haspopup=\"menu\" aria-label=\"Abrir menú de perfil\" class=\"admin-interactive flex min-h-11 items-center gap"
+          }
+        ]
+      }
+    ],
+    "/pacientes/P/radiografias": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": ".admin-tab.py-4.focus-visible\\:outline-offset-\\[-3px\\]:nth-child(1)",
+            "data": {
+              "fg": "#627b98",
+              "bg": "#ffffff",
+              "ratio": 4.36,
+              "size": "9.8pt (13px)"
+            },
+            "html": "<a class=\"admin-tab shrink-0 px-3 py-4 text-[13px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-[-3px]\" href=\"/pacient"
+          },
+          {
+            "target": ".admin-tab.py-4.focus-visible\\:outline-offset-\\[-3px\\]:nth-child(2)",
+            "data": {
+              "fg": "#627b98",
+              "bg": "#ffffff",
+              "ratio": 4.36,
+              "size": "9.8pt (13px)"
+            },
+            "html": "<a class=\"admin-tab shrink-0 px-3 py-4 text-[13px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-[-3px]\" href=\"/pacient"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": ".px-1",
+            "html": "<button aria-expanded=\"false\" aria-haspopup=\"menu\" aria-label=\"Abrir menú de perfil\" class=\"admin-interactive flex min-h-11 items-center gap"
+          }
+        ]
+      }
+    ],
+    "/servicios": [
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": ".px-1",
+            "html": "<button aria-expanded=\"false\" aria-haspopup=\"menu\" aria-label=\"Abrir menú de perfil\" class=\"admin-interactive flex min-h-11 items-center gap"
+          }
+        ]
+      }
+    ],
+    "/reportes": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": "section[aria-labelledby=\"_r_2_\"] > .mt-5 > .sm\\:grid-cols-3 > .rounded-xl.border.border-\\[\\#e0e9f4\\]:nth-child(1) > dt",
+            "data": {
+              "fg": "#647b98",
+              "bg": "#f8fbff",
+              "ratio": 4.19,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<dt class=\"admin-meta text-xs font-semibold\">Pacientes</dt>"
+          },
+          {
+            "target": "section[aria-labelledby=\"_r_2_\"] > .mt-5 > .sm\\:grid-cols-3 > .rounded-xl.border.border-\\[\\#e0e9f4\\]:nth-child(2) > dt",
+            "data": {
+              "fg": "#647b98",
+              "bg": "#f8fbff",
+              "ratio": 4.19,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<dt class=\"admin-meta text-xs font-semibold\">Historiales clínicos</dt>"
+          },
+          {
+            "target": "section[aria-labelledby=\"_r_2_\"] > .mt-5 > .sm\\:grid-cols-3 > .rounded-xl.border.border-\\[\\#e0e9f4\\]:nth-child(3) > dt",
+            "data": {
+              "fg": "#647b98",
+              "bg": "#f8fbff",
+              "ratio": 4.19,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<dt class=\"admin-meta text-xs font-semibold\">Actividades</dt>"
+          },
+          {
+            "target": ".sm\\:grid-cols-4 > .rounded-xl.border.border-\\[\\#e0e9f4\\]:nth-child(1) > dt",
+            "data": {
+              "fg": "#647b98",
+              "bg": "#f8fbff",
+              "ratio": 4.19,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<dt class=\"admin-meta text-xs font-semibold\">Pendientes</dt>"
+          },
+          {
+            "target": ".sm\\:grid-cols-4 > .rounded-xl.border.border-\\[\\#e0e9f4\\]:nth-child(2) > dt",
+            "data": {
+              "fg": "#647b98",
+              "bg": "#f8fbff",
+              "ratio": 4.19,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<dt class=\"admin-meta text-xs font-semibold\">Programadas</dt>"
+          },
+          {
+            "target": ".sm\\:grid-cols-4 > .rounded-xl.border.border-\\[\\#e0e9f4\\]:nth-child(3) > dt",
+            "data": {
+              "fg": "#647b98",
+              "bg": "#f8fbff",
+              "ratio": 4.19,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<dt class=\"admin-meta text-xs font-semibold\">Completadas</dt>"
+          },
+          {
+            "target": ".rounded-xl.border.border-\\[\\#e0e9f4\\]:nth-child(4) > dt",
+            "data": {
+              "fg": "#647b98",
+              "bg": "#f8fbff",
+              "ratio": 4.19,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<dt class=\"admin-meta text-xs font-semibold\">Canceladas</dt>"
+          },
+          {
+            "target": "section[aria-labelledby=\"_r_3_\"] > .mt-5 > .sm\\:grid-cols-3 > .rounded-xl.border.border-\\[\\#e0e9f4\\]:nth-child(1) > dt",
+            "data": {
+              "fg": "#647b98",
+              "bg": "#f8fbff",
+              "ratio": 4.19,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<dt class=\"admin-meta text-xs font-semibold\">Ingresos</dt>"
+          },
+          {
+            "target": "section[aria-labelledby=\"_r_3_\"] > .mt-5 > .sm\\:grid-cols-3 > .rounded-xl.border.border-\\[\\#e0e9f4\\]:nth-child(2) > dt",
+            "data": {
+              "fg": "#647b98",
+              "bg": "#f8fbff",
+              "ratio": 4.19,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<dt class=\"admin-meta text-xs font-semibold\">Egresos</dt>"
+          },
+          {
+            "target": "section[aria-labelledby=\"_r_3_\"] > .mt-5 > .sm\\:grid-cols-3 > .rounded-xl.border.border-\\[\\#e0e9f4\\]:nth-child(3) > dt",
+            "data": {
+              "fg": "#647b98",
+              "bg": "#f8fbff",
+              "ratio": 4.19,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<dt class=\"admin-meta text-xs font-semibold\">Saldo</dt>"
+          },
+          {
+            "target": "label",
+            "data": {
+              "fg": "#647b98",
+              "bg": "#ffffff",
+              "ratio": 4.34,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<label class=\"admin-meta block text-xs font-semibold\" for=\"financial-year\">Año</label>"
+          },
+          {
+            "target": "section[aria-labelledby=\"_r_5_\"] > .mt-5 > dl > .rounded-xl.border.border-\\[\\#e0e9f4\\] > dt",
+            "data": {
+              "fg": "#647b98",
+              "bg": "#f8fbff",
+              "ratio": 4.19,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<dt class=\"admin-meta text-xs font-semibold\">Total de ingresos</dt>"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": ".gap-2",
+            "html": "<button aria-expanded=\"false\" aria-haspopup=\"menu\" aria-label=\"Abrir menú de perfil\" class=\"admin-interactive flex min-h-11 items-center gap"
+          }
+        ]
+      }
+    ],
+    "/usuarios": [
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": ".px-1",
+            "html": "<button aria-expanded=\"false\" aria-haspopup=\"menu\" aria-label=\"Abrir menú de perfil\" class=\"admin-interactive flex min-h-11 items-center gap"
+          }
+        ]
+      }
+    ],
+    "/configuracion": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": "label",
+            "data": {
+              "fg": "#647b98",
+              "bg": "#ffffff",
+              "ratio": 4.34,
+              "size": "9.0pt (12px)"
+            },
+            "html": "<label class=\"admin-meta block text-xs font-semibold\" for=\"settings-search\">Buscar en configuración</label>"
+          }
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": ".gap-2",
+            "html": "<button aria-expanded=\"false\" aria-haspopup=\"menu\" aria-label=\"Abrir menú de perfil\" class=\"admin-interactive flex min-h-11 items-center gap"
+          }
+        ]
+      }
+    ]
+  },
+  "odontogram": {
+    "390": {
+      "total": 32,
+      "clipped": [
+        "Pieza 13",
+        "Pieza 12",
+        "Pieza 11",
+        "Pieza 21",
+        "Pieza 22",
+        "Pieza 23",
+        "Pieza 24",
+        "Pieza 25",
+        "Pieza 26",
+        "Pieza 27",
+        "Pieza 28",
+        "Pieza 43",
+        "Pieza 42",
+        "Pieza 41",
+        "Pieza 31",
+        "Pieza 32",
+        "Pieza 33",
+        "Pieza 34",
+        "Pieza 35",
+        "Pieza 36",
+        "Pieza 37",
+        "Pieza 38"
+      ],
+      "minWidth": 44,
+      "pageOverflowX": false
+    },
+    "820": {
+      "total": 32,
+      "clipped": [
+        "Pieza 25",
+        "Pieza 26",
+        "Pieza 27",
+        "Pieza 28",
+        "Pieza 35",
+        "Pieza 36",
+        "Pieza 37",
+        "Pieza 38"
+      ],
+      "minWidth": 44,
+      "pageOverflowX": false
+    },
+    "1280": {
+      "total": 32,
+      "clipped": [
+        "Pieza 22",
+        "Pieza 23",
+        "Pieza 24",
+        "Pieza 25",
+        "Pieza 26",
+        "Pieza 27",
+        "Pieza 28",
+        "Pieza 32",
+        "Pieza 33",
+        "Pieza 34",
+        "Pieza 35",
+        "Pieza 36",
+        "Pieza 37",
+        "Pieza 38"
+      ],
+      "minWidth": 44,
+      "pageOverflowX": false
+    },
+    "1440": {
+      "total": 32,
+      "clipped": [
+        "Pieza 26",
+        "Pieza 27",
+        "Pieza 28",
+        "Pieza 36",
+        "Pieza 37",
+        "Pieza 38"
+      ],
+      "minWidth": 44,
+      "pageOverflowX": false
+    },
+    "1920": {
+      "total": 32,
+      "clipped": [],
+      "minWidth": 44,
+      "pageOverflowX": false
+    }
+  },
+  "loginFocus": {
+    "active": "BODY",
+    "alert": "El usuario o la contraseña son incorrectos."
+  },
+  "session": {
+    "doctora-retorna": {
+      "after401": {
+        "path": "/inicio",
+        "alert": ""
+      },
+      "afterLogin": null
+    },
+    "asistente-sin-permiso": {
+      "after401": {
+        "path": "/inicio",
+        "alert": ""
+      },
+      "afterLogin": null
+    }
+  }
+}

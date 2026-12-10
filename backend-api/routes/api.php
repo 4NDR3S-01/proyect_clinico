@@ -7,29 +7,22 @@ use App\Http\Controllers\Api\Auth\AuthController;
 use App\Http\Controllers\Api\Auth\PasswordController;
 
 use App\Http\Controllers\Api\Usuario\UsuarioController;
-use App\Http\Controllers\Api\Usuario\RolController;
 
 use App\Http\Controllers\Api\Paciente\PacienteController;
 
 use App\Http\Controllers\Api\Clinica\HistorialClinicoController;
-use App\Http\Controllers\Api\Clinica\DiagnosticoController;
-use App\Http\Controllers\Api\Clinica\TratamientoController;
 use App\Http\Controllers\Api\Clinica\OdontogramaController;
-use App\Http\Controllers\Api\Clinica\RadiografiaController;
-
-use App\Http\Controllers\Api\Inventario\InsumoController;
-use App\Http\Controllers\Api\Inventario\MovimientoInventarioController;
+use App\Http\Controllers\Api\Clinica\EvidenciaClinicaController;
 
 use App\Http\Controllers\Api\Reporte\ReporteController;
+use App\Http\Controllers\Api\Reporte\EgresoController;
+
 use App\Http\Controllers\Api\Notificacion\NotificacionController;
+use App\Http\Controllers\Api\Notificacion\NotificacionClinicaController;
 
 use App\Http\Controllers\Api\Actividad\ActividadController;
 
 use App\Http\Controllers\Api\Agenda\AgendaController;
-
-use App\Http\Controllers\Api\Clinica\EvidenciaClinicaController;
-
-use App\Http\Controllers\Api\Reporte\EgresoController;
 
 use App\Http\Controllers\Api\Configuracion\AuditoriaController;
 
@@ -37,10 +30,6 @@ use App\Http\Controllers\Api\Servicio\CategoriaServicioController;
 use App\Http\Controllers\Api\Servicio\ServicioConsultorioController;
 
 use App\Http\Controllers\Api\Sistema\SaludController;
-
-use App\Http\Controllers\Api\Receta\RecetaController;
-use App\Http\Controllers\Api\Receta\PlantillaRecetaController;
-
 
 
 // Estado de la instancia (usado por el balanceador y las pruebas de fallo)
@@ -61,9 +50,11 @@ Route::prefix('auth')->group(function () {
     Route::post('/register-paciente', [AuthController::class, 'registerPaciente'])
         ->middleware('throttle:auth-register');
 
-    Route::post('/verify-email', [AuthController::class, 'verifyEmail']);
+    Route::post('/verify-email', [AuthController::class, 'verifyEmail'])
+        ->middleware('throttle:verify-email');
 
-    Route::post('/resend-verification-code', [AuthController::class, 'resendVerificationCode']);
+    Route::post('/resend-verification-code', [AuthController::class, 'resendVerificationCode'])
+        ->middleware('throttle:resend-verification');
 
     Route::post('/forgot-password', [PasswordController::class, 'forgotPassword'])
         ->middleware('throttle:password-forgot');
@@ -113,13 +104,18 @@ Route::get('/usuarios/{usuario}/foto', [UsuarioController::class, 'verFotoPerfil
     ->middleware('auth:sanctum')
     ->name('usuarios.foto');
 
+// Perfil del usuario autenticado (doctora, asistente o paciente)
 Route::middleware('auth:sanctum')->prefix('perfil')->group(function () {
     Route::post('/foto', [UsuarioController::class, 'actualizarFotoPerfil']);
     Route::delete('/foto', [UsuarioController::class, 'eliminarFotoPerfil']);
+
+    // Cambiar la propia contraseña (pide la contraseña actual)
+    Route::put('/password', [PasswordController::class, 'cambiarPassword'])
+        ->middleware('throttle:password-change');
 });
 
 // Pacientes
-Route::middleware('auth:sanctum','role:doctora,asistente')->prefix('pacientes')->group(function () {
+Route::middleware('auth:sanctum', 'role:doctora,asistente')->prefix('pacientes')->group(function () {
     Route::get('/', [PacienteController::class, 'index']);
     Route::get('/{id}', [PacienteController::class, 'show']);
     Route::post('/', [PacienteController::class, 'store']);
@@ -127,9 +123,14 @@ Route::middleware('auth:sanctum','role:doctora,asistente')->prefix('pacientes')-
 });
 
 // Perfil del paciente
-Route::middleware('auth:sanctum','role:paciente')->prefix('paciente')->group(function () {
+Route::middleware('auth:sanctum', 'role:paciente')->prefix('paciente')->group(function () {
 
     Route::get('/mi-perfil', [PacienteController::class, 'miPerfil']);
+
+    // Notificaciones que deja el consumidor del evento CitaCambioEstado
+    Route::get('/notificaciones', [NotificacionController::class, 'misNotificaciones']);
+
+    Route::put('/notificaciones/{id}/leida', [NotificacionController::class, 'marcarLeida']);
 
 });
 
@@ -160,15 +161,10 @@ Route::middleware('auth:sanctum', 'role:paciente')->prefix('paciente')->group(fu
 
     Route::get('/mi-historial', [HistorialClinicoController::class, 'miHistorial']);
 
-    // Radiografías y documentos del propio paciente (app móvil)
+    // Fotos, radiografías y documentos del propio paciente (app móvil)
     Route::get('/mis-evidencias', [EvidenciaClinicaController::class, 'misEvidencias']);
 
     Route::post('/mis-evidencias', [EvidenciaClinicaController::class, 'subirMia']);
-
-    // Recetas del propio paciente (app móvil)
-    Route::get('/mis-recetas', [RecetaController::class, 'misRecetas']);
-
-    Route::get('/mis-recetas/{id}', [RecetaController::class, 'miReceta']);
 
     Route::get('/mis-evidencias/{id}/archivo', [EvidenciaClinicaController::class, 'archivoMio']);
 
@@ -199,21 +195,8 @@ Route::prefix('odontogramas')->group(function () {
 
 
 // Fotografías y Radiografías
+// (Las del paciente están en /paciente/mis-evidencias)
 Route::prefix('evidencias-clinicas')->group(function () {
-
-    // Paciente
-    Route::middleware('auth:sanctum', 'role:paciente')->group(function () {
-
-        Route::get('/mis', [EvidenciaClinicaController::class, 'mis']);
-
-        Route::post('/mis', [EvidenciaClinicaController::class, 'storePaciente']);
-
-        Route::get('/mis/{id}', [EvidenciaClinicaController::class, 'verPropia']);
-
-        Route::get('/mis/{id}/archivo', [EvidenciaClinicaController::class, 'archivo']);
-
-    });
-
 
     // Doctora y asistente pueden consultar
     Route::middleware('auth:sanctum', 'role:doctora,asistente')->group(function () {
@@ -225,8 +208,6 @@ Route::prefix('evidencias-clinicas')->group(function () {
         Route::get('/{id}/archivo', [EvidenciaClinicaController::class, 'archivo']);
 
         Route::get('/{id}', [EvidenciaClinicaController::class, 'show']);
-
-        Route::get('/{id}/archivo', [EvidenciaClinicaController::class, 'archivo']);
 
     });
 
@@ -244,8 +225,6 @@ Route::prefix('evidencias-clinicas')->group(function () {
 
 });
 
-
-
 // Reportes
 Route::middleware('auth:sanctum', 'role:doctora')->prefix('reportes')->group(function () {
 
@@ -260,6 +239,8 @@ Route::middleware('auth:sanctum', 'role:doctora')->prefix('reportes')->group(fun
     Route::get('/caja', [ReporteController::class, 'resumenCaja']);
 
     Route::get('/dashboard', [ReporteController::class, 'dashboard']);
+
+    Route::get('/cierres', [ReporteController::class, 'cierres']);
 
 });
 
@@ -298,8 +279,9 @@ Route::prefix('categorias-servicios')->group(function () {
 // Servicios del consultorio
 Route::prefix('servicios-consultorio')->group(function () {
 
-    // Consulta para pacientes
-    Route::middleware('auth:sanctum', 'role:paciente')->group(function () {
+    // Consulta del catálogo activo: el paciente lo ve en la app y el
+    // consultorio lo usa para agendar y atender citas.
+    Route::middleware('auth:sanctum', 'role:paciente,doctora,asistente')->group(function () {
 
         Route::get('/activos', [ServicioConsultorioController::class, 'activos']);
 
@@ -327,7 +309,7 @@ Route::prefix('servicios-consultorio')->group(function () {
 });
 
 
-
+// Actividades
 Route::prefix('actividades')->group(function () {
 
     // Doctora y asistente pueden consultar
@@ -368,31 +350,41 @@ Route::prefix('agenda')->group(function () {
 
         Route::put('/mis-citas/{id}/cancelar', [AgendaController::class, 'cancelarMiCita']);
 
-        Route::put('/mis-citas/{id}/reprogramar', [AgendaController::class, 'reprogramarMiCita']);
-
     });
 
 
-    // Doctora
-    Route::middleware('auth:sanctum', 'role:doctora')->group(function () {
+    // Doctora y asistente: gestión de citas
+    Route::middleware('auth:sanctum', 'role:doctora,asistente')->group(function () {
 
         Route::get('/', [AgendaController::class, 'index']);
-
-        Route::post('/personal', [AgendaController::class, 'crearPersonal']);
 
         Route::post('/cita-medica', [AgendaController::class, 'crearCitaMedica']);
 
         Route::put('/solicitud/{id}/programar', [AgendaController::class, 'programarSolicitud']);
 
-        Route::put('/{id}/datos-clinicos', [AgendaController::class, 'registrarDatosClinicos']);
-
         Route::put('/{id}/cancelar', [AgendaController::class, 'cancelarCita']);
 
-        Route::put('/{id}/completar', [AgendaController::class, 'completarCita']);
+        // Recepción: llegada del paciente e inasistencia
+        Route::put('/{id}/llegada', [AgendaController::class, 'registrarLlegada']);
+        Route::put('/{id}/no-asistio', [AgendaController::class, 'marcarNoAsistio']);
 
         Route::get('/{id}', [AgendaController::class, 'show']);
 
         Route::put('/{id}', [AgendaController::class, 'update']);
+
+    });
+
+
+    // Solo doctora: eventos personales, datos clínicos, completar (caja) y eliminar
+    Route::middleware('auth:sanctum', 'role:doctora')->group(function () {
+
+        Route::post('/personal', [AgendaController::class, 'crearPersonal']);
+
+        Route::put('/{id}/datos-clinicos', [AgendaController::class, 'registrarDatosClinicos']);
+
+        Route::put('/{id}/atender', [AgendaController::class, 'atenderCita']);
+
+        Route::put('/{id}/completar', [AgendaController::class, 'completarCita']);
 
         Route::delete('/{id}', [AgendaController::class, 'destroy']);
 
@@ -400,7 +392,7 @@ Route::prefix('agenda')->group(function () {
 
 });
 
-//Caja
+// Caja
 Route::prefix('egresos')->group(function () {
 
     Route::middleware('auth:sanctum', 'role:doctora')->group(function () {
@@ -421,7 +413,7 @@ Route::prefix('egresos')->group(function () {
 
 });
 
-//acciones y sesiones
+// Acciones y sesiones
 Route::middleware('auth:sanctum', 'role:doctora')->prefix('configuracion')->group(function () {
 
     Route::get('/acciones', [AuditoriaController::class, 'acciones']);
@@ -436,46 +428,11 @@ Route::middleware('auth:sanctum', 'role:doctora')->prefix('configuracion')->grou
 });
 
 
-// Recetas: la doctora las emite; la asistente puede consultarlas
-Route::prefix('recetas')->group(function () {
+// Notificaciones de la clínica (solicitudes y cancelaciones de los pacientes)
+Route::middleware('auth:sanctum', 'role:doctora,asistente')->prefix('notificaciones')->group(function () {
 
-    Route::middleware('auth:sanctum', 'role:doctora,asistente')->group(function () {
+    Route::get('/', [NotificacionClinicaController::class, 'index']);
 
-        Route::get('/', [RecetaController::class, 'index']);
-
-        Route::get('/{id}', [RecetaController::class, 'show']);
-
-    });
-
-    Route::middleware('auth:sanctum', 'role:doctora')->group(function () {
-
-        Route::post('/', [RecetaController::class, 'store']);
-
-        Route::put('/{id}', [RecetaController::class, 'update']);
-
-        Route::delete('/{id}', [RecetaController::class, 'destroy']);
-
-    });
-
-});
-
-// Plantillas de recetas
-Route::prefix('plantillas-receta')->group(function () {
-
-    Route::middleware('auth:sanctum', 'role:doctora,asistente')->group(function () {
-
-        Route::get('/', [PlantillaRecetaController::class, 'index']);
-
-    });
-
-    Route::middleware('auth:sanctum', 'role:doctora')->group(function () {
-
-        Route::post('/', [PlantillaRecetaController::class, 'store']);
-
-        Route::put('/{id}', [PlantillaRecetaController::class, 'update']);
-
-        Route::delete('/{id}', [PlantillaRecetaController::class, 'destroy']);
-
-    });
+    Route::put('/{id}/leida', [NotificacionClinicaController::class, 'marcarLeida']);
 
 });

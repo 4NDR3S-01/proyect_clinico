@@ -9,18 +9,41 @@
     "lint": "oxlint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "e2e:preparar": "node e2e/preparar-entorno.cjs",
+    "e2e:seed": "node e2e/seed-pacientes.cjs",
+    "e2e:pacientes": "node e2e/pacientes.e2e.cjs",
+    "e2e:capturas": "node e2e/capturas-pacientes.cjs",
+    "e2e:seed-clinico": "node e2e/seed-clinico.cjs",
+    "e2e:capturas-clinico": "node e2e/capturas-clinico.cjs",
+    "e2e:clinico": "node e2e/clinico.e2e.cjs",
+    "e2e:actividades": "node e2e/actividades.e2e.cjs",
+    "e2e:regresion": "node e2e/regresion-general.cjs",
+    "e2e:caja-reportes": "node e2e/caja-reportes.e2e.cjs",
+    "e2e:administracion": "node e2e/administracion.e2e.cjs",
+    "e2e:etapa5": "node e2e/etapa5.e2e.cjs",
+    "build:e2e": "node e2e/build-e2e.cjs",
+    "e2e:verificar-build": "node e2e/build-e2e.cjs --solo-verificar",
+    "e2e:barrera": "node e2e/barrera-red.cjs",
+    "e2e:compatibilidad": "node e2e/etapa7-compatibilidad.e2e.cjs",
+    "e2e:adversos": "node e2e/etapa7-adversos.e2e.cjs",
+    "e2e:accesibilidad": "node e2e/etapa7-accesibilidad.e2e.cjs",
+    "e2e:integracion71": "node e2e/etapa71-integracion.e2e.cjs",
+    "perf:medir": "node e2e/rendimiento.perf.cjs",
+    "test:carga": "node scripts/vitest-carga.cjs carga actuales",
+    "test:reposo": "node scripts/vitest-carga.cjs reposo actuales",
+    "perf:comparar": "node e2e/comparar-rendimiento.cjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",
     "@tanstack/react-query": "^5.104.4",
-    "axios": "^1.20.0",
+    "axios": "^1.21.1",
     "lucide-react": "^1.47.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-hook-form": "^7.88.0",
-    "react-router-dom": "^7.18.4",
-    "zod": "^4.6.5"
+    "react-router-dom": "^7.18.7",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
@@ -31,11 +54,13 @@
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",
-    "jsdom": "^30.1.0",
+    "axe-core": "4.10.3",
+    "jsdom": "^30.1.3",
     "oxlint": "^1.81.0",
+    "playwright": "1.65.1",
     "tailwindcss": "^4.3.3",
     "typescript": "~6.0.2",
-    "vite": "^8.3.0",
-    "vitest": "^5.0.1"
+    "vite": "^8.3.8",
+    "vitest": "^5.0.5"
   }
 }

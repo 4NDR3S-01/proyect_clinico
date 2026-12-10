@@ -1,0 +1,59 @@
+# Verificación Git — cierre definitivo Etapa 1 (2026-11-24 21:24)
+rama: frontend-web | HEAD: a1e1d12 (sin commits nuevos) | stash: 0
+
+## git status --short
+ M frontend-web/package-lock.json
+ M frontend-web/package.json
+ M frontend-web/src/app/AppRouter.test.tsx
+ M frontend-web/src/app/AppRouter.tsx
+ M frontend-web/src/features/agenda/AgendaPage.test.tsx
+ M frontend-web/src/features/agenda/AgendaPage.tsx
+ M frontend-web/src/features/agenda/AgendaPatientSearch.tsx
+ M frontend-web/src/features/assistant/AssistantPasswordForm.tsx
+ M frontend-web/src/features/assistant/UsersPage.tsx
+ M frontend-web/src/features/audit/ChangeHistorySection.tsx
+ M frontend-web/src/features/auth/AuthContext.test.tsx
+ M frontend-web/src/features/auth/AuthProvider.tsx
+ M frontend-web/src/features/auth/LoginPage.tsx
+ M frontend-web/src/features/auth/login.css
+ M frontend-web/src/features/auth/profilePhotoService.ts
+ M frontend-web/src/features/clinical-history/ClinicalHistoryForm.tsx
+ M frontend-web/src/features/clinical-history/ClinicalHistorySection.tsx
+ M frontend-web/src/features/evidence/evidenceService.test.ts
+ M frontend-web/src/features/evidence/evidenceService.ts
+ M frontend-web/src/features/modules/AssistantCreateForm.tsx
+ M frontend-web/src/features/patients/OdontogramPreview.tsx
+ M frontend-web/src/features/patients/PatientCreateForm.tsx
+ M frontend-web/src/features/patients/PatientEditForm.tsx
+ M frontend-web/src/features/patients/PatientWorkspace.tsx
+ M frontend-web/src/features/patients/PatientsPage.tsx
+ M frontend-web/src/features/patients/createPatientSchema.ts
+ M frontend-web/src/features/public-home/PublicHomePage.tsx
+ M frontend-web/src/features/public-home/publicHome.css
+ M frontend-web/src/index.css
+ M frontend-web/src/layouts/AppLayout.test.tsx
+ M frontend-web/src/layouts/AppLayout.tsx
+ M frontend-web/src/services/UnsavedNavigationGuard.test.tsx
+ M frontend-web/src/services/apiClient.ts
+ M frontend-web/src/services/clinicalQuery.ts
+ M frontend-web/src/utils/requestError.ts
+?? frontend-web/docs/auditoria-2026/
+?? frontend-web/src/features/assistant/assistantFormFields.ts
+?? frontend-web/src/features/audit/stage1ChangeHistoryPlural.test.tsx
+?? frontend-web/src/features/auth/returnPath.ts
+?? frontend-web/src/features/auth/sessionExpiry.test.tsx
+?? frontend-web/src/features/clinical-history/historyFormFields.ts
+?? frontend-web/src/features/patients/stage1Regression.test.tsx
+?? frontend-web/src/features/stage1Forms.test.tsx
+?? frontend-web/src/services/apiClientTimeout.test.ts
+?? frontend-web/src/utils/plural.ts
+?? frontend-web/src/utils/serverValidation.ts
+?? frontend-web/src/utils/stage1Utils.test.ts
+
+## git diff --stat HEAD
+ frontend-web/src/services/clinicalQuery.ts         |  2 ++
+ frontend-web/src/utils/requestError.ts             | 10 +++++-
+ 35 files changed, 233 insertions(+), 116 deletions(-)
+
+## Cambios fuera de frontend-web/
+(ninguno)

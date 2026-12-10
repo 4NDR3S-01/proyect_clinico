@@ -6,11 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Services\ReporteService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Services\CierreCajaService;
 
 class ReporteController extends Controller
 {
     public function __construct(
-        private ReporteService $reporteService
+        private ReporteService $reporteService,
+        private CierreCajaService $cierreCajaService
     ) {
     }
 
@@ -111,6 +113,26 @@ class ReporteController extends Controller
 
         return response()->json(
             $resultado
+        );
+    }
+    
+    /** Cierres de caja guardados (días, semanas, meses y años terminados). */
+    public function cierres(
+        Request $request
+    ): JsonResponse {
+        $datos = $request->validate([
+            'periodo' => ['nullable', 'in:dia,semana,mes,anio'],
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        return response()->json(
+            $this
+                ->cierreCajaService
+                ->listar(
+                    $datos['periodo'] ?? null,
+                    $this->porPagina($request)
+                )
         );
     }
 }

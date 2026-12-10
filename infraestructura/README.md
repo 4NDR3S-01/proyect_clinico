@@ -20,7 +20,7 @@ Esta guía explica cómo cada integrante levanta su servicio desde su casa y có
  ┌────────┐ ┌──────────┐
  │ 4 · BD │ │ 5 · FTP  │
  │ (Luis) │ │ (Andriw) │
- │ :5432  │ │ :2121    │
+ │ :5433  │ │ :2121    │
  └────────┘ └──────────┘
 ```
 
@@ -28,7 +28,7 @@ Esta guía explica cómo cada integrante levanta su servicio desde su casa y có
 |---|---|---|---|---|
 | 1 · Balanceador | Andrés | `4ndr3s-principal` | 100.102.99.114 | `balanceador/` |
 | 2 · Web | Jeremy | `frontend` | 100.70.229.10 | `frontend-web/despliegue/` |
-| 3 · Backend | Jordy | `backend` | 100.92.238.94 | `backend-api/despliegue/` |
+| 3 · Backend | Jordy | `backend` | 100.80.244.47 | `backend-api/despliegue/` |
 | 4 · Base de datos | Luis | `database` | 100.104.9.95 | `base-datos/` |
 | 5 · Archivos FTP | Andriw | `servidor-ftp` | 100.127.65.82 | `servidor_ftp/` |
 | App móvil | Jeremy | (celular) | — | `frontend/` |
@@ -255,7 +255,7 @@ Desde cualquier equipo con Tailscale:
 | "Activa en php.ini: pdo_pgsql…" (Jordy) | Quita el `;` de esas líneas en `php.ini` y revisa que `extension_dir` tenga la ruta completa (`C:\php\ext`) |
 | `no hay una línea en pg_hba.conf para …` | Luis debe ejecutar de nuevo `.\instalar.ps1`. Solo se permite la IP del backend (y la de `-AdminIP`) |
 | `password authentication failed for user "clinica_app"` | `DB_PASSWORD` en `backend-api\.env` no coincide con la que puso Luis |
-| El FTP rechaza al backend ("421 Acceso no autorizado") | En `servidor_ftp\.env`, `FTP_ALLOWED_IPS` debe ser `100.92.238.94` |
+| El FTP rechaza al backend ("421 Acceso no autorizado") | En `servidor_ftp\.env`, `FTP_ALLOWED_IPS` debe ser `100.80.244.47` |
 | Un equipo aparece "offline" en Tailscale | Ese equipo debe abrir Tailscale e iniciar sesión |
 | Cambios del `git pull` que no aparecen | Jordy: `.\instalar.ps1` y reiniciar instancias · Jeremy: `.\instalar.ps1` · Andriw: reiniciar `.\iniciar.ps1` · Andrés: `sudo balanceador/instalar.sh` |
 
@@ -280,7 +280,7 @@ Guía interactiva: `infraestructura/pruebas/fallos.sh` (la ejecuta Andrés y va 
 | Recuperar instancia | Jordy | `.\instancia.ps1 -Numero 2` | En ~15 s vuelve a repartir entre las dos |
 | Cae el FTP | Andriw | `.\detener.ps1` | `/api/health` → "degradado"; todo funciona salvo los archivos (503 con mensaje) |
 | Cae la base de datos | Luis | `Get-Service postgresql* \| Stop-Service` | 503 "La base de datos no está disponible" en menos de 1 s |
-| Puerto mal configurado | Jordy | `DB_PORT=5433` en `.env` y reiniciar instancias | `/api/health` lo señala; el log dice el puerto que falló |
+| Puerto mal configurado | Jordy | `DB_PORT=5499` en `.env` y reiniciar instancias | `/api/health` lo señala; el log dice el puerto que falló |
 
 ---
 
@@ -310,7 +310,7 @@ Guía interactiva: `infraestructura/pruebas/fallos.sh` (la ejecuta Andrés y va 
 | Balanceador | 80 | Cualquier cliente de la red |
 | Web | 8080 | Balanceador |
 | Backend | 8001, 8002 | Balanceador |
-| PostgreSQL | 5432 | Backend (y `-AdminIP` durante el mantenimiento) |
+| PostgreSQL | 5433 | Backend (y `-AdminIP` durante el mantenimiento) |
 | FTP | 2121, 60000-60100 | Backend |
 
 **Ante fallos:** NGINX aparta durante 15 s una instancia que no responde. Las peticiones GET que fallan al conectar se reintentan en la otra; POST, PUT y DELETE no se reintentan, para no duplicar citas ni pagos. Si caen las dos instancias, NGINX responde 503 en JSON.

@@ -16,18 +16,25 @@ class ActividadController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $actividades = $this->actividadService->listar(
+        $request->validate([
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        $resultado = $this->actividadService->listar(
             $request->only([
                 'fecha',
                 'semana',
                 'mes',
                 'anio',
                 'codigo_paciente',
-            ])
+            ]),
+            $this->porPagina($request)
         );
 
         return response()->json([
-            'data' => $actividades,
+            ...$resultado['paginas']->toArray(),
+            'total_precio' => $resultado['total_precio'],
         ]);
     }
 

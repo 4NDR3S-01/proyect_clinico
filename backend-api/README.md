@@ -1,11 +1,97 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Backend — Sistema de gestión de consultorio odontológico
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API REST en Laravel 12 para la gestión de un consultorio odontológico: pacientes,
+agenda de citas, historial clínico, odontograma, evidencias (fotos y radiografías),
+caja, reportes y auditoría. La consumen el frontend web (doctora y asistente) y la
+app móvil (pacientes).
+
+## Roles
+
+| Rol | Acceso |
+|---|---|
+| **Doctora** | Todo el sistema: usuarios, clínica, caja, reportes y auditoría |
+| **Asistente** | Pacientes, agenda (crear, programar, editar y cancelar citas) y consulta de información clínica |
+| **Paciente** | Su perfil, sus citas, su historial, sus evidencias y sus notificaciones |
+
+## Módulos
+
+- **Autenticación:** login con token (Sanctum, vence en 12 h), registro de pacientes con verificación por correo (Brevo), recuperación de contraseña y límites de intentos.
+- **Agenda:** solicitud, programación, reprogramación, cancelación y cierre de citas. Horario de atención de lunes a viernes, de 08:00 a 18:00, dentro del mes actual. No permite citas superpuestas.
+- **Clínica:** historial clínico, odontograma y evidencias guardadas en un servidor FTP.
+- **Caja:** actividades (ingresos) y egresos, con cierres automáticos por día, semana, mes y año.
+- **Reportes:** clínicos, económicos, financieros, de caja y un panel general.
+- **Auditoría:** acciones, sesiones e historial de cambios (valor anterior y nuevo) mediante triggers de PostgreSQL.
+
+## Arquitectura orientada a eventos
+
+Cuando cambia una cita, `AgendaObserver` publica el evento `CitaCambioEstado`
+después de confirmar la transacción. Tres consumidores independientes lo procesan
+por la cola `eventos`:
+
+| Consumidor | Efecto |
+|---|---|
+| `RegistrarEventoDeCita` | Escribe el evento en `storage/logs/eventos.log` |
+| `NotificarPacienteCambioDeCita` | Notifica al paciente los cambios que hace la clínica |
+| `NotificarDoctoraSolicitudDeCita` | Notifica a la doctora las solicitudes de cita |
+
+Cada evento lleva `evento_id` (idempotencia) y `correlation_id` (header `X-Correlation-ID`).
+Detalle en `docs/practica-eventos-cita-medica.md`.
+
+## Requisitos
+
+- PHP 8.2 o superior, con las extensiones `pdo_pgsql` y `ftp`
+- Composer
+- PostgreSQL
+- Servidor FTP para las evidencias
+- Cuenta de Brevo para el envío de correos
+
+## Instalación
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+# Configurar en .env: base de datos, FTP_*, BREVO_API_KEY y MAIL_FROM_*
+php artisan migrate
+php artisan db:seed
+```
+
+## Ejecución
+
+En Windows, desde `despliegue/`:
+
+```powershell
+.\iniciar.ps1
+```
+
+Abre 4 procesos:
+
+| Proceso | Comando |
+|---|---|
+| Instancia 1 del backend | `instancia.ps1 -Numero 1` |
+| Instancia 2 del backend | `instancia.ps1 -Numero 2` |
+| Worker de la cola | `php artisan queue:work --queue=eventos,default` |
+| Programador de tareas (cierres de caja) | `php artisan schedule:work` |
+
+El worker y el programador deben correr una sola vez, no uno por instancia.
+Ver `despliegue/README.md`.
+
+En desarrollo, sin scripts:
+
+```bash
+php artisan serve
+php artisan queue:work --queue=eventos,default
+php artisan schedule:work
+```
+
+## Pruebas
+
+```bash
+php artisan test
+```
+
+Las pruebas de concurrencia y de esquemas necesitan PostgreSQL. Para ejecutarlas,
+define `AGENDA_TEST_PGSQL_URL` y `CLINICA_TEST_PGSQL_URL`.
 
 ## Esquemas PostgreSQL
 
@@ -20,53 +106,9 @@ Esta configuración no mueve tablas: las migraciones que crean tablas sin indica
 esquema siguen creándolas en `public`. Está destinada a la base ya reorganizada.
 Después de cambiar la configuración en un despliegue, ejecuta `php artisan config:clear`.
 
-## About Laravel
+## Documentación
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
-
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-## Laravel Sponsors
-
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
-
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- `docs/practica-eventos-cita-medica.md`: arquitectura orientada a eventos
+- `docs/consulta-caja.md`: caja y actividades
+- `docs/password-recovery.md`: recuperación de contraseña
+- `despliegue/README.md`: despliegue en varias laptops

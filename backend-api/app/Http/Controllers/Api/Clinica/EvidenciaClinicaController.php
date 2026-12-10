@@ -26,18 +26,21 @@ class EvidenciaClinicaController extends Controller
     public function index(
         Request $request
     ): JsonResponse {
-        $evidencias = $this
-            ->evidenciaClinicaService
-            ->listar(
-                $request->only([
-                    'paciente_id',
-                    'tipo',
-                ])
-            );
-
-        return response()->json([
-            'data' => $evidencias,
+        $filtros = $request->validate([
+            'paciente_id' => ['nullable', 'uuid'],
+            'tipo' => ['nullable', 'in:caso_clinico,rx,documento'],
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
+
+        return response()->json(
+            $this
+                ->evidenciaClinicaService
+                ->listar(
+                    $filtros,
+                    $this->porPagina($request)
+                )
+        );
     }
 
     public function porPaciente(
@@ -170,6 +173,7 @@ class EvidenciaClinicaController extends Controller
         $datos = $request->validate([
             'tipo' => [
                 'required',
+                // El caso clínico (fotos de la consulta) lo registra solo la doctora.
                 'in:rx,documento',
             ],
             'archivo' => self::REGLAS_ARCHIVO,
@@ -277,73 +281,6 @@ class EvidenciaClinicaController extends Controller
 
         return response()->json([
             'message' => 'Evidencia clínica eliminada correctamente.',
-        ]);
-    }
-    public function storePaciente(
-        Request $request
-    ): JsonResponse {
-        $user = $request->user();
-
-        if (!$user->paciente_id) {
-            return response()->json([
-                'message' => 'La cuenta no está vinculada a un paciente.',
-            ], 409);
-        }
-
-        $datos = $request->validate([
-            'tipo' => [
-                'required',
-                'in:caso_clinico,rx',
-            ],
-            'archivo' => [
-                'required',
-                'file',
-                'mimes:jpg,jpeg,png,webp,pdf',
-                'max:10240',
-            ],
-            'descripcion' => [
-                'nullable',
-                'string',
-            ],
-            'fecha' => [
-                'required',
-                'date',
-            ],
-        ]);
-
-        $datos['paciente_id'] = $user->paciente_id;
-
-        $evidencia = $this
-            ->evidenciaClinicaService
-            ->crear(
-                $datos,
-                $request->file('archivo'),
-                $user
-            );
-
-        return response()->json([
-            'message' => 'Evidencia clínica registrada correctamente.',
-            'data' => $evidencia,
-        ], 201);
-    }
-
-    public function mis(
-        Request $request
-    ): JsonResponse {
-        $user = $request->user();
-
-        if (!$user->paciente_id) {
-            return response()->json([
-                'message' => 'La cuenta no está vinculada a un paciente.',
-            ], 409);
-        }
-
-        $evidencias = $this
-            ->evidenciaClinicaService
-            ->obtenerPropias($user);
-
-        return response()->json([
-            'data' => $evidencias,
         ]);
     }
 }

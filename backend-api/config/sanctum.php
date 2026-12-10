@@ -50,8 +50,8 @@ return [
     |
     */
 
-    'expiration' => null,
-
+    // Minutos de vida de cada token (720 = 12 horas).
+    'expiration' => (int) env('SANCTUM_EXPIRATION', 720),
     /*
     |--------------------------------------------------------------------------
     | Token Prefix

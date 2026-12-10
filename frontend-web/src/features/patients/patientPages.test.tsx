@@ -8,15 +8,17 @@ import { ClinicalHistorySection } from '../clinical-history/ClinicalHistorySecti
 import { createPatient, getPatient, getPatients, updatePatient } from './patientService'
 import { AuthContext } from '../auth/authContext'
 import type { UserRole } from '../auth/authService'
+import { getOdontogram } from './odontogramService'
 
 vi.mock('./patientService', () => ({ getPatients: vi.fn(), getPatient: vi.fn(), createPatient: vi.fn(), updatePatient: vi.fn() }))
 vi.mock('../clinical-history/clinicalHistoryService', () => ({ getClinicalHistoryByPatient: vi.fn(() => Promise.reject({ isAxiosError: true, response: { status: 404 } })) }))
+vi.mock('./odontogramService', async (original) => ({ ...await original<typeof import('./odontogramService')>(), getOdontogram: vi.fn() }))
 
 const patient = { id: 'patient-id', codigo_paciente: '001', nombres: 'Nombre recibido', cedula: '0912345678', telefono: null, direccion: null, fecha_nacimiento: '1990-01-01' }
 const pageOf = (data: typeof patient[], current_page = 1, last_page = 1) => ({ data, current_page, last_page, per_page: 20, total: data.length, next_page_url: current_page < last_page ? '/pacientes?page=2' : null, prev_page_url: current_page > 1 ? '/pacientes?page=1' : null })
 const httpError = (status: number, message: string) => ({ isAxiosError: true, response: { status, data: { message } } })
 
-beforeEach(() => vi.resetAllMocks())
+beforeEach(() => { vi.resetAllMocks(); vi.mocked(getOdontogram).mockResolvedValue(null) })
 
 function LocationDisplay() {
   const location = useLocation()
@@ -234,13 +236,13 @@ describe('patient views', () => {
     renderDetail('/pacientes/patient-id/historial')
     expect(screen.getByRole('status')).toHaveTextContent('Cargando información')
     expect(await screen.findByRole('heading', { name: 'Nombre recibido' })).toBeInTheDocument()
-    expect(getPatient).toHaveBeenCalledWith('patient-id')
+    expect(getPatient).toHaveBeenCalledWith('patient-id', expect.any(AbortSignal))
     const tabs = screen.getByRole('navigation', { name: 'Secciones del expediente' })
-    expect(within(tabs).getAllByRole('link')).toHaveLength(4)
+    expect(within(tabs).getAllByRole('link')).toHaveLength(3)
     expect(within(tabs).getByRole('link', { name: 'Historial clínico' })).toBeInTheDocument()
     expect(within(tabs).getByRole('link', { name: 'Diagnósticos' })).toBeInTheDocument()
     expect(within(tabs).getByRole('link', { name: 'Evidencias clínicas' })).toBeInTheDocument()
-    expect(within(tabs).getByRole('link', { name: 'Recetas' })).toBeInTheDocument()
+    expect(within(tabs).queryByRole('link', { name: 'Recetas' })).not.toBeInTheDocument()
     expect(within(tabs).queryByText(/Planes|Tratamientos|Odontograma|Resumen/)).not.toBeInTheDocument()
   })
 
@@ -253,15 +255,15 @@ describe('patient views', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Odontograma' }))
     expect(screen.getByRole('button', { name: 'Odontograma' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByTestId('location')).toHaveTextContent('/pacientes/patient-id/diagnosticos')
-    expect(screen.getByRole('status')).toHaveTextContent('temporales')
+    expect(await screen.findByText('Sin evaluación registrada')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Guardar odontograma' })).toBeDisabled()
     fireEvent.click(screen.getByRole('button', { name: 'Pieza 18' }))
     const detail = screen.getByRole('complementary', { name: 'Detalle de la pieza 18' })
     fireEvent.click(within(detail).getByRole('radio', { name: 'Caries' }))
     fireEvent.change(within(detail).getByRole('textbox', { name: 'Observación' }), { target: { value: 'Ejemplo local' } })
     expect(screen.getByText('1 pieza marcada')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Guardar odontograma' })).toBeDisabled()
-    expect(within(screen.getByRole('navigation', { name: 'Secciones del expediente' })).getAllByRole('link')).toHaveLength(4)
+    expect(screen.getByRole('button', { name: 'Guardar odontograma' })).toBeEnabled()
+    expect(within(screen.getByRole('navigation', { name: 'Secciones del expediente' })).getAllByRole('link')).toHaveLength(3)
   })
 
   it('opens Odontograma first when Diagnósticos has no explicit apartado', async () => {
@@ -284,14 +286,15 @@ describe('patient views', () => {
   it.each([
     ['doctora', 'diagnosticos', true],
     ['asistente', 'diagnosticos', false],
-  ] as const)('keeps %s %s preview separate from the authorized Citas médicas route', async (role, path, canOpenAppointments) => {
+  ] as const)('keeps %s %s permissions aligned with the authorized Citas médicas route', async (role, path, canOpenAppointments) => {
     vi.mocked(getPatient).mockResolvedValue(patient)
     renderDetail(`/pacientes/patient-id/${path}`, role)
     expect(await screen.findByRole('heading', { name: 'Evaluación clínica' })).toBeInTheDocument()
     expect(screen.getByRole('group', { name: 'Apartados de evaluación clínica' })).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('temporales')
+    expect(await screen.findByText('Sin evaluación registrada')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Diagnóstico' }))
-    expect(screen.getByRole('status')).toHaveTextContent('Integración pendiente')
+    if (role === 'asistente') expect(await screen.findByText(/La consulta de diagnósticos y tratamientos está disponible para la doctora/)).toBeInTheDocument()
+    else expect(await screen.findByRole('alert')).toHaveTextContent('No fue posible consultar los datos clínicos')
     const action = screen.queryByRole('link', { name: 'Ir a Citas médicas' })
     if (canOpenAppointments) expect(action).toHaveAttribute('href', '/citas-medicas')
     else expect(action).not.toBeInTheDocument()
@@ -301,22 +304,25 @@ describe('patient views', () => {
     vi.mocked(getPatient).mockResolvedValue(patient)
     renderDetail()
     expect(await screen.findByRole('heading', { name: 'Datos generales del paciente' })).toBeInTheDocument()
-    expect(screen.getByText('001')).toBeInTheDocument()
+    expect(within(screen.getByRole('list', { name: 'Datos clave' })).getByText('Código 001')).toBeInTheDocument()
     expect(screen.getAllByText('No registrado').length).toBeGreaterThan(0)
   })
 
-  it('shows only the six real general fields and formats the received birth date', async () => {
+  it('shows the six real general fields once (identity in the header, contact beside the history) and formats the birth date', async () => {
     vi.mocked(getPatient).mockResolvedValue({ ...patient, telefono: '0991234567', direccion: 'Dirección recibida' })
     renderDetail()
     const summary = await screen.findByRole('heading', { name: 'Datos generales del paciente' })
     const facts = summary.parentElement?.querySelector('dl')
-    expect(facts?.querySelectorAll('dt')).toHaveLength(6)
-    expect(facts).toHaveTextContent('001')
-    expect(facts).toHaveTextContent('Nombre recibido')
-    expect(facts).toHaveTextContent('0912345678')
+    expect(facts?.querySelectorAll('dt')).toHaveLength(3)
     expect(facts).toHaveTextContent('0991234567')
     expect(facts).toHaveTextContent('Dirección recibida')
     expect(facts).toHaveTextContent('1 de enero de 1990')
+    const header = screen.getByRole('region', { name: 'Resumen del paciente' })
+    expect(within(header).getByRole('heading', { level: 1 })).toHaveTextContent('Nombre recibido')
+    expect(header).toHaveTextContent('Código 001')
+    expect(header).toHaveTextContent('C.I. 0912345678')
+    expect(facts).not.toHaveTextContent('0912345678')
+    expect(facts).not.toHaveTextContent('Nombre recibido')
   })
 
   it('represents nullable summary fields without inventing values', async () => {
@@ -324,7 +330,7 @@ describe('patient views', () => {
     renderDetail()
     const summary = await screen.findByRole('heading', { name: 'Datos generales del paciente' })
     const facts = summary.parentElement?.querySelector('dl')
-    expect(facts?.querySelectorAll('dt')).toHaveLength(6)
+    expect(facts?.querySelectorAll('dt')).toHaveLength(3)
     expect(facts).toHaveTextContent('TeléfonoNo registrado')
     expect(facts).toHaveTextContent('DirecciónNo registrada')
     expect(facts).toHaveTextContent('Fecha de nacimientoNo registrada')
@@ -361,6 +367,24 @@ describe('patient views', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Cédula duplicada.')
     expect(screen.getByRole('heading', { name: 'Nombre recibido' })).toBeInTheDocument()
+  })
+
+  it('keeps unsaved patient edits when dismissal is declined', async () => {
+    vi.mocked(getPatient).mockResolvedValue(patient)
+    const nativeConfirm = vi.spyOn(window, 'confirm')
+    renderDetail()
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar datos' }))
+    fireEvent.change(screen.getByLabelText('Nombres'), { target: { value: 'Cambio pendiente' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    const confirmation = await screen.findByRole('alertdialog', { name: '¿Descartar los cambios?' })
+    fireEvent.click(within(confirmation).getByRole('button', { name: 'Seguir editando' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(screen.getByLabelText('Nombres')).toHaveValue('Cambio pendiente')
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Descartar cambios' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(updatePatient).not.toHaveBeenCalled()
+    expect(nativeConfirm).not.toHaveBeenCalled()
   })
 
 })

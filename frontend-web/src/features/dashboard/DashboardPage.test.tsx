@@ -3,17 +3,18 @@ import { MemoryRouter, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthContext } from '../auth/authContext'
 import type { UserRole } from '../auth/authService'
-import { getActivities } from '../activities/activityService'
+import { getActivityPage } from '../activities/activityService'
 import { getAgendaMonth, getPendingRequests, type AgendaEntry } from '../agenda/agendaService'
 import { getPatients } from '../patients/patientService'
 import { getDashboardReport } from '../reports/reportService'
 import { invalidateClinicalQueries, markClinicalQueriesStale } from '../../services/clinicalQuery'
 import { DashboardPage } from './DashboardPage'
+import { activityPage } from '../../test/laravelPage'
 
 vi.mock('../agenda/agendaService', () => ({ getAgendaMonth: vi.fn(), getPendingRequests: vi.fn() }))
 vi.mock('../patients/patientService', () => ({ getPatients: vi.fn() }))
 vi.mock('../reports/reportService', () => ({ getDashboardReport: vi.fn() }))
-vi.mock('../activities/activityService', () => ({ getActivities: vi.fn() }))
+vi.mock('../activities/activityService', () => ({ getActivityPage: vi.fn() }))
 
 const now = new Date()
 const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
@@ -34,7 +35,7 @@ beforeEach(() => {
   vi.mocked(getPendingRequests).mockResolvedValue([])
   vi.mocked(getPatients).mockResolvedValue(pageOf([]))
   vi.mocked(getDashboardReport).mockResolvedValue(report)
-  vi.mocked(getActivities).mockResolvedValue([])
+  vi.mocked(getActivityPage).mockResolvedValue(activityPage([]))
 })
 
 function renderDashboard(role: UserRole) {
@@ -50,6 +51,13 @@ function LocationProbe() {
 }
 
 describe('DashboardPage', () => {
+  it('shows the real reservation name on the dashboard without a patient relationship', async () => {
+    vi.mocked(getAgendaMonth).mockResolvedValue([{ ...appointment, paciente_id: null, paciente: null, nombre_reserva: 'Ana Reserva' }])
+    renderDashboard('doctora')
+    expect(await screen.findByText('Ana Reserva')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ver cita de Ana Reserva' })).toHaveAttribute('href', '/citas-medicas')
+  })
+
   it.each([
     ['Citas programadas', '/citas-medicas'],
     ['Pacientes registrados', '/pacientes'],
@@ -74,7 +82,7 @@ describe('DashboardPage', () => {
     ])
     vi.mocked(getPendingRequests).mockResolvedValue([{ ...appointment, id: 'request-1', fecha: null, hora_inicio: null, hora_fin: null, estado: 'pendiente' }])
     vi.mocked(getDashboardReport).mockResolvedValue({ pacientes: { total: 2 }, citas: { hoy: 1, solicitudes_pendientes: 1 }, mes_actual: { ingresos: '125.00', egresos: '25.00', saldo: '100.00' } })
-    vi.mocked(getActivities).mockResolvedValue([activity, { ...activity, id: 'activity-2' }])
+    vi.mocked(getActivityPage).mockResolvedValue(activityPage([activity, { ...activity, id: 'activity-2' }]))
     renderDashboard('doctora')
 
     expect(await within(screen.getByRole('region', { name: 'Citas programadas' })).findByText('1')).toBeInTheDocument()
@@ -92,26 +100,27 @@ describe('DashboardPage', () => {
     expect(getAgendaMonth).toHaveBeenCalledWith(now.getMonth() + 1, now.getFullYear(), expect.any(AbortSignal))
     expect(getDashboardReport).toHaveBeenCalledTimes(1)
     expect(getPatients).not.toHaveBeenCalled()
-    expect(getActivities).toHaveBeenCalledWith({ mes: now.getMonth() + 1, anio: now.getFullYear() }, expect.any(AbortSignal))
+    expect(getActivityPage).toHaveBeenCalledWith({ mes: now.getMonth() + 1, anio: now.getFullYear(), per_page: 5 }, expect.any(AbortSignal))
     expect(screen.getByRole('link', { name: /Ver agenda completa/ })).toHaveAttribute('href', '/agenda')
   })
 
-  it('does not request or show agenda and financial information to an assistant', async () => {
+  // Etapa 7.1 · backend 3a383c2: la asistente consulta la agenda y las solicitudes; la información financiera sigue reservada.
+  it('requests the agenda but never financial information for an assistant', async () => {
     vi.mocked(getPatients).mockResolvedValue(pageOf([patient]))
-    vi.mocked(getActivities).mockResolvedValue([activity])
+    vi.mocked(getActivityPage).mockResolvedValue(activityPage([activity]))
     renderDashboard('asistente')
     expect(await within(screen.getByRole('region', { name: 'Pacientes registrados' })).findByText('1')).toBeInTheDocument()
-    expect(getAgendaMonth).not.toHaveBeenCalled()
-    expect(getPendingRequests).not.toHaveBeenCalled()
+    expect(getAgendaMonth).toHaveBeenCalled()
+    expect(getPendingRequests).toHaveBeenCalled()
     expect(getDashboardReport).not.toHaveBeenCalled()
     expect(screen.getByRole('heading', { name: 'Bienvenido al consultorio' })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Saldo del mes' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Abrir Saldo del mes' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Agenda de hoy' })).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Agenda de hoy' })).toBeInTheDocument()
     const quick = screen.getByRole('region', { name: 'Accesos rápidos' })
     expect(within(quick).getByRole('link', { name: 'Registrar paciente' })).toHaveAttribute('href', '/pacientes')
     expect(within(quick).queryByRole('link', { name: 'Registrar actividad' })).not.toBeInTheDocument()
-    expect(within(quick).queryByRole('link', { name: 'Programar cita' })).not.toBeInTheDocument()
+    expect(within(quick).getByRole('link', { name: 'Programar cita' })).toHaveAttribute('href', '/agenda') // Etapa 7.1: la asistente programa citas
     expect(within(quick).queryByRole('link', { name: 'Registrar egreso' })).not.toBeInTheDocument()
   })
 
@@ -168,14 +177,14 @@ describe('DashboardPage', () => {
   })
 
   it('retries only the failed resource without repeating successful dashboard requests', async () => {
-    vi.mocked(getActivities).mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce([activity])
+    vi.mocked(getActivityPage).mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(activityPage([activity]))
     renderDashboard('doctora')
     const card = screen.getByRole('region', { name: 'Actividades' })
     expect(await within(card).findByRole('alert')).toBeInTheDocument()
     await screen.findByText('No hay citas médicas registradas para hoy.')
     fireEvent.click(within(card).getByRole('button', { name: 'Reintentar' }))
     expect(await within(card).findByText('1')).toBeInTheDocument()
-    expect(getActivities).toHaveBeenCalledTimes(2)
+    expect(getActivityPage).toHaveBeenCalledTimes(2)
     expect(getAgendaMonth).toHaveBeenCalledTimes(1)
     expect(getPendingRequests).toHaveBeenCalledTimes(1)
     expect(getDashboardReport).toHaveBeenCalledTimes(1)
@@ -194,7 +203,7 @@ describe('DashboardPage', () => {
 
     vi.mocked(getAgendaMonth).mockResolvedValue([])
     vi.mocked(getDashboardReport).mockResolvedValue({ ...report, pacientes: { total: 2 }, mes_actual: { ingresos: '25.00', egresos: '5.00', saldo: '20.00' } })
-    vi.mocked(getActivities).mockResolvedValue([activity])
+    vi.mocked(getActivityPage).mockResolvedValue(activityPage([activity]))
     await Promise.all([markClinicalQueriesStale(['agenda']), markClinicalQueriesStale(['dashboard-report']), markClinicalQueriesStale(['activities'])])
     renderDashboard('doctora')
     expect(await screen.findByText('No hay citas médicas registradas para hoy.')).toBeInTheDocument()

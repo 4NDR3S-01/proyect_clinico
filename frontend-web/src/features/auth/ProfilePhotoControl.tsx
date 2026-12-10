@@ -75,7 +75,7 @@ export function ProfilePhotoControl({ initialPhotoUrl, onBusyChange }: { initial
       <label className="admin-primary inline-flex min-h-11 cursor-pointer items-center rounded-lg px-4 text-sm font-semibold focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-clinic-600">{busy ? 'Guardando…' : 'Seleccionar foto'}<input accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={(event) => { void upload(event) }} type="file"/></label>
       {photoUrl && !confirmDelete ? <button className="admin-secondary min-h-11 rounded-lg px-4 text-sm font-semibold disabled:opacity-60" disabled={busy} onClick={() => setConfirmDelete(true)} type="button">Eliminar foto</button> : null}
     </div>
-    {confirmDelete ? <div className="mt-4 rounded-lg border border-[#dbe6f2] p-3 text-left">
+    {confirmDelete ? <div className="mt-4 rounded-lg border border-[color:var(--ds-border)] p-3 text-left">
       <p className="text-sm text-ink-950">¿Eliminar tu foto de perfil?</p>
       <div className="mt-3 flex gap-2"><button className="admin-primary min-h-11 rounded-lg px-3 text-sm font-semibold disabled:opacity-60" disabled={busy} onClick={() => { void remove() }} type="button">{busy ? 'Eliminando…' : 'Confirmar eliminación'}</button><button className="admin-secondary min-h-11 rounded-lg px-3 text-sm font-semibold disabled:opacity-60" disabled={busy} onClick={() => setConfirmDelete(false)} type="button">Cancelar</button></div>
     </div> : null}

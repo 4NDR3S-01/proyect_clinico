@@ -44,7 +44,7 @@ describe('ClinicalHistorySection', () => {
     expect(await screen.findByText('Antecedente recibido')).toBeInTheDocument()
     expect(screen.getByText('Texto recibido')).toBeInTheDocument()
     expect(screen.getAllByText('No registrado').length).toBeGreaterThanOrEqual(3)
-    expect(getClinicalHistoryByPatient).toHaveBeenCalledExactlyOnceWith('patient-id')
+    expect(getClinicalHistoryByPatient).toHaveBeenCalledExactlyOnceWith('patient-id', expect.any(AbortSignal))
   })
 
   it('treats GET 404 as an empty history and gives the doctor an empty form without editable patient id', async () => {
@@ -153,7 +153,8 @@ describe('ClinicalHistorySection', () => {
     expect(within(form).getByLabelText('Antecedentes de enfermedades')).toHaveValue('Antecedente recibido')
     fireEvent.change(within(form).getByLabelText('Sexo'), { target: { value: 'Sin guardar' } })
     fireEvent.click(within(form).getByRole('button', { name: 'Cancelar' }))
-    expect(screen.getByText('Texto recibido')).toBeInTheDocument()
+    fireEvent.click(within(await screen.findByRole('alertdialog', { name: '¿Descartar los cambios?' })).getByRole('button', { name: 'Descartar cambios' }))
+    expect(await screen.findByText('Texto recibido')).toBeInTheDocument()
     expect(updateClinicalHistory).not.toHaveBeenCalled()
   })
 
@@ -207,4 +208,21 @@ describe('ClinicalHistorySection', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('La respuesta del servidor no permite verificar los cambios.')
     expect(getClinicalHistoryByPatient).toHaveBeenCalledTimes(2)
   })
+})
+
+it('keeps unsaved clinical history when discard is declined', async () => {
+ vi.mocked(getClinicalHistoryByPatient).mockResolvedValue(history)
+ const nativeConfirm = vi.spyOn(window,'confirm')
+ renderHistory()
+ fireEvent.click(await screen.findByRole('button',{name:'Editar historial'}))
+ fireEvent.change(screen.getByLabelText('Sexo'),{target:{value:'Cambio pendiente'}})
+ fireEvent.click(screen.getByRole('button',{name:'Cancelar'}))
+ const confirmation = await screen.findByRole('alertdialog',{name:'¿Descartar los cambios?'})
+ fireEvent.click(within(confirmation).getByRole('button',{name:'Seguir editando'}))
+ await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+ expect(screen.getByLabelText('Sexo')).toHaveValue('Cambio pendiente')
+ expect(screen.getByRole('form',{name:'Editar historial clínico'})).toBeInTheDocument()
+ expect(updateClinicalHistory).not.toHaveBeenCalled()
+ expect(nativeConfirm).not.toHaveBeenCalled()
+ nativeConfirm.mockRestore()
 })

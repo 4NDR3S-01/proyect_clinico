@@ -1,0 +1,313 @@
+{
+  "fecha": "2026-11-25T13:28:44.518Z",
+  "visual": [
+    {
+      "name": "1440-inicio",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "1440x3355",
+      "sizeDespues": "1440x3355"
+    },
+    {
+      "name": "1440-acceso",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "1440x900",
+      "sizeDespues": "1440x900"
+    },
+    {
+      "name": "1440-dashboard",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "1440x900",
+      "sizeDespues": "1440x900"
+    },
+    {
+      "name": "1440-agenda",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "1440x900",
+      "sizeDespues": "1440x900"
+    },
+    {
+      "name": "1440-citas-medicas",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "1440x900",
+      "sizeDespues": "1440x900"
+    },
+    {
+      "name": "1440-actividades",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "1440x900",
+      "sizeDespues": "1440x900"
+    },
+    {
+      "name": "1440-caja",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "1440x900",
+      "sizeDespues": "1440x900"
+    },
+    {
+      "name": "1440-pacientes",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "1440x900",
+      "sizeDespues": "1440x900"
+    },
+    {
+      "name": "1440-servicios",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "1440x1268",
+      "sizeDespues": "1440x1268"
+    },
+    {
+      "name": "1440-usuarios",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "1440x900",
+      "sizeDespues": "1440x900"
+    },
+    {
+      "name": "1440-configuracion",
+      "changedPixels": 14445,
+      "percent": 1.115,
+      "sizeAntes": "1440x900",
+      "sizeDespues": "1440x900"
+    },
+    {
+      "name": "1440-reportes",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "1440x2001",
+      "sizeDespues": "1440x2001"
+    },
+    {
+      "name": "1440-pacientes-P-historial",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "1440x1627",
+      "sizeDespues": "1440x1627"
+    },
+    {
+      "name": "1440-pacientes-P-diagnosticos-odontograma",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "1440x900",
+      "sizeDespues": "1440x900"
+    },
+    {
+      "name": "1440-pacientes-P-radiografias",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "1440x900",
+      "sizeDespues": "1440x900"
+    },
+    {
+      "name": "390-inicio",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "390x3912",
+      "sizeDespues": "390x3912"
+    },
+    {
+      "name": "390-acceso",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "390x844",
+      "sizeDespues": "390x844"
+    },
+    {
+      "name": "390-dashboard",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "390x1493",
+      "sizeDespues": "390x1493"
+    },
+    {
+      "name": "390-agenda",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "390x1478",
+      "sizeDespues": "390x1478"
+    },
+    {
+      "name": "390-citas-medicas",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "390x1600",
+      "sizeDespues": "390x1600"
+    },
+    {
+      "name": "390-actividades",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "390x1082",
+      "sizeDespues": "390x1082"
+    },
+    {
+      "name": "390-caja",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "390x1058",
+      "sizeDespues": "390x1058"
+    },
+    {
+      "name": "390-pacientes",
+      "changedPixels": 224,
+      "percent": 0.068,
+      "sizeAntes": "390x844",
+      "sizeDespues": "390x844"
+    },
+    {
+      "name": "390-servicios",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "390x1636",
+      "sizeDespues": "390x1636"
+    },
+    {
+      "name": "390-usuarios",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "390x844",
+      "sizeDespues": "390x844"
+    },
+    {
+      "name": "390-configuracion",
+      "changedPixels": 11206,
+      "percent": 3.404,
+      "sizeAntes": "390x844",
+      "sizeDespues": "390x844"
+    },
+    {
+      "name": "390-reportes",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "390x2607",
+      "sizeDespues": "390x2607"
+    },
+    {
+      "name": "390-pacientes-P-historial",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "390x2063",
+      "sizeDespues": "390x2063"
+    },
+    {
+      "name": "390-pacientes-P-diagnosticos-odontograma",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "390x1493",
+      "sizeDespues": "390x1493"
+    },
+    {
+      "name": "390-pacientes-P-radiografias",
+      "changedPixels": 0,
+      "percent": 0,
+      "sizeAntes": "390x844",
+      "sizeDespues": "390x844"
+    }
+  ],
+  "axe": {
+    "antes": {
+      "inicio": [],
+      "acceso": [],
+      "dashboard": [],
+      "agenda": [],
+      "citas-medicas": [],
+      "actividades": [],
+      "caja": [],
+      "pacientes": [],
+      "servicios": [],
+      "usuarios": [],
+      "configuracion": [],
+      "reportes": [],
+      "pacientes-P-historial": [],
+      "pacientes-P-diagnosticos-odontograma": [],
+      "pacientes-P-radiografias": []
+    },
+    "despues": {
+      "inicio": [],
+      "acceso": [],
+      "dashboard": [],
+      "agenda": [],
+      "citas-medicas": [],
+      "actividades": [],
+      "caja": [],
+      "pacientes": [],
+      "servicios": [],
+      "usuarios": [],
+      "configuracion": [],
+      "reportes": [],
+      "pacientes-P-historial": [],
+      "pacientes-P-diagnosticos-odontograma": [],
+      "pacientes-P-radiografias": []
+    }
+  },
+  "flows": {
+    "pacientesPaginacion": {
+      "texto": "Página 1 de 1AnteriorSiguiente",
+      "anteriorDeshabilitado": true,
+      "siguienteDeshabilitado": true
+    },
+    "pacientesBusqueda": {
+      "resultado": "1 paciente encontrado en el sistema.",
+      "filas": 1
+    },
+    "citasEstados": [
+      {
+        "texto": "Programada",
+        "clase": "admin-pill admin-pill-ready"
+      },
+      {
+        "texto": "Programada",
+        "clase": "admin-pill admin-pill-ready"
+      },
+      {
+        "texto": "Programada",
+        "clase": "admin-pill admin-pill-ready"
+      }
+    ],
+    "modalRetornoFoco": {
+      "cerrado": true,
+      "focoEnDisparador": true
+    },
+    "botonesDestructivos": [
+      {
+        "texto": "Eliminar",
+        "color": "rgb(193, 0, 7)",
+        "fondo": "rgb(255, 255, 255)",
+        "borde": "rgb(255, 201, 201)"
+      }
+    ],
+    "focoBuscador": {
+      "id": "patient-search",
+      "outline": "solid 3px rgb(39, 137, 255)",
+      "halo": "rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+    }
+  },
+  "console": {
+    "errors": [
+      "1440: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "1440: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "390: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "390: Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "http5xx": []
+  },
+  "catalogo": {
+    "overflow1440": false,
+    "overflow390": false,
+    "axe": [],
+    "tooltip": {
+      "visible": true,
+      "descripcion": "_r_0_"
+    },
+    "tooltipEscape": true,
+    "modalFoco": true
+  }
+}

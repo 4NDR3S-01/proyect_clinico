@@ -1,0 +1,306 @@
+{
+  "fecha": "2026-12-01T20:21:59.050Z",
+  "base": "http://127.0.0.1:5180",
+  "api": "http://127.0.0.1:8010/api",
+  "total": 50,
+  "aprobadas": 50,
+  "results": [
+    {
+      "name": "datos ficticios: paciente 002 disponible en el entorno aislado",
+      "ok": true
+    },
+    {
+      "name": "5.1 semana actual: rótulo del período y 7 columnas",
+      "ok": true
+    },
+    {
+      "name": "5.1 indicador de hora actual solo en la columna de hoy",
+      "ok": true
+    },
+    {
+      "name": "5.1 semana entre años: «28 dic 2026 – 3 ene 2027»",
+      "ok": true
+    },
+    {
+      "name": "5.1 consulta enero de 2027 una sola vez y nunca repite diciembre",
+      "ok": true,
+      "detail": [
+        "1/2027",
+        "12/2026",
+        "1/2027",
+        "12/2026",
+        "1/2027",
+        "12/2026",
+        "11/2026",
+        "1/2027",
+        "12/2026",
+        "1/2027",
+        "2/2027",
+        "3/2027",
+        "4/2027",
+        "3/2027",
+        "4/2027",
+        "12/2026",
+        "12/2026",
+        "12/2026",
+        "12/2026",
+        "11/2026",
+        "12/2026",
+        "12/2026",
+        "12/2026",
+        "11/2026",
+        "12/2026",
+        "12/2026",
+        "12/2026",
+        "11/2026",
+        "12/2026",
+        "12/2026",
+        "12/2026",
+        "11/2026",
+        "12/2026",
+        "12/2026",
+        "12/2026",
+        "11/2026",
+        "12/2026",
+        "12/2026",
+        "12/2026",
+        "11/2026",
+        "12/2026",
+        "12/2026"
+      ]
+    },
+    {
+      "name": "5.1 doble clic: un solo registro por alta, persistido en diciembre y enero",
+      "ok": true,
+      "detail": [
+        "2026-12-31",
+        "2027-01-02"
+      ]
+    },
+    {
+      "name": "5.1 ambos bloqueos aparecen en la semana con su estado («Bloqueo de horario»)",
+      "ok": true
+    },
+    {
+      "name": "5.1 aviso de éxito tras guardar",
+      "ok": true
+    },
+    {
+      "name": "5.1 detalle: fecha y horario reales",
+      "ok": true
+    },
+    {
+      "name": "5.1 detalle: Axe sin violaciones",
+      "ok": true
+    },
+    {
+      "name": "5.1 Escape devuelve el foco al bloque",
+      "ok": true
+    },
+    {
+      "name": "5.1 tras recargar, los bloqueos siguen en la semana entre años",
+      "ok": true
+    },
+    {
+      "name": "5.1 eliminar desde el detalle borra solo ese registro en el servidor",
+      "ok": true
+    },
+    {
+      "name": "5.1 la semana se actualiza sin el bloqueo eliminado",
+      "ok": true
+    },
+    {
+      "name": "5.1 semana 29 mar – 4 abr 2027 con abril sin consultar: 4 días «No consultado», 3 «Sin registros» y aviso",
+      "ok": true,
+      "detail": {
+        "label": "29 mar – 4 abr 2027",
+        "unavailable": 4,
+        "freeDays": 3,
+        "consulted": [
+          "0 registros",
+          "0 registros",
+          "0 registros",
+          "Sin consultar",
+          "Sin consultar",
+          "Sin consultar",
+          "Sin consultar"
+        ]
+      }
+    },
+    {
+      "name": "5.1 «Reintentar» consulta abril y quita el aviso",
+      "ok": true
+    },
+    {
+      "name": "5.2 Ctrl+K abre la paleta con la búsqueda enfocada",
+      "ok": true
+    },
+    {
+      "name": "5.2 paleta: Axe sin violaciones",
+      "ok": true
+    },
+    {
+      "name": "5.2 escritura rápida: una sola consulta de pacientes (espera y cancelación)",
+      "ok": true,
+      "detail": [
+        "Ficti",
+        "Lucía Ficticia Mora"
+      ]
+    },
+    {
+      "name": "5.2 Escape cierra y devuelve el foco al disparador",
+      "ok": true
+    },
+    {
+      "name": "5.2 el primer resultado activo es el paciente buscado",
+      "ok": true
+    },
+    {
+      "name": "5.2 Enter abre el expediente del paciente",
+      "ok": true
+    },
+    {
+      "name": "5.2 sin nombres ni búsquedas en el almacenamiento del navegador",
+      "ok": true,
+      "detail": "{}clinic.access_token"
+    },
+    {
+      "name": "5.2 acción rápida abre el formulario existente sin guardar",
+      "ok": true
+    },
+    {
+      "name": "5.3 resumen: estado real de datos, historia, odontograma y evidencias",
+      "ok": true,
+      "detail": [
+        "Completos.",
+        "Registrada · 4 de 5 campos con información.",
+        "Registrado · 9 piezas anotadas (2 sano, 3 restauración, 3 caries, 1 ausente).",
+        "1 archivo: 1 radiografía."
+      ]
+    },
+    {
+      "name": "5.3 línea de tiempo con los registros reales (citas incluidas)",
+      "ok": true,
+      "detail": {
+        "timelineCount": 6,
+        "appointments": 4
+      }
+    },
+    {
+      "name": "5.3 resumen: Axe sin violaciones",
+      "ok": true
+    },
+    {
+      "name": "5.4 «Programar cita» abre la Agenda con el paciente seleccionado",
+      "ok": true
+    },
+    {
+      "name": "5.4 Actividades: enlace al expediente en filas con paciente",
+      "ok": true,
+      "detail": {
+        "activityWithPatient": true
+      }
+    },
+    {
+      "name": "5.4 el enlace de Actividades abre el expediente",
+      "ok": true
+    },
+    {
+      "name": "5.4 Citas médicas: el detalle enlaza al expediente cuando hay paciente",
+      "ok": true
+    },
+    {
+      "name": "5.5 vista previa sin datos de contacto por defecto",
+      "ok": true
+    },
+    {
+      "name": "5.5 identificación, fecha de generación y nota sin firma ni sello",
+      "ok": true
+    },
+    {
+      "name": "5.5 expediente completo: imprime sin aviso",
+      "ok": true
+    },
+    {
+      "name": "5.5 impresión real (motor de Chrome): oculta la aplicación y genera el PDF A4",
+      "ok": true,
+      "detail": {
+        "bytes": 48859
+      }
+    },
+    {
+      "name": "5.5 incompleto: avisa y «Cancelar» no imprime",
+      "ok": true
+    },
+    {
+      "name": "5.5 incompleto: «Imprimir igualmente» imprime con el aviso en el documento",
+      "ok": true
+    },
+    {
+      "name": "Axe y desbordamiento a 375px (agenda semana/día, resumen, impresión, paleta)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "Axe y desbordamiento a 768px (agenda semana/día, resumen, impresión, paleta)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "Axe y desbordamiento a 1024px (agenda semana/día, resumen, impresión, paleta)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "Axe y desbordamiento a 1280px (agenda semana/día, resumen, impresión, paleta)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "Axe y desbordamiento a 1440px (agenda semana/día, resumen, impresión, paleta)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "Axe y desbordamiento a 1920px (agenda semana/día, resumen, impresión, paleta)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "asistente: la paleta no ofrece Agenda, Caja, Reportes, Usuarios ni acciones de la doctora",
+      "ok": true,
+      "detail": [
+        "Registrar paciente",
+        "Dashboard",
+        "Pacientes",
+        "Actividades"
+      ]
+    },
+    {
+      "name": "asistente: el resumen marca citas y diagnósticos «No disponible para tu rol»",
+      "ok": true
+    },
+    {
+      "name": "asistente: la impresión no ofrece secciones de la doctora",
+      "ok": true
+    },
+    {
+      "name": "403: el backend rechaza a la asistente la consulta de citas médicas",
+      "ok": true,
+      "detail": 403
+    },
+    {
+      "name": "asistente: /agenda por URL no muestra la Agenda",
+      "ok": true
+    },
+    {
+      "name": "sin errores JS, sin 5xx y sin diálogos nativos",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "limpieza: no quedan registros ficticios de este guion",
+      "ok": true
+    }
+  ]
+}

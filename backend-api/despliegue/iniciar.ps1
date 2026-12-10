@@ -7,3 +7,6 @@ foreach ($n in 1, 2) {
     Start-Process $shell -ArgumentList '-NoExit', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$PSScriptRoot\instancia.ps1", '-Numero', $n
 }
 Write-Host 'Instancias iniciadas en dos ventanas. Para simular una caida: .\detener.ps1 -Numero 2'
+
+# Worker de eventos y programador de tareas (una sola vez, no por instancia).
+& "$PSScriptRoot\eventos.ps1"

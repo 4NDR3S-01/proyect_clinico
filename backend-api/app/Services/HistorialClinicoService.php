@@ -5,13 +5,17 @@ namespace App\Services;
 use App\Models\HistorialClinico;
 use App\Models\Paciente;
 use App\Models\User;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 class HistorialClinicoService
 {
-    public function listar()
-    {
-        return HistorialClinico::all();
+    public function listar(
+        int $porPagina = 20
+    ): LengthAwarePaginator {
+        return HistorialClinico::query()
+            ->orderByDesc('created_at')
+            ->paginate($porPagina);
     }
 
     public function obtenerPorPaciente(

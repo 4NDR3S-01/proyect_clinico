@@ -1,4 +1,5 @@
 import type { PatientProfile } from './patientService'
+import './patients.css'
 
 function formatBirthDate(value: string | null): string {
   if (value === null) return 'No registrada'
@@ -9,15 +10,23 @@ function formatBirthDate(value: string | null): string {
   return new Intl.DateTimeFormat('es-EC', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date)
 }
 
-export function PatientFacts({ patient }: { patient: PatientProfile }) {
+const fact = (label: string, value: string, empty = false) => <div className="patients-fact"><dt className="patients-fact-label">{label}</dt><dd className={empty ? 'patients-fact-value patients-fact-empty' : 'patients-fact-value'}>{value}</dd></div>
+
+/**
+ * Datos generales del paciente. `contact` muestra solo lo que no está ya en el encabezado del expediente
+ * (código, nombre y cédula se ven siempre arriba).
+ */
+export function PatientFacts({ patient, fields = 'all' }: { patient: PatientProfile; fields?: 'all' | 'contact' }) {
   return (
-    <dl className="grid gap-x-10 sm:grid-cols-2">
-      <div className="admin-fact"><dt className="admin-meta text-xs font-semibold uppercase tracking-wide">Código de paciente</dt><dd className="mt-2 break-words font-semibold text-ink-950">{patient.codigo_paciente}</dd></div>
-      <div className="admin-fact"><dt className="admin-meta text-xs font-semibold uppercase tracking-wide">Nombres</dt><dd className="mt-2 break-words font-semibold text-ink-950">{patient.nombres}</dd></div>
-      <div className="admin-fact"><dt className="admin-meta text-xs font-semibold uppercase tracking-wide">Cédula</dt><dd className="mt-2 break-words font-semibold text-ink-950">{patient.cedula}</dd></div>
-      <div className="admin-fact"><dt className="admin-meta text-xs font-semibold uppercase tracking-wide">Teléfono</dt><dd className="mt-2 break-words font-semibold text-ink-950">{patient.telefono ?? 'No registrado'}</dd></div>
-      <div className="admin-fact"><dt className="admin-meta text-xs font-semibold uppercase tracking-wide">Dirección</dt><dd className="mt-2 break-words font-semibold text-ink-950">{patient.direccion ?? 'No registrada'}</dd></div>
-      <div className="admin-fact"><dt className="admin-meta text-xs font-semibold uppercase tracking-wide">Fecha de nacimiento</dt><dd className="mt-2 break-words font-semibold text-ink-950">{formatBirthDate(patient.fecha_nacimiento)}</dd></div>
+    <dl className={fields === 'contact' ? 'patients-facts patients-facts-stacked' : 'patients-facts'}>
+      {fields === 'all' ? <>
+        {fact('Código de paciente', patient.codigo_paciente)}
+        {fact('Nombres', patient.nombres)}
+        {fact('Cédula', patient.cedula)}
+      </> : null}
+      {fact('Teléfono', patient.telefono ?? 'No registrado', patient.telefono === null)}
+      {fact('Dirección', patient.direccion ?? 'No registrada', patient.direccion === null)}
+      {fact('Fecha de nacimiento', formatBirthDate(patient.fecha_nacimiento), patient.fecha_nacimiento === null)}
     </dl>
   )
 }

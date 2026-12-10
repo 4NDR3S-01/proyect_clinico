@@ -24,9 +24,10 @@ function requireApiBaseUrl(): void {
   if (!apiClient.defaults.baseURL) throw new Error('VITE_API_BASE_URL is not configured')
 }
 
-export async function getClinicalHistoryByPatient(patientId: string): Promise<ClinicalHistory> {
+export async function getClinicalHistoryByPatient(patientId: string, signal?: AbortSignal): Promise<ClinicalHistory> {
   requireApiBaseUrl()
-  const { data } = await apiClient.get<unknown>(`/historiales-clinicos/paciente/${encodeURIComponent(patientId)}`)
+  const url = `/historiales-clinicos/paciente/${encodeURIComponent(patientId)}`
+  const { data } = signal ? await apiClient.get<unknown>(url, { signal }) : await apiClient.get<unknown>(url)
   return historyResponseSchema.parse(data).data
 }
 
