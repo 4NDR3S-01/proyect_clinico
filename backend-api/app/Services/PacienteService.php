@@ -10,9 +10,14 @@ use App\Models\Agenda;
 
 class PacienteService
 {
+    /**
+     * Con $agenda, el buscador de citas médicas: $tipo 'paciente' trae solo
+     * pacientes registrados, 'reserva' solo nombres de reservas y null ambos.
+     */
     public function listar(
         string $buscar = '',
-        bool $agenda = false
+        bool $agenda = false,
+        ?string $tipo = null
     )
     {
         $buscar = trim($buscar);
@@ -64,7 +69,7 @@ class PacienteService
                 );
         }
 
-        $pacientes = Paciente::query()
+        $pacientes = $tipo === 'reserva' ? collect() : Paciente::query()
             ->when(
                 $buscar !== '',
                 function ($query) use ($patron) {
@@ -105,9 +110,15 @@ class PacienteService
                 ];
             });
 
-        $reservas = Agenda::query()
+        $reservas = $tipo === 'paciente' ? collect() : Agenda::query()
             ->whereNotNull('nombre_reserva')
             ->where('nombre_reserva', '!=', '')
+            // Un nombre que ya corresponde a un paciente registrado no es una reserva.
+            ->whereNotExists(function ($query) {
+                $query->selectRaw('1')
+                    ->from('pacientes')
+                    ->whereRaw('LOWER(TRIM(pacientes.nombres)) = LOWER(TRIM(agenda.nombre_reserva))');
+            })
             ->when(
                 $buscar !== '',
                 function ($query) use ($patron) {
@@ -130,22 +141,6 @@ class PacienteService
                     'nombre_reserva' => $agenda->nombre_reserva,
                     'registrado' => false,
                 ];
-            });
-
-        $nombresPacientes = $pacientes
-            ->pluck('nombres')
-            ->map(
-                fn ($nombre) =>
-                    mb_strtolower(trim($nombre))
-            );
-
-        $reservas = $reservas
-            ->reject(function ($reserva) use ($nombresPacientes) {
-                return $nombresPacientes->contains(
-                    mb_strtolower(
-                        trim($reserva['nombre_reserva'])
-                    )
-                );
             });
 
         return [

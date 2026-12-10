@@ -1,7 +1,6 @@
-import { ClipboardList, MoreVertical, Pencil, Plus, RotateCcw, SlidersHorizontal, Trash2, Wallet } from 'lucide-react'
+import { ClipboardList, MoreVertical, Pencil, RotateCcw, SlidersHorizontal, Trash2, Wallet } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { useLocation, useNavigate } from 'react-router-dom'
 import { EmptyState } from '../../components/states/EmptyState'
 import { ErrorState } from '../../components/states/ErrorState'
 import { LoadingState } from '../../components/states/LoadingState'
@@ -13,7 +12,7 @@ import { Notice } from '../../components/ui/Notice'
 import { StatusBadge } from '../../components/ui/StatusBadge'
 import { formatCurrency, formatDate } from '../../utils/displayFormat'
 import { useAuth } from '../auth/authContext'
-import { createActivity, deleteActivity, getActivityPage, getActivityTotal, updateActivity, type Activity, type ActivityPayload, type ActivityUpdate } from './activityService'
+import { deleteActivity, getActivityPage, getActivityTotal, updateActivity, type Activity, type ActivityUpdate } from './activityService'
 import { ActivityForm } from './ActivityForm'
 import { activityErrorMessage as errorMessage, activityInitials, activityName, periodLabel, periodParams, type PeriodKind } from './activityDisplay'
 import { markClinicalQueriesStale, useClinicalQuery } from '../../services/clinicalQuery'
@@ -21,7 +20,8 @@ import { useClinicalViewState } from '../../services/clinicalViewState'
 import './activities.css'
 import { PatientRecordLink } from '../patients/PatientRecordLink'
 
-type Dialog = { kind: 'create' | 'edit' | 'delete'; record?: Activity }
+// Las actividades se registran solas al atender una cita: aquí solo se editan o eliminan.
+type Dialog = { kind: 'edit' | 'delete'; record?: Activity }
 
 function actionMenuPosition(anchor: HTMLElement) {
   const rect = anchor.getBoundingClientRect()
@@ -35,8 +35,6 @@ function actionMenuPosition(anchor: HTMLElement) {
 }
 
 export function ActivitiesPage() {
-  const location = useLocation()
-  const navigate = useNavigate()
   const { user } = useAuth()
   const doctor = user?.role === 'doctora'
   const now = new Date()
@@ -48,7 +46,7 @@ export function ActivitiesPage() {
   const [query, setQuery] = useClinicalViewState('activities.query', () => periodParams('mes', date, month, year, ''))
   // Etapa 7.1 · paginación del servidor (20 por página); cambiar de filtro vuelve a la primera página.
   const [page, setPage] = useClinicalViewState('activities.page', () => 1)
-  const [dialog, setDialog] = useState<Dialog | null>(() => doctor && location.state?.dashboardAction === 'registrar-actividad' ? { kind: 'create' } : null)
+  const [dialog, setDialog] = useState<Dialog | null>(null)
   const [dialogClosing, setDialogClosing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -70,13 +68,9 @@ export function ActivitiesPage() {
   useEffect(() => {
     if (dialog || !restoreFocus.current) return
     restoreFocus.current = false
-    const target = trigger.current?.isConnected ? trigger.current : document.querySelector<HTMLElement>('[data-activity-create-trigger]')
+    const target = trigger.current?.isConnected ? trigger.current : null
     target?.focus()
   }, [dialog])
-  useEffect(() => {
-    if (location.state?.dashboardAction !== 'registrar-actividad' || !doctor) return
-    navigate(location.pathname, { replace: true, state: null })
-  }, [doctor, location.pathname, location.state, navigate])
   useEffect(() => {
     if (!openMenuId) return
     const closeOnOutsideClick = (event: PointerEvent) => {
@@ -163,8 +157,7 @@ export function ActivitiesPage() {
     pendingMutation.current = true; setBusy(true); setActionError(null)
     try {
       let message: string
-      if (dialog.kind === 'create' && values) message = await createActivity(values as ActivityPayload)
-      else if (dialog.kind === 'edit' && dialog.record && values) message = await updateActivity(dialog.record.id, values)
+      if (dialog.kind === 'edit' && dialog.record && values) message = await updateActivity(dialog.record.id, values)
       else if (dialog.kind === 'delete' && dialog.record) message = await deleteActivity(dialog.record.id)
       else return
       void markClinicalQueriesStale(['cash'])
@@ -181,8 +174,7 @@ export function ActivitiesPage() {
   const periods = [['dia', 'Día'], ['semana', 'Semana'], ['mes', 'Mes'], ['anio', 'Año']] as const
   return <div className="admin-reveal activities-page">
     <header className="activities-header">
-      <div className="min-w-0"><p className="admin-kicker">Gestión clínica</p><h1 className="admin-page-title mt-1">Actividades</h1><p className="admin-body mt-1">Procedimientos y servicios registrados por paciente, con su valor y la cita vinculada.</p></div>
-      {doctor ? <Button data-activity-create-trigger onClick={(event) => openDialog({ kind: 'create' }, event.currentTarget)}><Plus aria-hidden="true" size={18}/>Registrar actividad</Button> : null}
+      <div className="min-w-0"><p className="admin-kicker">Gestión clínica</p><h1 className="admin-page-title mt-1">Actividades</h1><p className="admin-body mt-1">Procedimientos y servicios cobrados por paciente, con su valor y la cita vinculada. Se registran automáticamente al atender una cita.</p></div>
     </header>
     {success ? <Notice className="admin-reveal" onDismiss={() => setSuccess(null)} tone="success">{success}</Notice> : null}
     <section aria-label="Filtros de actividades" className="admin-surface activities-filters">
@@ -205,7 +197,7 @@ export function ActivitiesPage() {
       <div className="min-w-0"><p className="admin-kicker">Total general del período</p><p className="activities-total-note">Incluye todas las actividades del período, aunque filtres por paciente.</p></div>
       <p className="activities-total-amount">{formatCurrency(totalQuery.data.total)}</p>
     </section> : totalQuery.isError ? <ErrorState description={errorMessage(totalQuery.error)} onRetry={retryFailed}/> : <LoadingState label="Cargando total del período…"/>}
-    {records ? records.length === 0 ? <EmptyState action={doctor ? <Button onClick={(event) => openDialog({ kind: 'create' }, event.currentTarget)} variant="secondary"><Plus aria-hidden="true" size={16}/>Registrar una actividad</Button> : undefined} description="Sin registros para los filtros seleccionados." icon={ClipboardList} title="Sin actividades en esta vista."/> : <section aria-label="Actividades registradas" className="admin-surface activities-records" ref={recordsCard} style={recordsMaxHeight === null ? undefined : { maxHeight: recordsMaxHeight }}>
+    {records ? records.length === 0 ? <EmptyState description="Sin registros para los filtros seleccionados." icon={ClipboardList} title="Sin actividades en esta vista."/> : <section aria-label="Actividades registradas" className="admin-surface activities-records" ref={recordsCard} style={recordsMaxHeight === null ? undefined : { maxHeight: recordsMaxHeight }}>
       <div className="activities-records-head">
         <div className="min-w-0"><h2 className="activities-records-title">Registros</h2><p className="activities-records-period">Período consultado: {periodLabel(query.total)}{query.list.codigo_paciente ? ` · Código ${query.list.codigo_paciente}` : ''}</p></div>
         <div className="activities-records-meta">{filtersPending ? <span className="activities-pending" role="status">Cambios sin aplicar</span> : null}<p className="activities-count">{pageData!.total} {pageData!.total === 1 ? 'actividad' : 'actividades'}</p></div>
@@ -235,7 +227,7 @@ export function ActivitiesPage() {
       <button className="activities-menu-item" onClick={() => { const anchor = menuTrigger.current; setOpenMenuId(null); if (anchor) openDialog({ kind: 'edit', record: selectedMenuRecord }, anchor) }} role="menuitem" type="button"><Pencil aria-hidden="true" size={15}/>Editar</button>
       <button className="activities-menu-item activities-menu-danger" onClick={() => { const anchor = menuTrigger.current; setOpenMenuId(null); if (anchor) openDialog({ kind: 'delete', record: selectedMenuRecord }, anchor) }} role="menuitem" type="button"><Trash2 aria-hidden="true" size={15}/>Eliminar</button>
     </div>, document.body) : null}
-    {dialog ? <AccessibleDialog busy={busy || dialogClosing} compact={dialog.kind === 'delete'} onClose={closeDialog} title={dialog.kind === 'create' ? 'Registrar actividad' : dialog.kind === 'edit' ? 'Editar actividad' : 'Eliminar actividad'} titleId="activity-dialog-title"><div data-activities-dialog data-closing={dialogClosing ? 'true' : undefined}>{dialog.kind === 'delete' && dialog.record ? <div>
+    {dialog ? <AccessibleDialog busy={busy || dialogClosing} compact={dialog.kind === 'delete'} onClose={closeDialog} title={dialog.kind === 'edit' ? 'Editar actividad' : 'Eliminar actividad'} titleId="activity-dialog-title"><div data-activities-dialog data-closing={dialogClosing ? 'true' : undefined}>{dialog.kind === 'delete' && dialog.record ? <div>
       <p className="admin-body text-sm">Revisa la actividad antes de eliminarla. Esta acción no se puede deshacer.</p>
       <div className="activities-delete-card">
         <div className="activities-patient"><span aria-hidden="true" className="activities-avatar">{activityInitials(dialog.record)}</span><div className="min-w-0"><p className="activities-patient-name">{activityName(dialog.record)}</p><p className="activities-patient-meta">{dialog.record.paciente ? `Código: ${dialog.record.paciente.codigo_paciente}` : dialog.record.agenda?.nombre_reserva ? 'Reserva' : 'Sin paciente registrado'}</p></div></div>

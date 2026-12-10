@@ -4,9 +4,10 @@ import { z } from 'zod'
 import type { CreateAssistantValues } from '../assistant/assistantService'
 import { useServerFieldErrors, type ServerFieldErrors } from '../../utils/serverValidation'
 import { assistantFormFields } from '../assistant/assistantFormFields'
+import { formatOnChange, NAME_MAX, NAME_MIN, titleCaseName, trimName } from '../../utils/personFormat'
 
 const schema = z.object({
-  name: z.string().trim().min(1, 'El nombre es obligatorio.').max(255, 'Máximo 255 caracteres.'),
+  name: z.string().trim().min(1, 'El nombre es obligatorio.').min(NAME_MIN, `El nombre debe tener al menos ${NAME_MIN} caracteres.`).max(NAME_MAX, `El nombre debe tener como máximo ${NAME_MAX} caracteres.`).transform(trimName),
   email: z.email('Ingresa un correo válido.').max(255, 'Máximo 255 caracteres.'),
   username: z.string().trim().min(1, 'El usuario es obligatorio.').max(255, 'Máximo 255 caracteres.'),
   password: z.string().min(8, 'La contraseña debe tener al menos 8 caracteres.'),
@@ -32,7 +33,7 @@ export function AssistantCreateForm({ onCreate, onCancel, error, fieldErrors }: 
         <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
           <div>
             <label className="text-sm font-medium text-ink-950" htmlFor="assistant-name">Nombre</label>
-            <input aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'assistant-name-error' : undefined} autoComplete="name" className={inputClassName} data-dialog-initial id="assistant-name" type="text" {...register('name')}/>
+            <input aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'assistant-name-error' : undefined} autoComplete="name" className={inputClassName} data-dialog-initial id="assistant-name" maxLength={NAME_MAX} type="text" {...formatOnChange(register('name'), titleCaseName)}/>
             {errors.name ? <p className="mt-1 text-sm text-red-700" id="assistant-name-error">{errors.name.message}</p> : null}
           </div>
           <div>

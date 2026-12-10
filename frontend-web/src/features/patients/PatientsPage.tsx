@@ -21,6 +21,7 @@ import { useClinicalViewState } from '../../services/clinicalViewState'
 import { pluralize } from '../../utils/plural'
 import { coversAllFields, FIELD_ERRORS_SUMMARY, serverFieldErrors, type ServerFieldErrors } from '../../utils/serverValidation'
 import { patientFormFields, type CreatePatientFormValues } from './createPatientSchema'
+import { applyFormat, titleCaseSearch } from '../../utils/personFormat'
 import './patients.css'
 
 type PatientsState = { kind: 'loading' } | { kind: 'ready'; page: PatientPage } | { kind: 'error'; message: string }
@@ -148,7 +149,7 @@ export function PatientsPage() {
 
       <section aria-label="Directorio de pacientes" className="admin-surface patients-directory">
         <div className="patients-toolbar">
-          <SearchField aria-keyshortcuts="/" className="patients-search" id="patient-search" label="Buscar pacientes" maxLength={255} onChange={(event) => { setSearch(event.target.value); setPage(1); setCreatedId(null) }} placeholder="Nombre, cédula o código" ref={searchInput} value={search}/>
+          <SearchField aria-keyshortcuts="/" className="patients-search" id="patient-search" label="Buscar pacientes" maxLength={255} onChange={(event) => { applyFormat(event.target, titleCaseSearch); setSearch(event.target.value); setPage(1); setCreatedId(null) }} placeholder="Nombre, cédula o código" ref={searchInput} value={search}/>
           {ready && ready.data.length > 0 ? (
             <div className="patients-page-filter">
               {/* Los contadores cuentan solo la página recibida; el total global es el de «patients-summary». */}

@@ -21,11 +21,16 @@ class PacienteController extends Controller
         $datos = $request->validate([
             'buscar' => ['nullable', 'string', 'max:255'],
             'agenda' => ['nullable', 'boolean'],
+            // Solo con agenda: paciente (registrados) o reserva (sin registro).
+            'tipo' => ['nullable', 'in:paciente,reserva'],
+        ], [
+            'tipo.in' => 'El tipo debe ser paciente o reserva.',
         ]);
 
         $resultado = $this->pacienteService->listar(
             $datos['buscar'] ?? '',
-            (bool) ($datos['agenda'] ?? false)
+            (bool) ($datos['agenda'] ?? false),
+            $datos['tipo'] ?? null
         );
 
         return response()->json($resultado);

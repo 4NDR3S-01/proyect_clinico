@@ -16,6 +16,8 @@ describe('SystemActivityPage', () => {
     expect(screen.getByRole('heading', { name: 'Configuración' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Actividad del sistema/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Sesiones/ })).toBeInTheDocument()
+    // El historial de cambios (datos internos de la base) ya no se ofrece en Configuración.
+    expect(screen.queryByRole('button', { name: /Historial de cambios/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Categorías y servicios/ })).not.toBeInTheDocument()
     expect(getRecordedActions).not.toHaveBeenCalled()
     expect(getRecordedSessions).not.toHaveBeenCalled()

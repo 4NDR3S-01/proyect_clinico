@@ -22,6 +22,7 @@ vi.mock('../features/patients/patientService', () => ({
 }))
 vi.mock('../features/agenda/agendaService', () => ({
   getAgendaMonth: vi.fn(() => Promise.resolve([])),
+  getMedicalAppointments: vi.fn(() => Promise.resolve({ data: [], current_page: 1, last_page: 1, per_page: 20, total: 0, conteos: { por_atender: 0, completada: 0, cancelada: 0 }, dias: [] })),
   getPendingRequests: vi.fn(() => Promise.resolve([])),
 }))
 vi.mock('../features/activities/activityService', () => ({

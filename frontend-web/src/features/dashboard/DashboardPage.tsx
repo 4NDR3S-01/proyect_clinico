@@ -1,5 +1,5 @@
 import { isAxiosError } from 'axios'
-import { ArrowRight, CalendarDays, CalendarPlus, ChevronRight, ClipboardList, ClipboardPlus, ReceiptText, UserPlus, Wallet, type LucideIcon } from 'lucide-react'
+import { ArrowRight, CalendarDays, CalendarPlus, ChevronRight, ClipboardList, ReceiptText, UserPlus, Wallet, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { appointmentLinkState } from '../agenda/appointmentLink'
@@ -179,7 +179,6 @@ export function DashboardPage() {
   const quickLinks = [
     ...(canViewPatients ? [{ to: '/pacientes', action: 'registrar-paciente', label: 'Registrar paciente', icon: UserPlus, tone: 'blue' }] : []),
     ...(canViewAgenda ? [{ to: '/agenda', action: 'programar-cita', label: 'Programar cita', icon: CalendarPlus, tone: 'cyan' }] : []),
-    ...(user?.role === 'doctora' && canViewActivities ? [{ to: '/actividades', action: 'registrar-actividad', label: 'Registrar actividad', icon: ClipboardPlus, tone: 'violet' }] : []),
     ...(canViewCash ? [{ to: '/caja', action: 'registrar-egreso', label: 'Registrar egreso', icon: ReceiptText, tone: 'green' }] : []),
   ] as const
 

@@ -8,13 +8,20 @@ import type { UserRole } from '../auth/authService'
 import { getPatients } from '../patients/patientService'
 import { ActivitiesPage } from './ActivitiesPage'
 import { activityInitials } from './activityDisplay'
-import { createActivity, getActivityPage, getActivityTotal, lookupPatientByCode } from './activityService'
+import { getActivityPage, getActivityTotal, lookupPatientByCode, updateActivity } from './activityService'
 import { activityPage } from '../../test/laravelPage'
 
 vi.mock('./activityService', () => ({ getActivityPage: vi.fn(), getActivityTotal: vi.fn(), lookupPatientByCode: vi.fn(), createActivity: vi.fn(), updateActivity: vi.fn(), deleteActivity: vi.fn() }))
 vi.mock('../patients/patientService', () => ({ getPatients: vi.fn() }))
 
 const record = { id: 'a1', paciente_id: 'p1', fecha: '2026-11-05', actividad: 'Profilaxis ficticia', precio: '25.00', agenda_id: 'cita-1', paciente: { codigo_paciente: '007', nombres: 'Elena Ficticia Andrade' } }
+// Actividad sin cita vinculada: su edición permite cambiar el paciente con el buscador.
+const unlinked = { ...record, id: 'a3', agenda_id: null }
+function openEditor() {
+  fireEvent.click(screen.getByRole('button', { name: 'Opciones de actividad para Elena Ficticia Andrade' }))
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Editar' }))
+  return screen.getByRole('dialog', { name: 'Editar actividad' })
+}
 const page = (patients: { id: string; codigo_paciente: string; nombres: string; cedula: string }[]) => ({ data: patients.map((patient) => ({ ...patient, telefono: null, direccion: null, fecha_nacimiento: null })), current_page: 1, last_page: 1, per_page: 20, total: patients.length }) as never
 function renderPage(role: UserRole = 'doctora') {
   render(<AuthContext.Provider value={{ status: 'authenticated', user: { id: 'u', name: 'Personal', username: 'personal', role, paciente_id: null, activo: true }, sessionError: null, login: async () => {}, logout: async () => {} }}><MemoryRouter><ActivitiesPage/></MemoryRouter></AuthContext.Provider>)
@@ -26,14 +33,14 @@ beforeEach(() => {
 })
 
 describe('Etapa 4.4 · selector de pacientes por nombre o cédula', () => {
-  it('busca con el listado autorizado, confirma el código real y registra con el mismo contrato', async () => {
+  it('busca con el listado autorizado, confirma el código real y guarda con el mismo contrato', async () => {
+    vi.mocked(getActivityPage).mockResolvedValue(activityPage([unlinked]))
     vi.mocked(getPatients).mockResolvedValue(page([{ id: 'p2', codigo_paciente: '012', nombres: 'Tomás Cierre Ficticio', cedula: '0999042042' }]))
     vi.mocked(lookupPatientByCode).mockResolvedValue({ codigo_paciente: '012', nombres: 'Tomás Cierre Ficticio' })
-    vi.mocked(createActivity).mockResolvedValue('Actividad registrada correctamente.')
+    vi.mocked(updateActivity).mockResolvedValue('Actividad actualizada correctamente.')
     renderPage()
     await screen.findByText('Profilaxis ficticia')
-    fireEvent.click(screen.getByRole('button', { name: 'Registrar actividad' }))
-    const dialog = screen.getByRole('dialog', { name: 'Registrar actividad' })
+    const dialog = openEditor()
     const picker = within(dialog).getByRole('combobox', { name: 'Buscar por nombre o cédula' })
     fireEvent.change(picker, { target: { value: 'Tomás' } })
     const option = await within(dialog).findByRole('option', { name: /Tomás Cierre Ficticio/ })
@@ -46,8 +53,8 @@ describe('Etapa 4.4 · selector de pacientes por nombre o cédula', () => {
     fireEvent.change(within(dialog).getByLabelText('Actividad'), { target: { value: 'Control ficticio' } })
     fireEvent.change(within(dialog).getByLabelText('Precio (USD)'), { target: { value: '15' } })
     fireEvent.change(within(dialog).getByLabelText('Fecha'), { target: { value: '2026-11-30' } })
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Registrar actividad' }))
-    await waitFor(() => expect(createActivity).toHaveBeenCalledWith({ codigo_paciente: '012', fecha: '2026-11-30', actividad: 'Control ficticio', precio: 15 }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }))
+    await waitFor(() => expect(updateActivity).toHaveBeenCalledWith('a3', { codigo_paciente: '012', fecha: '2026-11-30', actividad: 'Control ficticio', precio: 15 }))
   })
 
   it('no consulta con menos de dos caracteres y permite elegir con el teclado', async () => {
@@ -56,10 +63,10 @@ describe('Etapa 4.4 · selector de pacientes por nombre o cédula', () => {
       { id: 'p4', codigo_paciente: '022', nombres: 'Lorenzo Ensayo', cedula: '0910000022' },
     ]))
     vi.mocked(lookupPatientByCode).mockResolvedValue({ codigo_paciente: '022', nombres: 'Lorenzo Ensayo' })
+    vi.mocked(getActivityPage).mockResolvedValue(activityPage([unlinked]))
     renderPage()
     await screen.findByText('Profilaxis ficticia')
-    fireEvent.click(screen.getByRole('button', { name: 'Registrar actividad' }))
-    const dialog = screen.getByRole('dialog')
+    const dialog = openEditor()
     const picker = within(dialog).getByRole('combobox', { name: 'Buscar por nombre o cédula' })
     fireEvent.change(picker, { target: { value: 'L' } })
     await new Promise((done) => setTimeout(done, 320))
@@ -100,21 +107,16 @@ describe('Etapa 4.4 · listado', () => {
   })
 
   it('el aviso de éxito se puede cerrar', async () => {
-    vi.mocked(lookupPatientByCode).mockResolvedValue(record.paciente)
-    vi.mocked(createActivity).mockResolvedValue('Actividad registrada correctamente.')
+    vi.mocked(updateActivity).mockResolvedValue('Actividad actualizada correctamente.')
     renderPage()
     await screen.findByText('Profilaxis ficticia')
-    fireEvent.click(screen.getByRole('button', { name: 'Registrar actividad' }))
-    const dialog = screen.getByRole('dialog')
-    fireEvent.change(within(dialog).getByLabelText('Código de paciente'), { target: { value: '007' } })
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Buscar paciente' }))
-    await within(dialog).findByText('Paciente confirmado')
+    const dialog = openEditor()
     fireEvent.change(within(dialog).getByLabelText('Actividad'), { target: { value: 'Control' } })
     fireEvent.change(within(dialog).getByLabelText('Precio (USD)'), { target: { value: '10' } })
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Registrar actividad' }))
-    expect(await screen.findByText('Actividad registrada correctamente.')).toBeInTheDocument()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }))
+    expect(await screen.findByText('Actividad actualizada correctamente.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar aviso' }))
-    expect(screen.queryByText('Actividad registrada correctamente.')).not.toBeInTheDocument()
+    expect(screen.queryByText('Actividad actualizada correctamente.')).not.toBeInTheDocument()
   })
 })
 

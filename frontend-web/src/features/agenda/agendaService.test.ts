@@ -55,6 +55,14 @@ describe('agendaService', () => {
     expect(get).toHaveBeenCalledExactlyOnceWith('/pacientes', { params: { agenda: 1, buscar: 'Ana' } })
   })
 
+  it('sends the patient kind to search registered patients or reservations separately', async () => {
+    apiClient.defaults.baseURL = 'https://api.clinica.test/api'
+    const results = [{ id: null, codigo_paciente: null, cedula: null, nombre_reserva: 'Ana Reserva', registrado: false }]
+    const get = vi.spyOn(apiClient, 'get').mockResolvedValue({ data: { data: results } })
+    expect(await searchAgendaPatients({ tipo: 'reserva', buscar: 'Ana' })).toEqual({ data: results })
+    expect(get).toHaveBeenCalledExactlyOnceWith('/pacientes', { params: { agenda: 1, tipo: 'reserva', buscar: 'Ana' } })
+  })
+
   it('loads a month and undated pending requests separately', async () => {
     apiClient.defaults.baseURL = 'https://api.clinica.test/api'
     const get = vi.spyOn(apiClient, 'get').mockResolvedValueOnce({ data: { data: [entry] } }).mockResolvedValueOnce({ data: { data: [{ ...entry, tipo: 'cita_medica', estado: 'pendiente', fecha: null, hora_inicio: null, hora_fin: null }] } })

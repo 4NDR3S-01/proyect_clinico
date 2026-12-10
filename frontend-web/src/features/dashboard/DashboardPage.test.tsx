@@ -124,14 +124,13 @@ describe('DashboardPage', () => {
     expect(within(quick).queryByRole('link', { name: 'Registrar egreso' })).not.toBeInTheDocument()
   })
 
-  it('places four permitted quick actions before pending requests with working routes', () => {
+  it('places three permitted quick actions before pending requests with working routes', () => {
     renderDashboard('doctora')
     const quick = screen.getByRole('region', { name: 'Accesos rápidos' })
     const actions = within(quick).getAllByRole('link')
     expect(actions.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
       ['Registrar paciente', '/pacientes'],
       ['Programar cita', '/agenda'],
-      ['Registrar actividad', '/actividades'],
       ['Registrar egreso', '/caja'],
     ])
     expect(quick.compareDocumentPosition(screen.getByRole('region', { name: 'Solicitudes pendientes' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -140,7 +139,6 @@ describe('DashboardPage', () => {
   it.each([
     ['Registrar paciente', '/pacientes'],
     ['Programar cita', '/agenda'],
-    ['Registrar actividad', '/actividades'],
     ['Registrar egreso', '/caja'],
   ])('navigates from %s and requests its existing form', (label, path) => {
     renderDashboard('doctora')

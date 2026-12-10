@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { Notice } from '../../components/ui/Notice'
 import { useClinicalUnsavedChanges } from './odontogramUnsavedChanges'
-import { createPatientSchema, patientFormFields, type CreatePatientFormValues } from './createPatientSchema'
+import { patientFormFields, patientSchema, type CreatePatientFormValues } from './createPatientSchema'
 import { useServerFieldErrors, type ServerFieldErrors } from '../../utils/serverValidation'
 import { PatientFormFields } from './PatientFormFields'
 import type { Patient, UpdatePatientPayload } from './patientService'
@@ -14,7 +14,7 @@ export function PatientEditForm({ patient, error, fieldErrors, onSave, onCancel,
     nombres: patient.nombres, cedula: patient.cedula, telefono: patient.telefono ?? '',
     direccion: patient.direccion ?? '', fecha_nacimiento: patient.fecha_nacimiento?.slice(0, 10) ?? '',
   }))
-  const { register, handleSubmit, setError, getValues, formState: { errors, isSubmitting, isDirty } } = useForm<CreatePatientFormValues>({ resolver: zodResolver(createPatientSchema), defaultValues: initial })
+  const { register, handleSubmit, setError, getValues, formState: { errors, isSubmitting, isDirty } } = useForm<CreatePatientFormValues>({ resolver: zodResolver(patientSchema(initial)), defaultValues: initial })
   useServerFieldErrors(fieldErrors, patientFormFields, setError)
   useClinicalUnsavedChanges(isDirty)
   useEffect(() => { onDirtyChange?.(isDirty) }, [isDirty, onDirtyChange])
