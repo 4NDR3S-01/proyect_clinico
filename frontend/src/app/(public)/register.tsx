@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { apiErrorMessage } from "@/api/errors";
+import { useRef, useState } from "react";
 import { router } from "expo-router";
 import {
   AppHeader,
@@ -28,24 +29,29 @@ export default function Register() {
   const { signUp } = useAuth();
   const [form, setForm] = useState(empty);
   const [error, setError] = useState("");
+  const submitLock = useRef(false);
   const [busy, setBusy] = useState(false);
   const field = (key: keyof RegisterPatientInput) => (value: string) =>
     setForm((old) => ({ ...old, [key]: value }));
   const submit = async () => {
+    if (submitLock.current) return;
     const validationError = validateRegistration(form);
     if (validationError) return setError(validationError);
+    submitLock.current = true;
     setBusy(true);
     setError("");
     try {
-      const email = await signUp({ ...form, email: form.email.trim().toLowerCase() });
-      router.replace({ pathname: '/(public)/verify-email', params: { email } });
+      const { email, codeSent } = await signUp({ ...form, email: form.email.trim().toLowerCase() });
+      router.replace({
+        pathname: '/(public)/verify-email',
+        params: codeSent === false ? { email, deliveryFailed: '1' } : { email },
+      });
     } catch (reason) {
       setError(
-        reason instanceof Error
-          ? reason.message
-          : "No se pudo completar el registro.",
+        apiErrorMessage(reason, "No se pudo completar el registro."),
       );
     } finally {
+      submitLock.current = false;
       setBusy(false);
     }
   };

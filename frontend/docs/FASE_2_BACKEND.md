@@ -1,0 +1,15 @@
+# Aceptación y hallazgos de Laravel
+
+La revisión corresponde a `origin/backend` en `7afd3241d6cfe95d84847fdcc47607a79d47e2af`. El fetch de la fase 2 confirmó el mismo contrato. La copia de ensayo usa PostgreSQL y FTP con datos sintéticos. El resultado de referencia de PHPUnit es de 185 pruebas, con 17 errores, 11 fallos y 4 omitidas.
+
+La repetición con GD, clave de aplicación y una base auxiliar nueva para concurrencia dio 12 errores, 12 fallos y 4 omitidas. La reducción en errores confirma que la configuración de PHP explica parte del resultado original. Las comprobaciones de endpoints del cliente se ejecutaron por separado contra la copia PostgreSQL completamente migrada.
+
+| Clasificación | Evidencia | Acción para el responsable |
+| --- | --- | --- |
+| Configuración de pruebas | La ejecución sin `APP_KEY` agregó un error de arranque en `ExampleTest`. Los errores de creación de imágenes de prueba informaban la ausencia de PHP GD. Las pruebas PostgreSQL requieren conexión aislada y extensiones PHP `pdo_pgsql` y `pgsql`. | Generar una clave exclusiva del trabajo de CI, habilitar GD y configurar las conexiones de prueba que declara cada suite. Mantener credenciales de prueba en variables del entorno. |
+| Migraciones y fixtures | Varios casos de `AuditoriaTransaccionesTest` y `ConsultaCajaTest` consultan `cierres_caja` o `egresos` ausentes en sus esquemas parciales. `CitasPacienteTest`, `AgendaConcurrenciaTest` y `NotificacionesPacienteTest` alcanzan observadores que escriben en `notificaciones_clinica`. | Preparar los esquemas de integración con las migraciones de Laravel. Ejecutar restricciones, esquemas y concurrencia en PostgreSQL. Comprobar el registro de eventos después del commit con la cola configurada para pruebas. |
+| Pruebas desactualizadas | Casos de `AgendaHorariosTest` esperan un 409 por solapamiento, mientras que una fecha que viola el horario actual recibe 422 antes de la comprobación de disponibilidad. Las dos variantes de carrera deben comprobar que llegan a su barrera con una fecha válida. | Congelar la hora del consultorio, usar una franja hábil del mes y probar por separado horario inválido, conflicto y carrera. |
+| Regla de negocio | `AgendaService::faltanMenosDe24Horas` permite cancelar exactamente a 24 h. `AgendaController::cancelarMiCita` dice «más de 24 horas». | Unificar el mensaje con la comparación efectiva y cubrir 23 h 59 min, 24 h y 24 h 1 min. |
+| Impacto móvil | `NotificacionController::misNotificaciones` devuelve 50 elementos y cuenta todos los no leídos. Los avisos anteriores pueden contribuir al contador sin aparecer en la bandeja. | Ofrecer paginación estable por fecha e identificador y filtro de avisos sin leer. Mantener el total independiente de la página. |
+
+En PostgreSQL y FTP aislados se pudo iniciar sesión y acceder a agenda, catálogo, historial, documentos, perfil y avisos. La aceptación autenticada del despliegue HTTPS requiere una cuenta sintética autorizada y verificación del servicio de correo. Las pruebas de escritura de la fase 2 se limitan a la copia aislada.

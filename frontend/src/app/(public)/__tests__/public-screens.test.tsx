@@ -18,6 +18,6 @@ describe('public screen usability', () => {
   test('login groups both secondary actions as accessible links', () => {
     renderScreen(<Login />);
     expect(screen.getByRole('link', { name: 'Crear cuenta de paciente' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Olvidé mi contraseña' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Recuperar acceso' })).toBeTruthy();
   });
 });

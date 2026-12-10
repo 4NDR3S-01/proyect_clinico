@@ -2,15 +2,17 @@
   "expo": {
     "name": "Portal del Paciente",
     "slug": "frontend",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "clinica-paciente",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "ec.proyectclinico.paciente",
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -28,27 +30,25 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#102A43",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 200,
-          "dark": {
-            "backgroundColor": "#102A43",
-            "image": "./assets/images/splash-icon.png"
-          }
+          "backgroundColor": "#0F2C2C",
+          "image": "./assets/images/monograma-1024.png",
+          "imageWidth": 192
         }
       ],
       "expo-secure-store",
       [
         "expo-image-picker",
         {
-          "photosPermission": "Permite que Portal del Paciente seleccione tu foto de perfil.",
-          "cameraPermission": false,
+          "photosPermission": "Permite seleccionar fotos y radiografias para tu expediente.",
+          "cameraPermission": "Permite fotografiar documentos para tu expediente.",
           "microphonePermission": false
         }
       ],
       "expo-notifications",
-      "@react-native-community/datetimepicker"
-
+      "@react-native-community/datetimepicker",
+      "expo-sharing",
+      "expo-status-bar",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,

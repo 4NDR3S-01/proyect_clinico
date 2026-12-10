@@ -1,6 +1,6 @@
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import { useCallback, useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Icon } from "@/components/ui/icon";
+import { useCallback, useRef, useState } from "react";
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import {
   AppHeader,
   Button,
@@ -18,24 +18,39 @@ import {
   cancelAppointment,
   getAppointments,
   requestAppointment,
-  rescheduleAppointment,
   type Appointment,
 } from "@/features/patient/appointments";
+import { confirmAction } from "@/components/ui/confirm-action";
+import { useAppointmentRefresh } from "@/hooks/use-appointment-refresh";
 import { useRemote } from "@/hooks/use-remote";
+import { useReducedMotionPreference } from "@/hooks/use-reduced-motion";
 import { formatScheduledAppointment } from "@/features/patient/appointment-display";
 
 const appointmentTypeLabel = (type: string) =>
   type === "cita_medica" ? "Cita médica" : type.replaceAll("_", " ");
 
 export default function Appointments() {
+  const reducedMotion = useReducedMotionPreference();
   const loader = useCallback(() => getAppointments(), []);
   const { data, loading, error, reload } = useRemote(loader);
+  useAppointmentRefresh(reload);
+  const lock = useRef(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [submitError, setSubmitError] = useState("");
   const [refreshWarning, setRefreshWarning] = useState("");
   const [requestConfirmed, setRequestConfirmed] = useState(false);
-  const [selectedSchedule, setSelectedSchedule] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selected = data?.find(item => item.id === selectedId);
+  const [blockedIds, setBlockedIds] = useState<string[]>([]);
+  const [acceptedData, setAcceptedData] = useState(data);
+  // Reconcile local write guards when a new authoritative list is rendered.
+  if (data !== acceptedData && data !== null && !loading && !error) {
+    setAcceptedData(data);
+    setRequestConfirmed(false);
+    setBlockedIds([]);
+    setRefreshWarning('');
+  }
   const hasPendingRequest =
     data?.some((item) => item.status.toLowerCase() === "pendiente") ?? false;
   const pendingOrConfirmed = hasPendingRequest || requestConfirmed;
@@ -48,6 +63,7 @@ export default function Appointments() {
     setRefreshWarning("");
     const result = await reload();
     if (result.ok) {
+      setBlockedIds([]);
       setRequestConfirmed(
         result.data.some((item) => item.status.toLowerCase() === "pendiente"),
       );
@@ -55,6 +71,8 @@ export default function Appointments() {
   };
 
   const request = async () => {
+    if (lock.current || requestDisabled) return;
+    lock.current = true;
     setBusy(true);
     setMessage("");
     setSubmitError("");
@@ -85,9 +103,47 @@ export default function Appointments() {
           : "No se pudo solicitar la cita.",
       );
     } finally {
+      lock.current = false;
       setBusy(false);
     }
   };
+  const cancel = async (item: Appointment) => {
+    if (lock.current || blockedIds.includes(item.id) || error || loading) return;
+    if (!canChangeAppointment(item)) {
+      setSubmitError("Ya no puedes cancelar esta cita desde la app. Comunícate con el consultorio.");
+      return;
+    }
+    lock.current = true;
+    setBusy(true);
+    setMessage(""); setSubmitError(""); setRefreshWarning("");
+    try {
+      const confirmation = await cancelAppointment(item.id);
+      setMessage(confirmation);
+      setBlockedIds(ids => [...ids, item.id]);
+      setSelectedId(null);
+      const result = await reload();
+      if (result.ok) {
+        setBlockedIds([]);
+        setRequestConfirmed(result.data.some(c => c.status === "pendiente"));
+      } else setRefreshWarning("El cambio fue realizado, pero no se pudo actualizar el listado. Reintenta solo la consulta.");
+    } catch (failure) {
+      setSubmitError(failure instanceof ApiError ? Object.values(failure.fieldErrors).flat().join("\n") || failure.message : failure instanceof Error ? failure.message : "No se pudo modificar la cita.");
+      if (failure instanceof ApiError && failure.status === 409) {
+        setBlockedIds(ids => [...ids, item.id]);
+        setRefreshWarning("Actualiza las citas antes de intentar otra operación.");
+      }
+    } finally { lock.current = false; setBusy(false); }
+  };
+  const confirmCancel = (item: Appointment) => {
+    if (lock.current) return;
+    const question = item.date
+      ? `¿Deseas cancelar tu cita del ${item.date.slice(0, 10)}?`
+      : "¿Deseas cancelar esta solicitud pendiente?";
+    confirmAction("Cancelar cita", question, "Cancelar cita", () => void cancel(item), true);
+  };
+  const actionsFor = (item: Appointment) => !blockedIds.includes(item.id) && !error && canChangeAppointment(item) ? (
+    <Button title="Cancelar cita" variant="danger" disabled={busy || loading} onPress={() => confirmCancel(item)} />
+  ) : null;
   return (
     <Screen variant="tab" onRefresh={() => void refresh()} refreshing={loading && data !== null}>
       <AppHeader
@@ -102,7 +158,7 @@ export default function Appointments() {
         title={pendingOrConfirmed ? "Solicitud pendiente" : "Solicitar una cita"}
         icon="calendar-plus"
         loading={busy}
-        disabled={requestDisabled}
+        disabled={requestDisabled || Boolean(refreshWarning)}
         onPress={() => void request()}
       />
       {initialLoading ? (
@@ -113,17 +169,15 @@ export default function Appointments() {
             const schedule = item.status.toLowerCase() === "programada"
               ? formatScheduledAppointment(item.date, item.startTime)
               : null;
-            return <Pressable
-              key={item.id}
-              accessibilityRole={schedule ? "button" : undefined}
-              accessibilityLabel={schedule ? `Ver cita programada, ${schedule}` : undefined}
-              disabled={!schedule}
-              onPress={() => setSelectedSchedule(schedule)}
+            return <View key={item.id}><Pressable
+              accessibilityRole="button"
+              accessibilityLabel={schedule ? `Ver cita programada, ${schedule}` : `Ver detalles, ${item.status}`}
+              onPress={() => { setSubmitError(""); setSelectedId(item.id); }}
             >
               <Card>
               <View style={styles.top}>
                 <View style={styles.calendar}>
-                  <MaterialCommunityIcons
+                  <Icon
                     name="calendar-blank-outline"
                     size={24}
                     color={palette.primary}
@@ -135,7 +189,7 @@ export default function Appointments() {
                       ? "Cita programada"
                       : item.date
                       ? `Cita del ${item.date}`
-                      : "Solicitud pendiente de programación"}
+                      : item.status === 'pendiente' ? "Solicitud pendiente de programación" : `Cita ${item.status}`}
                   </Text>
                   <Text style={styles.type}>
                     {appointmentTypeLabel(item.type)}
@@ -143,8 +197,9 @@ export default function Appointments() {
                 </View>
                 <StatusBadge status={item.status} />
               </View>
+              {item.date && item.status === "programada" && !canChangeAppointment(item) ? <Text style={styles.type}>{`Cita del ${item.date.slice(0, 10)}`}</Text> : null}
               <View style={styles.meta}>
-                <MaterialCommunityIcons
+                <Icon
                   name="clock-outline"
                   size={18}
                   color={palette.textMuted}
@@ -154,14 +209,16 @@ export default function Appointments() {
                     ? "Toca para ver día y hora"
                     : item.startTime
                     ? `${item.startTime}${item.endTime ? ` – ${item.endTime}` : ""}`
-                    : "Aún sin horario asignado"}
+                    : item.status === 'pendiente' ? "Aún sin horario asignado" : "Sin horario registrado"}
                 </Text>
               </View>
               {item.description ? (
                 <Text style={styles.description}>{item.description}</Text>
               ) : null}
               </Card>
-            </Pressable>;
+            </Pressable>
+            {selected ? null : actionsFor(item)}
+            </View>;
           })}
         </View>
       ) : (
@@ -171,7 +228,7 @@ export default function Appointments() {
           detail="Puedes enviar una solicitud desde esta pantalla."
         />
       )}
-      {!initialLoading && error ? (
+      {!initialLoading && (error || refreshWarning) ? (
         <Button
           title="Reintentar"
           icon="refresh"
@@ -179,29 +236,31 @@ export default function Appointments() {
           onPress={() => void refresh()}
         />
       ) : null}
-      {selectedSchedule ? (
-        <Modal
-          transparent
-          animationType="fade"
-          visible
-          onRequestClose={() => setSelectedSchedule(null)}
-        >
+      {selected ? (
+        <Modal transparent animationType={reducedMotion ? "none" : "fade"} visible onRequestClose={() => { if (!busy) setSelectedId(null); }}>
           <View style={styles.modalBackdrop}>
-            <Pressable style={styles.modalDismiss} onPress={() => setSelectedSchedule(null)} />
-            <View style={styles.modalCard}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Cerrar"
-                onPress={() => setSelectedSchedule(null)}
-                style={styles.modalClose}
-              >
-                <MaterialCommunityIcons name="close" size={22} color={palette.textMuted} />
-              </Pressable>
-              <View style={styles.modalIcon}>
-                <MaterialCommunityIcons name="calendar-check-outline" size={28} color={palette.primary} />
-              </View>
-              <Text style={styles.modalTitle}>Cita agendada</Text>
-              <Text style={styles.modalSchedule}>{selectedSchedule}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Cerrar detalles" style={styles.modalDismiss} disabled={busy} onPress={() => setSelectedId(null)} />
+            <View accessibilityViewIsModal style={styles.modalCard}>
+              <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.modalContent}>
+                <View style={styles.modalIcon}><Icon name="calendar-check-outline" size={28} color={palette.primary} /></View>
+                <Text style={styles.modalTitle}>{selected.status === "programada" ? "Cita agendada" : "Detalles de tu cita"}</Text>
+                <StatusBadge status={selected.status} />
+                <Text style={styles.modalSchedule}>{formatScheduledAppointment(selected.date?.slice(0, 10) ?? null, selected.startTime) ?? "Sin fecha y horario confirmados"}</Text>
+                {selected.endTime ? <Text style={styles.modalSchedule}>Hora de fin: {selected.endTime.slice(0, 5)}</Text> : null}
+                <Text style={styles.type}>Hora del consultorio · America/Guayaquil</Text>
+                <Text style={styles.description}>{selected.description || "Sin descripción registrada."}</Text>
+                {selected.status === "programada" ? (
+                  <Text style={styles.description}>
+                    Para cambiar la fecha o la hora, comunícate con el consultorio.
+                  </Text>
+                ) : null}
+                {selected.status === "programada" && !canChangeAppointment(selected) ? (
+                  <Notice tone="info">Puedes cancelar desde la app con al menos 24 horas de anticipación.</Notice>
+                ) : null}
+                {submitError ? <Notice tone="error">{submitError}</Notice> : null}
+                {actionsFor(selected)}
+                <Button title="Cerrar" variant="ghost" disabled={busy} onPress={() => setSelectedId(null)} />
+              </ScrollView>
             </View>
           </View>
         </Modal>
@@ -212,8 +271,8 @@ export default function Appointments() {
 const styles = StyleSheet.create({
   modalBackdrop: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: palette.scrim, padding: space.lg },
   modalDismiss: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
-  modalCard: { width: "100%", maxWidth: 340, alignItems: "center", paddingHorizontal: space.lg, paddingTop: space.xl, paddingBottom: space.xl, borderRadius: 22, backgroundColor: palette.surface },
-  modalClose: { position: "absolute", top: space.sm, right: space.sm, width: 36, height: 36, alignItems: "center", justifyContent: "center", zIndex: 1 },
+  modalCard: { width: "100%", maxWidth: 520, maxHeight: "85%", borderRadius: 22, backgroundColor: palette.surface },
+  modalContent: { padding: space.lg, gap: space.md },
   modalIcon: { width: 58, height: 58, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: palette.primarySoft, marginBottom: space.md },
   modalTitle: { color: palette.navy, ...typography.section, textAlign: "center", marginBottom: space.xs },
   modalSchedule: { color: palette.textMuted, ...typography.body, textAlign: "center" },
@@ -237,5 +296,4 @@ const styles = StyleSheet.create({
   meta: { flexDirection: "row", alignItems: "center", gap: space.xs },
   metaText: { color: palette.textMuted, ...typography.body },
   description: { color: palette.textMuted, ...typography.body },
-  actions: { gap: space.sm },
 });

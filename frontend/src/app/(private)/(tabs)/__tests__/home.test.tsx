@@ -3,6 +3,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import Home from '../index';
 import { useRemote } from '@/hooks/use-remote';
+import { getPatientNotifications } from '@/features/patient/notifications';
 
 jest.mock('@/hooks/use-remote', () => ({ useRemote: jest.fn() }));
 jest.mock('@/features/auth/auth-context', () => ({ useAuth: () => ({ user: { name: 'Paciente de prueba' } }) }));
@@ -47,4 +48,16 @@ test('shows empty and pending states without inventing a schedule', () => {
   expect(screen.getByText('Tu solicitud está pendiente')).toBeTruthy();
   expect(screen.getByText('No tienes citas próximas para recordar.')).toBeTruthy();
   expect(screen.queryByText('Ver detalles de la cita')).toBeNull();
+});
+
+test('announces the unread total and opens the notification inbox', () => {
+  (useRemote as jest.Mock).mockImplementation(loader => ({
+    data: loader === getPatientNotifications ? { items: [], unread: 2 } : [],
+    loading: false,
+    error: '',
+    reload: jest.fn(),
+  }));
+  renderHome();
+  fireEvent.press(screen.getByRole('button', { name: 'Ver notificaciones, 2 avisos sin leer' }));
+  expect(router.push).toHaveBeenCalledWith('/(private)/notifications');
 });

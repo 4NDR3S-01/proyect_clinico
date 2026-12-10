@@ -21,10 +21,15 @@ export const login = async (username: string, password: string): Promise<AuthSes
     }),
   );
 
-export const registerPatient = async (input: RegisterPatientInput): Promise<string> => {
+export type RegistrationResult = { email: string; codeSent: boolean | null };
+
+export const registerPatient = async (input: RegisterPatientInput): Promise<RegistrationResult> => {
   const response = asRecord(await apiRequest('/auth/register-paciente', { method: 'POST', body: input }), 'La respuesta de registro');
   if (response.requires_verification !== true) throw new Error('El servidor no confirmó la verificación pendiente.');
-  return asString(response, 'email');
+  return {
+    email: asString(response, 'email'),
+    codeSent: typeof response.codigo_enviado === 'boolean' ? response.codigo_enviado : null,
+  };
 };
 
 export const verifyEmail = async (email: string, code: string): Promise<AuthSession> =>
@@ -38,6 +43,12 @@ export const requestPasswordReset = async (email: string): Promise<string> =>
 
 export const resetPassword = async (input: ResetPasswordInput): Promise<string> =>
   parseMessage(await apiRequest('/auth/reset-password', { method: 'POST', body: input }));
+
+export const changePassword = async (current: string, password: string, confirmation: string): Promise<string> =>
+  parseMessage(await apiRequest('/perfil/password', {
+    method: 'PUT',
+    body: { password_actual: current, password, password_confirmation: confirmation },
+  }));
 
 export const getCurrentUser = async (): Promise<PatientUser> =>
   parsePatientUser(await apiRequest('/user'));

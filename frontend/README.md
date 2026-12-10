@@ -1,77 +1,48 @@
-# App móvil del paciente (Expo)
+# Portal móvil del paciente
 
-El paciente la usa para:
-- iniciar sesión y registrarse;
-- consultar, solicitar, cancelar y reprogramar sus citas;
-- ver su historia clínica y sus recetas;
-- ver y subir radiografías;
-- consultar los servicios del consultorio.
+Aplicación React Native / Expo 58 para pacientes de la clínica. Incluye verificación de correo, recuperación y cambio de contraseña, citas, notificaciones, catálogo, historial y archivos clínicos.
 
-Usa la misma API y la misma base de datos que la web, **siempre a través del balanceador**.
+## Desarrollo
 
-## Conectarla al sistema
+1. Desde `frontend/`, ejecutar `npm ci --legacy-peer-deps`. El flag conserva Testing Library 13 frente al peer opcional de Expo Router; ver la documentación de integración. Repetirlo después de cada `git pull` que cambie `package.json`.
+2. Copiar `.env.example` a `.env.local` y dejar activa la URL que corresponda: el servidor publicado, el balanceador del equipo (Tailscale o aula) o un backend en la propia PC. Siempre termina en `/api`.
+3. Ejecutar `npx expo start` y abrir la app en **Expo Go**: escanear el QR, o presionar `a` con el celular conectado por cable. Para Web: `npm run web`.
 
-1. Instala la app **Tailscale** en el celular e inicia sesión en la misma red del equipo.
-2. En `frontend/.env`: `EXPO_PUBLIC_API_URL=http://100.102.99.114/api` (en el aula: `http://192.168.1.10/api`).
-3. `npm ci` y `npx expo start`, y abre el proyecto con Expo Go. Si el celular no está en la misma red Wi-Fi que el computador, usa `npx expo start --tunnel`.
+En dispositivos físicos, `localhost` apunta al teléfono, no a la PC. Si se usa la red del equipo, el teléfono debe tener **Tailscale** conectado. HTTP se permite solo en desarrollo; las exportaciones de producción requieren HTTPS.
 
-Pruebas: `npm test` · Tipos: `npx tsc --noEmit` · Lint: `npx expo lint`
+### Si el celular no se conecta
 
----
+| Síntoma | Causa y solución |
+|---|---|
+| Expo Go: `Failed to download remote update` | El celular no llega a Metro (puerto 8081). El firewall de Windows lo bloquea o el celular está en otra red. Usar el cable (abajo), `npx expo start --tunnel`, o permitir el puerto en una PowerShell de administrador: `New-NetFirewallRule -DisplayName "Expo Metro 8081" -Direction Inbound -Protocol TCP -LocalPort 8081 -Profile Private -Action Allow` |
+| La app abre pero dice "No fue posible conectar con el servidor" | No llega a la API. Revisar `EXPO_PUBLIC_API_URL`, que Tailscale esté conectado en el celular y que `http://…/api/health` responda en el navegador del celular. Reiniciar con `npx expo start -c` después de cambiar `.env.local` |
+| Registro: "servicio de correo no disponible" | El backend no tiene `BREVO_API_KEY`. La cuenta sí se crea; quien administra el backend debe configurar Brevo o verificar la cuenta |
 
-# Welcome to your Expo app 👋
+**Por cable USB** (sin depender de la red ni del firewall): activar la *Depuración USB* en el celular, conectarlo y ejecutar:
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
-
-## Get started
-
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```powershell
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+& $adb reverse tcp:8081 tcp:8081   # Metro
+& $adb reverse tcp:8000 tcp:8000   # solo si el backend corre en esta PC
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+El túnel se pierde al desconectar el cable o al reiniciar `adb`; en ese caso se vuelve a ejecutar.
 
-### Other setup steps
+## Verificación
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```text
+npm run lint
+npm test
+npx tsc --noEmit
+npx expo-doctor
+npx expo export --platform all --max-workers 2
+git diff --check
+```
 
-## Learn more
+Las exportaciones Android/iOS no reemplazan probar cámara, archivos, notificaciones y permisos en dispositivos. Web conserva el token solo en memoria y requiere login tras recargar. No hay modo sin conexión ni datos clínicos de demostración.
 
-To learn more about developing your project with Expo, look at the following resources:
+## APK Android
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Con JDK y el SDK de Android instalados, generar el proyecto nativo con `npx expo prebuild --platform android --no-install`. Desde `android/`, ejecutar `gradlew.bat :app:assembleRelease` en Windows o `./gradlew :app:assembleRelease` en Linux/macOS. Para producción, configurar la firma de distribución. El APK queda en `android/app/build/outputs/apk/release/`. Si Windows alcanza el límite de longitud de CMake/Ninja, usar una copia de ruta corta y configurar `externalNativeBuild.cmake.buildStagingDirectory` en el Gradle generado.
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+[Compilación y verificación Android](docs/BUILD_ANDROID.md) · [Matriz de contratos, reglas y límites](docs/mobile-integration.md) · [Estado y pruebas de la intervención](docs/ESTADO_DEL_TRABAJO.md)
