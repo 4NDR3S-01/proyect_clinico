@@ -7,7 +7,7 @@ import { getPatientAccounts } from './patientAccountsService'
 vi.mock('./assistantService', () => ({ getAssistants: vi.fn(), createAssistant: vi.fn(), activateAssistant: vi.fn(), deactivateAssistant: vi.fn(), changeAssistantPassword: vi.fn(), deleteAssistant: vi.fn() }))
 vi.mock('./patientAccountsService', () => ({ getPatientAccounts: vi.fn() }))
 
-const assistant = { id: 'assistant-id', name: 'Nombre recibido', email: 'recibido@backend.test', username: 'recibido', role: 'asistente' as const, activo: true }
+const assistant = { id: 'assistant-id', name: 'Nombre Recibido', email: 'recibido@backend.test', username: 'recibido', role: 'asistente' as const, activo: true }
 const other = { ...assistant, id: 'other-id', name: 'Otro asistente', username: 'otro', email: null }
 const httpError = (status: number, message: string) => ({ isAxiosError: true, response: { status, data: { message } } })
 
@@ -222,7 +222,7 @@ describe('UsersPage', () => {
     fillPassword(form)
     fireEvent.submit(form)
     await waitFor(() => expect(changeAssistantPassword).toHaveBeenCalledExactlyOnceWith(assistant.id, { password: 'clave-confirmada', password_confirmation: 'clave-confirmada' }))
-    expect(await screen.findByText(/Contraseña de Nombre recibido actualizada/)).toBeInTheDocument()
+    expect(await screen.findByText(/Contraseña de Nombre Recibido actualizada/)).toBeInTheDocument()
   })
 
   it('shows 422 for password change without replacing backend data', async () => {

@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { getAgendaMonth, getPendingRequests, programRequest, updateAgendaEntry } from '../agenda/agendaService'
+import { getPendingRequests, programRequest, updateAgendaEntry } from '../agenda/agendaService'
+import { mockListing } from '../../test/medicalListing'
 import { AuthContext } from '../auth/authContext'
 import type { UserRole } from '../auth/authService'
 import { MedicalAppointmentsPage } from './MedicalAppointmentsPage'
@@ -9,12 +10,12 @@ import { MedicalAppointmentsPage } from './MedicalAppointmentsPage'
 // Etapa 7.1 · backend 3a383c2: la asistente gestiona citas (consultar, programar, editar y cancelar), sin acciones
 // clínicas ni eliminación. El servidor sí devuelve diagnóstico y tratamiento en el listado (debilidad documentada en
 // INTEGRACION_BACKEND.md); la interfaz no los muestra a la asistente.
-vi.mock('../agenda/agendaService', () => ({ getAgendaMonth: vi.fn(), getPendingRequests: vi.fn(), createMedicalAppointment: vi.fn(), createPersonalEntry: vi.fn(), programRequest: vi.fn(), updateAgendaEntry: vi.fn(), cancelAppointment: vi.fn(), completeAppointment: vi.fn(), deleteAgendaEntry: vi.fn(), registerClinicalData: vi.fn() }))
+vi.mock('../agenda/agendaService', () => ({ getAgendaMonth: vi.fn(), getMedicalAppointments: vi.fn(), getPendingRequests: vi.fn(), createMedicalAppointment: vi.fn(), createPersonalEntry: vi.fn(), programRequest: vi.fn(), updateAgendaEntry: vi.fn(), cancelAppointment: vi.fn(), completeAppointment: vi.fn(), deleteAgendaEntry: vi.fn(), registerClinicalData: vi.fn() }))
 
 const medical = { id: 'medical-1', paciente_id: 'patient-1', fecha: '2026-10-05', hora_inicio: '10:00', hora_fin: '11:00', tipo: 'cita_medica' as const, descripcion: 'Control recibido', estado: 'programada' as const, diagnostico: 'Diagnóstico confidencial', tratamiento: 'Tratamiento confidencial', observacion: 'Observación confidencial', paciente: { codigo_paciente: '001', nombres: 'Paciente recibido' } }
 const pending = { ...medical, id: 'request-1', fecha: null, hora_inicio: null, hora_fin: null, descripcion: null, estado: 'pendiente' as const, diagnostico: null, tratamiento: null, observacion: null }
 
-beforeEach(() => { vi.resetAllMocks(); vi.mocked(getAgendaMonth).mockResolvedValue([medical]); vi.mocked(getPendingRequests).mockResolvedValue([pending]) })
+beforeEach(() => { vi.resetAllMocks(); mockListing([medical]); vi.mocked(getPendingRequests).mockResolvedValue([pending]) })
 afterEach(() => vi.useRealTimers())
 
 function renderPage(role: UserRole, state?: unknown) {

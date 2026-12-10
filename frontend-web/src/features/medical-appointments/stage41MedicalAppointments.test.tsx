@@ -2,19 +2,20 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MedicalAppointmentsPage } from './MedicalAppointmentsPage'
 import { cancelAppointment, getAgendaMonth, getPendingRequests, updateAgendaEntry } from '../agenda/agendaService'
+import { mockListing } from '../../test/medicalListing'
 import { MemoryRouter } from 'react-router-dom'
 import { AuthContext } from '../auth/authContext'
 // Etapa 7.1 · la página lee el estado de navegación («Abrir solicitud» desde una notificación): requiere un Router.
 
 // Etapa 4.1: regresión de la modernización visual de Citas médicas (misma lógica clínica y mismas llamadas).
-vi.mock('../agenda/agendaService', () => ({ getAgendaMonth: vi.fn(), getPendingRequests: vi.fn(), createMedicalAppointment: vi.fn(), createPersonalEntry: vi.fn(), programRequest: vi.fn(), updateAgendaEntry: vi.fn(), cancelAppointment: vi.fn(), completeAppointment: vi.fn(), deleteAgendaEntry: vi.fn(), registerClinicalData: vi.fn() }))
+vi.mock('../agenda/agendaService', () => ({ getAgendaMonth: vi.fn(), getMedicalAppointments: vi.fn(), getPendingRequests: vi.fn(), createMedicalAppointment: vi.fn(), createPersonalEntry: vi.fn(), programRequest: vi.fn(), updateAgendaEntry: vi.fn(), cancelAppointment: vi.fn(), completeAppointment: vi.fn(), deleteAgendaEntry: vi.fn(), registerClinicalData: vi.fn() }))
 const personal = { id: 'personal-1', paciente_id: null, fecha: '2026-10-05', hora_inicio: '08:00', hora_fin: '09:00', tipo: 'personal' as const, descripcion: 'Reunión personal', estado: null, diagnostico: null, tratamiento: null, observacion: null, paciente: null }
 const medical = { ...personal, id: 'medical-1', paciente_id: 'patient-1', tipo: 'cita_medica' as const, descripcion: 'Control recibido', estado: 'programada' as const, paciente: { codigo_paciente: '001', nombres: 'Paciente recibido' }, hora_inicio: '10:00', hora_fin: '11:00' }
 const done = { ...medical, id: 'medical-2', fecha: '2026-10-07', estado: 'completada' as const, descripcion: 'Limpieza', diagnostico: 'Dx', tratamiento: 'Tx', paciente: { codigo_paciente: '002', nombres: 'María López' } }
 const pending = { ...medical, id: 'request-1', fecha: null, hora_inicio: null, hora_fin: null, descripcion: null, estado: 'pendiente' as const }
 
 afterEach(() => { vi.useRealTimers() })
-beforeEach(() => { vi.resetAllMocks(); vi.mocked(getAgendaMonth).mockResolvedValue([personal, medical, done]); vi.mocked(getPendingRequests).mockResolvedValue([pending]) })
+beforeEach(() => { vi.resetAllMocks(); mockListing([personal, medical, done]); vi.mocked(getPendingRequests).mockResolvedValue([pending]) })
 
 async function renderOctober() {
   render(<AuthContext.Provider value={{ status: 'authenticated', user: { id: 'staff-1', name: 'Doctora', username: 'doctora', role: 'doctora', paciente_id: null, activo: true }, sessionError: null, login: async () => {}, logout: async () => {} }}><MemoryRouter><MedicalAppointmentsPage/></MemoryRouter></AuthContext.Provider>)
@@ -23,19 +24,23 @@ async function renderOctober() {
 }
 
 describe('Etapa 4.1 · Citas médicas', () => {
-  it('filters locally from the state shortcuts and keeps the select in sync', async () => {
+  it('switches between «Por atender», «Completadas» and «Canceladas» from the shortcuts', async () => {
     await renderOctober()
     const shortcuts = screen.getByRole('group', { name: 'Filtrar por estado' })
-    expect(within(shortcuts).getByRole('button', { name: 'Todas 2' })).toHaveAttribute('aria-pressed', 'true')
-    const calls = vi.mocked(getAgendaMonth).mock.calls.length
+    expect(within(shortcuts).queryByRole('button', { name: /Todas|Programadas/ })).not.toBeInTheDocument()
+    expect(within(shortcuts).getByRole('button', { name: 'Por atender 1' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('heading', { name: 'Citas por atender' })).toBeInTheDocument()
+    expect(screen.queryByText('María López')).not.toBeInTheDocument()
     fireEvent.click(within(shortcuts).getByRole('button', { name: 'Completadas 1' }))
-    expect(screen.getByText('Citas encontradas: 1')).toBeInTheDocument()
-    expect(screen.getByLabelText('Estado')).toHaveValue('completada')
+    expect(await screen.findByText('María López')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Citas completadas' })).toBeInTheDocument()
     expect(within(shortcuts).getByRole('button', { name: 'Completadas 1' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByText('Paciente recibido')).not.toBeInTheDocument()
+    // Pulsar de nuevo la vista activa no la quita: siempre hay una vista seleccionada.
     fireEvent.click(within(shortcuts).getByRole('button', { name: 'Completadas 1' }))
-    expect(screen.getByLabelText('Estado')).toHaveValue('todos')
-    expect(screen.getByText('Citas encontradas: 2')).toBeInTheDocument()
-    expect(getAgendaMonth).toHaveBeenCalledTimes(calls)
+    expect(within(shortcuts).getByRole('button', { name: 'Completadas 1' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(within(shortcuts).getByRole('button', { name: 'Por atender 1' }))
+    expect(await screen.findByText('Paciente recibido')).toBeInTheDocument()
   })
 
   it('collapses the secondary filters behind an accessible toggle on small screens', async () => {
@@ -54,12 +59,14 @@ describe('Etapa 4.1 · Citas médicas', () => {
   it('renders rows with schedule, patient, reason and a tone that matches the state', async () => {
     await renderOctober()
     const list = screen.getByRole('list', { name: 'Listado de citas' })
-    const [first, second] = within(list).getAllByRole('listitem')
+    const [first] = within(list).getAllByRole('listitem')
     expect(first).toHaveAttribute('data-agenda-tone', 'scheduled')
     expect(first).toHaveTextContent('10:00–11:00')
     expect(first).toHaveTextContent('Control recibido')
-    expect(second).toHaveAttribute('data-agenda-tone', 'completed')
-    expect(within(second).getByText('Completada')).toHaveClass('admin-pill-completed')
+    fireEvent.click(screen.getByRole('button', { name: 'Completadas 1' }))
+    const completed = await screen.findByText('Completada')
+    expect(completed).toHaveClass('admin-pill-completed')
+    expect(completed.closest('li')).toHaveAttribute('data-agenda-tone', 'completed')
   })
 
   it('exposes valid definition lists and a reschedule action in the details panel', async () => {
@@ -79,7 +86,9 @@ describe('Etapa 4.1 · Citas médicas', () => {
 
   it('does not offer rescheduling or cancellation for a completed appointment', async () => {
     await renderOctober()
-    fireEvent.click(within(screen.getAllByRole('listitem')[1]).getByRole('button', { name: 'Ver detalles' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Completadas 1' }))
+    await screen.findByText('María López')
+    fireEvent.click(within(screen.getAllByRole('listitem')[0]).getByRole('button', { name: 'Ver detalles' }))
     const panel = screen.getByRole('region', { name: 'Detalles de la cita' })
     expect(within(panel).queryByRole('button', { name: 'Reprogramar cita' })).not.toBeInTheDocument()
     expect(within(panel).queryByRole('button', { name: 'Cancelar cita' })).not.toBeInTheDocument()
@@ -116,11 +125,11 @@ describe('Etapa 4.1 · Citas médicas', () => {
   it('offers to remove local filters from the empty state without changing the month', async () => {
     await renderOctober()
     fireEvent.change(screen.getByLabelText('Buscar paciente'), { target: { value: 'sin coincidencias' } })
-    expect(screen.getByText('Sin citas en esta vista')).toBeInTheDocument()
+    expect(await screen.findByText('Sin citas en esta vista')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Quitar filtros' }))
     expect(screen.getByLabelText('Buscar paciente')).toHaveValue('')
     expect(screen.getByLabelText('Mes')).toHaveValue('2026-10')
-    expect(screen.getByText('Citas encontradas: 2')).toBeInTheDocument()
+    expect(await screen.findByText('Citas encontradas: 1')).toBeInTheDocument()
   })
 
   it('highlights pending requests that still need a schedule', async () => {
@@ -162,9 +171,10 @@ describe('Etapa 4.1 · Citas médicas', () => {
     await renderOctober()
     fireEvent.click(within(screen.getAllByRole('listitem')[0]).getByRole('button', { name: 'Ver detalles' }))
     expect(screen.getByRole('region', { name: 'Detalles de la cita' })).toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText('Estado'), { target: { value: 'completada' } })
-    expect(screen.queryByRole('region', { name: 'Detalles de la cita' })).not.toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText('Estado'), { target: { value: 'todos' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Completadas 1' }))
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Detalles de la cita' })).not.toBeInTheDocument())
+    fireEvent.click(screen.getByRole('button', { name: 'Por atender 1' }))
+    expect(await screen.findByText('Paciente recibido')).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Detalles de la cita' })).not.toBeInTheDocument()
   })
 })

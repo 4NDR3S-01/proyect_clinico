@@ -14,7 +14,6 @@ import { formatDateTime } from '../../utils/displayFormat'
 import { getRecordedActions, getRecordedSessions, hideRecordedAction, type RecordedAction, type RecordedSession } from './auditService'
 import { markClinicalQueriesStale, useClinicalQuery } from '../../services/clinicalQuery'
 import { useClinicalViewState } from '../../services/clinicalViewState'
-import { ChangeHistorySection } from './ChangeHistorySection'
 
 const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
 const timeOf = (value: string) => { const date = new Date(value.replace(' ', 'T')); return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat('es-EC', { hour: '2-digit', minute: '2-digit', hour12: false }).format(date) }
@@ -29,7 +28,7 @@ const errorMessage = (error: unknown) => {
 }
 
 export function SystemActivityPage() {
-  const [view, setView] = useState<'home' | 'actions' | 'sessions' | 'changes'>('home')
+  const [view, setView] = useState<'home' | 'actions' | 'sessions'>('home')
   const [search, setSearch] = useState('')
   const [date, setDate] = useClinicalViewState('audit.date', () => '')
   const [appliedDate, setAppliedDate] = useClinicalViewState('audit.appliedDate', () => '')
@@ -71,16 +70,14 @@ export function SystemActivityPage() {
   const localFilter = Boolean(term || (state.kind === 'actions' && moduleFilter))
   const switchView = (next: 'actions' | 'sessions') => { setView(next); setPage(1); setModuleFilter('') }
   const matches = (label: string) => label.toLocaleLowerCase('es').includes(search.trim().toLocaleLowerCase('es'))
-  if (view === 'changes') return <div className="admin-reveal max-w-[1260px] space-y-6"><button className="admin-secondary inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold" onClick={() => setView('home')} type="button"><ArrowLeft aria-hidden="true" size={17}/>Volver a Configuración</button><ChangeHistorySection/></div>
   return <div className="admin-reveal max-w-[1260px] space-y-6"><header><p className="admin-kicker">Administración</p><h1 className="admin-page-title mt-1">Configuración</h1><p className="admin-body mt-1">Encuentra las herramientas disponibles para administrar el consultorio.</p></header>
     {view === 'home' ? <>
       <SearchField className="admin-surface relative max-w-xl rounded-[20px] p-4" id="settings-search" label="Buscar en configuración" onChange={(event) => setSearch(event.target.value)} placeholder="Buscar opciones disponibles" value={search}/>
-      {matches('Actividad del sistema acciones registradas') || matches('Sesiones registradas') || matches('Historial de cambios valores anteriores nuevos') ? <section aria-labelledby="settings-activity-heading"><h2 className="mb-3 text-lg font-semibold text-ink-950" id="settings-activity-heading">Registro y seguimiento</h2><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+      {matches('Actividad del sistema acciones registradas') || matches('Sesiones registradas') ? <section aria-labelledby="settings-activity-heading"><h2 className="mb-3 text-lg font-semibold text-ink-950" id="settings-activity-heading">Registro y seguimiento</h2><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {matches('Actividad del sistema acciones registradas') ? <button className="admin-surface admin-interactive flex min-h-28 items-center gap-4 rounded-[20px] p-5 text-left hover:border-clinic-300 hover:bg-clinic-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clinic-600" onClick={() => setView('actions')} type="button"><span aria-hidden="true" className="admin-module-icon grid size-11 shrink-0 place-items-center rounded-xl"><ClipboardList size={21}/></span><span className="min-w-0 flex-1"><strong className="block text-base text-ink-950">Actividad del sistema</strong><small className="admin-muted mt-1 block text-sm">Consultar acciones registradas.</small></span><ChevronRight aria-hidden="true" className="shrink-0 text-clinic-600" size={18}/></button> : null}
         {matches('Sesiones registradas') ? <button className="admin-surface admin-interactive flex min-h-28 items-center gap-4 rounded-[20px] p-5 text-left hover:border-clinic-300 hover:bg-clinic-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clinic-600" onClick={() => setView('sessions')} type="button"><span aria-hidden="true" className="admin-module-icon grid size-11 shrink-0 place-items-center rounded-xl"><MonitorCheck size={21}/></span><span className="min-w-0 flex-1"><strong className="block text-base text-ink-950">Sesiones</strong><small className="admin-muted mt-1 block text-sm">Consultar las sesiones registradas.</small></span><ChevronRight aria-hidden="true" className="shrink-0 text-clinic-600" size={18}/></button> : null}
-        {matches('Historial de cambios valores anteriores nuevos') ? <button className="admin-surface admin-interactive flex min-h-28 items-center gap-4 rounded-[20px] p-5 text-left hover:border-clinic-300 hover:bg-clinic-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clinic-600" onClick={() => setView('changes')} type="button"><span aria-hidden="true" className="admin-module-icon grid size-11 shrink-0 place-items-center rounded-xl"><ClipboardList size={21}/></span><span className="min-w-0 flex-1"><strong className="block text-base text-ink-950">Historial de cambios</strong><small className="admin-muted mt-1 block text-sm">Consultar valores anteriores y nuevos de los registros.</small></span><ChevronRight aria-hidden="true" className="shrink-0 text-clinic-600" size={18}/></button> : null}
       </div></section> : null}
-      {!matches('Actividad del sistema acciones registradas') && !matches('Sesiones registradas') && !matches('Historial de cambios valores anteriores nuevos') ? <p className="admin-muted text-sm">No hay opciones que coincidan con la búsqueda.</p> : null}
+      {!matches('Actividad del sistema acciones registradas') && !matches('Sesiones registradas') ? <p className="admin-muted text-sm">No hay opciones que coincidan con la búsqueda.</p> : null}
     </> : <>
     <button className="admin-secondary inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2" onClick={() => setView('home')} type="button"><ArrowLeft aria-hidden="true" size={17}/>Volver a Configuración</button>
     <div><p className="admin-kicker">Registro y seguimiento</p><h2 className="mt-2 text-xl font-semibold text-ink-950">{view === 'actions' ? 'Actividad del sistema' : 'Sesiones'}</h2><p className="admin-body mt-2">{view === 'actions' ? 'Consulta acciones registradas.' : 'Consulta sesiones registradas.'}</p></div>

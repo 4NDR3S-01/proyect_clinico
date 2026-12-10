@@ -2,12 +2,13 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import { AuthContext } from '../auth/authContext'
-import { getAgendaMonth, getPendingRequests, markNoShow, registerArrival } from '../agenda/agendaService'
+import { getPendingRequests, markNoShow, registerArrival } from '../agenda/agendaService'
+import { mockListing } from '../../test/medicalListing'
 import { getActiveServices } from '../catalog/catalogService'
 import { MedicalAppointmentsPage } from './MedicalAppointmentsPage'
 
 vi.mock('../catalog/catalogService', () => ({ getActiveServices: vi.fn() }))
-vi.mock('../agenda/agendaService', () => ({ getAgendaMonth: vi.fn(), getPendingRequests: vi.fn(), createMedicalAppointment: vi.fn(), createPersonalEntry: vi.fn(), programRequest: vi.fn(), updateAgendaEntry: vi.fn(), attendAppointment: vi.fn(), cancelAppointment: vi.fn(), completeAppointment: vi.fn(), deleteAgendaEntry: vi.fn(), registerClinicalData: vi.fn(), registerArrival: vi.fn(), markNoShow: vi.fn(), searchAgendaPatients: vi.fn(), getAppointmentSummary: vi.fn() }))
+vi.mock('../agenda/agendaService', () => ({ getAgendaMonth: vi.fn(), getMedicalAppointments: vi.fn(), getPendingRequests: vi.fn(), createMedicalAppointment: vi.fn(), createPersonalEntry: vi.fn(), programRequest: vi.fn(), updateAgendaEntry: vi.fn(), attendAppointment: vi.fn(), cancelAppointment: vi.fn(), completeAppointment: vi.fn(), deleteAgendaEntry: vi.fn(), registerClinicalData: vi.fn(), registerArrival: vi.fn(), markNoShow: vi.fn(), searchAgendaPatients: vi.fn(), getAppointmentSummary: vi.fn() }))
 
 const now = new Date()
 const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
@@ -20,7 +21,7 @@ function renderAs(role: 'doctora' | 'asistente') {
 
 beforeEach(() => {
   vi.resetAllMocks()
-  vi.mocked(getAgendaMonth).mockResolvedValue([appointment])
+  mockListing([appointment])
   vi.mocked(getPendingRequests).mockResolvedValue([])
   vi.mocked(getActiveServices).mockResolvedValue([])
 })
@@ -30,7 +31,7 @@ describe('Recepción de citas', () => {
     vi.mocked(registerArrival).mockResolvedValue('Llegada del paciente registrada.')
     const panel = await renderAs('asistente')
     expect(within(panel).queryByRole('button', { name: 'Atender cita' })).not.toBeInTheDocument()
-    vi.mocked(getAgendaMonth).mockResolvedValue([{ ...appointment, llegada_en: new Date().toISOString() }])
+    mockListing([{ ...appointment, llegada_en: new Date().toISOString() }])
     fireEvent.click(within(panel).getByRole('button', { name: 'Paciente llegó' }))
     await waitFor(() => expect(registerArrival).toHaveBeenCalledWith('cita-1', true))
     expect(await within(panel).findByText(/está en espera/)).toBeInTheDocument()
@@ -39,7 +40,7 @@ describe('Recepción de citas', () => {
   })
 
   it('shows the waiting patient to the doctor with the attention as primary action', async () => {
-    vi.mocked(getAgendaMonth).mockResolvedValue([{ ...appointment, llegada_en: new Date().toISOString() }])
+    mockListing([{ ...appointment, llegada_en: new Date().toISOString() }])
     const panel = await renderAs('doctora')
     expect(within(panel).getByText('En espera')).toBeInTheDocument()
     expect(within(panel).getByRole('button', { name: 'Atender cita' })).toBeInTheDocument()
@@ -50,15 +51,17 @@ describe('Recepción de citas', () => {
     const panel = await renderAs('asistente')
     fireEvent.click(within(panel).getByRole('button', { name: 'No asistió' }))
     const dialog = await screen.findByRole('dialog', { name: 'Registrar inasistencia' })
-    vi.mocked(getAgendaMonth).mockResolvedValue([{ ...appointment, estado: 'cancelada', no_asistio: true }])
+    mockListing([{ ...appointment, estado: 'cancelada', no_asistio: true }])
     fireEvent.click(within(dialog).getByRole('button', { name: 'Confirmar' }))
     await waitFor(() => expect(markNoShow).toHaveBeenCalledWith('cita-1'))
     expect(await screen.findByText('Cita cerrada por inasistencia del paciente.')).toBeInTheDocument()
+    // La cita cerrada sale de «Por atender» y queda en «Canceladas» con su marca de inasistencia.
+    fireEvent.click(await screen.findByRole('button', { name: 'Canceladas 1' }))
     expect((await screen.findAllByText('No asistió')).length).toBeGreaterThan(0)
   })
 
   it('does not offer a no-show before the appointment starts', async () => {
-    vi.mocked(getAgendaMonth).mockResolvedValue([{ ...appointment, hora_inicio: '23:59', hora_fin: '23:59' }])
+    mockListing([{ ...appointment, hora_inicio: '23:59', hora_fin: '23:59' }])
     const panel = await renderAs('asistente')
     expect(within(panel).getByRole('button', { name: 'Paciente llegó' })).toBeInTheDocument()
     expect(within(panel).queryByRole('button', { name: 'No asistió' })).not.toBeInTheDocument()

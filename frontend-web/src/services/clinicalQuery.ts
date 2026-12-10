@@ -1,4 +1,4 @@
-import { QueryClient, useQuery, type QueryKey } from '@tanstack/react-query'
+import { keepPreviousData, QueryClient, useQuery, type QueryKey } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 
 // Clinical responses stay in memory only. A new session always gets a new key space.
@@ -23,7 +23,7 @@ function scopedKey(key: QueryKey): QueryKey {
 }
 
 // refetchInterval: sondeo moderado (TanStack lo suspende con la pestaña oculta); refetchOnWindowFocus: al volver a la ventana.
-export function useClinicalQuery<T>(key: QueryKey, read: (signal: AbortSignal) => Promise<T>, options?: { enabled?: boolean; staleTime?: number; refetchInterval?: number | false; refetchOnWindowFocus?: boolean }) {
+export function useClinicalQuery<T>(key: QueryKey, read: (signal: AbortSignal) => Promise<T>, options?: { enabled?: boolean; staleTime?: number; refetchInterval?: number | false; refetchOnWindowFocus?: boolean; keepPrevious?: boolean }) {
   const query = useQuery<T, Error>({
     queryKey: scopedKey(key),
     queryFn: async ({ signal }) => {
@@ -36,6 +36,8 @@ export function useClinicalQuery<T>(key: QueryKey, read: (signal: AbortSignal) =
     ...(options?.staleTime !== undefined ? { staleTime: options.staleTime } : {}),
     ...(options?.refetchInterval !== undefined ? { refetchInterval: options.refetchInterval, refetchIntervalInBackground: false } : {}),
     ...(options?.refetchOnWindowFocus !== undefined ? { refetchOnWindowFocus: options.refetchOnWindowFocus } : {}),
+    // Listas paginadas: conserva la página anterior mientras llega la siguiente (sin parpadeo de carga).
+    ...(options?.keepPrevious ? { placeholderData: keepPreviousData } : {}),
   }, clinicalQueryClient)
   const accessRevoked = isAxiosError(query.error) && [401, 403].includes(query.error.response?.status ?? 0)
   // TanStack can retain previous data after a failed refetch; never expose it after 401/403.
