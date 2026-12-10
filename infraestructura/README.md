@@ -28,7 +28,7 @@ Esta guía explica cómo cada integrante levanta su servicio desde su casa y có
 |---|---|---|---|---|
 | 1 · Balanceador | Andrés | `4ndr3s-principal` | 100.102.99.114 | `balanceador/` |
 | 2 · Web | Jeremy | `frontend` | 100.70.229.10 | `frontend-web/despliegue/` |
-| 3 · Backend | Jordy | `backend` | 100.92.238.94 | `backend-api/despliegue/` |
+| 3 · Backend | Jordy | `backend` | 100.80.244.47 | `backend-api/despliegue/` |
 | 4 · Base de datos | Luis | `database` | 100.104.9.95 | `base-datos/` |
 | 5 · Archivos FTP | Andriw | `servidor-ftp` | 100.127.65.82 | `servidor_ftp/` |
 | App móvil | Jeremy | (celular) | — | `frontend/` |
@@ -255,7 +255,7 @@ Desde cualquier equipo con Tailscale:
 | "Activa en php.ini: pdo_pgsql…" (Jordy) | Quita el `;` de esas líneas en `php.ini` y revisa que `extension_dir` tenga la ruta completa (`C:\php\ext`) |
 | `no hay una línea en pg_hba.conf para …` | Luis debe ejecutar de nuevo `.\instalar.ps1`. Solo se permite la IP del backend (y la de `-AdminIP`) |
 | `password authentication failed for user "clinica_app"` | `DB_PASSWORD` en `backend-api\.env` no coincide con la que puso Luis |
-| El FTP rechaza al backend ("421 Acceso no autorizado") | En `servidor_ftp\.env`, `FTP_ALLOWED_IPS` debe ser `100.92.238.94` |
+| El FTP rechaza al backend ("421 Acceso no autorizado") | En `servidor_ftp\.env`, `FTP_ALLOWED_IPS` debe ser `100.80.244.47` |
 | Un equipo aparece "offline" en Tailscale | Ese equipo debe abrir Tailscale e iniciar sesión |
 | Cambios del `git pull` que no aparecen | Jordy: `.\instalar.ps1` y reiniciar instancias · Jeremy: `.\instalar.ps1` · Andriw: reiniciar `.\iniciar.ps1` · Andrés: `sudo balanceador/instalar.sh` |
 

@@ -29,7 +29,7 @@ Proyecto integrador IS-803 (ULEAM 2026-2). Es un sistema distribuido en cinco la
 |---|---|---|---|---|
 | [`balanceador/`](balanceador/README.md) | Laptop 1 · NGINX | 4ndr3s-principal | 100.102.99.114 | Linux |
 | [`frontend-web/`](frontend-web/despliegue/README.md) | Laptop 2 · Web | jerenyvera09 | 100.70.229.10 | Windows |
-| [`backend-api/`](backend-api/despliegue/README.md) | Laptop 3 · Backend ×2 | jordyalex32 | 100.92.238.94 | Windows |
+| [`backend-api/`](backend-api/despliegue/README.md) | Laptop 3 · Backend ×2 | jordyalex32 | 100.80.244.47 | Windows |
 | [`base-datos/`](base-datos/README.md) | Laptop 4 · PostgreSQL | Luis-M25 | 100.104.9.95 | Windows |
 | [`servidor_ftp/`](servidor_ftp/README.md) | Laptop 5 · Archivos | andriwgamesyt | 100.127.65.82 | Windows |
 | [`frontend/`](frontend/README.md) | App móvil (cliente) | Jeremy | — | Expo |
