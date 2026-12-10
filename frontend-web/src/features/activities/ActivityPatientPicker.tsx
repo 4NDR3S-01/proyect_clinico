@@ -3,6 +3,7 @@ import { Search } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 import { useClinicalQuery } from '../../services/clinicalQuery'
 import { getPatients } from '../patients/patientService'
+import { applyFormat, titleCaseSearch } from '../../utils/personFormat'
 
 const MIN_TERM = 2
 const MAX_OPTIONS = 8
@@ -47,7 +48,7 @@ export function ActivityPatientPicker({ disabled, onPick }: { disabled: boolean;
         disabled={disabled}
         id={`${id}-input`}
         onBlur={() => window.setTimeout(() => setOpen(false), 150)}
-        onChange={(event) => { setText(event.target.value); setActive(0); setOpen(true) }}
+        onChange={(event) => { applyFormat(event.target, titleCaseSearch); setText(event.target.value); setActive(0); setOpen(true) }}
         onKeyDown={(event) => {
           if (event.key === 'Escape' && open) { event.stopPropagation(); setOpen(false) }
           if (event.key === 'ArrowDown' && options.length) { event.preventDefault(); setOpen(true); setActive((index) => (index + 1) % options.length) }

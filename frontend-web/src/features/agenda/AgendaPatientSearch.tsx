@@ -3,6 +3,7 @@ import { ChevronDown } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useClinicalQuery } from '../../services/clinicalQuery'
 import { searchAgendaPatients, type AgendaPatient as Patient } from './agendaService'
+import { applyFormat, NAME_MAX, titleCaseSearch } from '../../utils/personFormat'
 
 /**
  * Buscador del formulario de cita médica.
@@ -55,8 +56,8 @@ export function AgendaPatientSearch({ selected, onSelect, disabled, kind = 'paci
       data-dialog-initial
       disabled={disabled}
       id={`${listId}-input`}
-      maxLength={reservation ? 255 : undefined}
-      onChange={(event) => { setText(event.target.value); onTextChange?.(event.target.value); onSelect(null); setActive(reservation ? -1 : 0); setOpen(true) }}
+      maxLength={reservation ? NAME_MAX : undefined}
+      onChange={(event) => { applyFormat(event.target, titleCaseSearch); setText(event.target.value); onTextChange?.(event.target.value); onSelect(null); setActive(reservation ? -1 : 0); setOpen(true) }}
       onClick={() => { if (!selected) setOpen(true) }}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && open) { event.stopPropagation(); setOpen(false) }

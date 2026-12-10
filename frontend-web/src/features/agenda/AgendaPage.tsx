@@ -27,6 +27,7 @@ import { addMinutes } from './agendaDisplay'
 import { addDays, periodDays, periodLabel, type AgendaView } from './agendaPeriod'
 import { AgendaEntryDetail, AgendaTimeGrid } from './AgendaTimeGrid'
 import { useAgendaRange, useNowMinutes } from './useAgendaRange'
+import { NAME_MAX, NAME_MIN, trimName } from '../../utils/personFormat'
 import './agenda.css'
 
 type AgendaState = { kind: 'loading' } | { kind: 'ready'; entries: AgendaEntry[] } | { kind: 'error'; message: string }
@@ -109,14 +110,14 @@ function AgendaForm({ date, busy, error, onCancel, onSave, onKindChange, initial
     if (busy) return
     if (!start || !end || end <= start) { setValidation('Ingresa un horario válido. La hora final debe ser posterior a la inicial.'); return }
     if (kind === 'medical' && !reservationMode && !patient?.codigo_paciente) { setValidation('Selecciona un paciente de los resultados de búsqueda.'); return }
-    if (kind === 'medical' && reservationMode && (!reservationName.trim() || reservationName.trim().length > 255)) { setValidation('Escribe los nombres y apellidos de la reserva (máximo 255 caracteres).'); return }
+    if (kind === 'medical' && reservationMode && (trimName(reservationName).length < NAME_MIN || trimName(reservationName).length > NAME_MAX)) { setValidation(`Escribe los nombres y apellidos de la reserva (entre ${NAME_MIN} y ${NAME_MAX} caracteres).`); return }
     if (kind === 'personal' && !description.trim()) { setValidation('La descripción es obligatoria para una actividad personal.'); return }
     // Etapa 7.1 · regla HorarioDeAtencion del backend: solo para citas médicas (no para actividades personales).
     const issue = kind === 'medical' ? medicalSlotIssue(date, start, end) : null
     if (issue) { setValidation(issue); return }
     setValidation(null)
     if (kind === 'personal') onSave({ kind, values: { fecha: date, hora_inicio: start, hora_fin: end, descripcion: description.trim() } })
-    else onSave({ kind, values: { ...(reservationMode ? { nombre_reserva: reservationName.trim() } : { codigo_paciente: patient!.codigo_paciente! }), fecha: date, hora_inicio: start, hora_fin: end, descripcion: description.trim() || null, ...(serviceId ? { servicio_id: serviceId } : {}) } })
+    else onSave({ kind, values: { ...(reservationMode ? { nombre_reserva: trimName(reservationName) } : { codigo_paciente: patient!.codigo_paciente! }), fecha: date, hora_inicio: start, hora_fin: end, descripcion: description.trim() || null, ...(serviceId ? { servicio_id: serviceId } : {}) } })
   }
   return <form aria-label={kind === 'medical' ? 'Agendar cita médica' : 'Agendar actividad personal'} className="agenda-tones" noValidate onSubmit={submit}>
     {allowPersonal ? <div aria-label="Tipo de registro" className="agenda-segmented mb-4" role="group"><button aria-pressed={kind === 'medical'} disabled={busy} onClick={() => selectKind('medical')} type="button"><Stethoscope aria-hidden="true" size={16}/>Cita médica</button><button aria-pressed={kind === 'personal'} disabled={busy} onClick={() => selectKind('personal')} type="button"><Coffee aria-hidden="true" size={16}/>Actividad personal</button></div> : null}
