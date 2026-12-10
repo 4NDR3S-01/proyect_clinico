@@ -1,15 +1,15 @@
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { Icon, type IconName } from "@/components/ui/icon";
 import { Tabs } from "expo-router";
-import { useEffect, type ComponentProps } from "react";
+import { useEffect } from "react";
 import { Animated, Platform, StyleSheet, useAnimatedValue, useWindowDimensions, type ColorValue } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { palette } from "@/constants/theme";
+import { font, palette } from "@/constants/theme";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion";
 type IconProps = { color: ColorValue; size: number; focused: boolean };
-const iconColor = (color: ColorValue) => color === null || typeof color === 'number' ? palette.textMuted : color;
+const iconColor = (color: ColorValue): string => typeof color === 'string' ? color : palette.textMuted;
 
 function TabIcon({ name, color, size, focused }: IconProps & {
-  name: ComponentProps<typeof MaterialCommunityIcons>["name"];
+  name: IconName;
 }) {
   const reduced = useReducedMotionPreference();
   const visible = useAnimatedValue(focused ? 1 : 0);
@@ -29,7 +29,7 @@ function TabIcon({ name, color, size, focused }: IconProps & {
         opacity: visible,
         transform: [{ scaleX: visible.interpolate({ inputRange: [0, 1], outputRange: [0.72, 1] }) }],
       }]} />
-      <MaterialCommunityIcons name={name} size={size} color={iconColor(color)} />
+      <Icon name={name} size={Math.min(size, 22)} color={iconColor(color)} strokeWidth={focused ? 2.2 : 1.9} />
     </Animated.View>
   );
 }
@@ -47,7 +47,7 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: palette.primary,
         tabBarInactiveTintColor: palette.textMuted,
-        tabBarLabelStyle: { fontSize: 12, lineHeight: 16, flexShrink: 0, fontWeight: "600" },
+        tabBarLabelStyle: { fontSize: 12, lineHeight: 16, flexShrink: 0, ...font.semibold },
         tabBarItemStyle: { paddingTop: 4, paddingBottom: 4 },
         tabBarStyle: {
           height: 68 + Math.max(0, fontScale - 1) * 20 + insets.bottom,
@@ -84,5 +84,5 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   icon: { width: 54, height: 31, alignItems: "center", justifyContent: "center" },
-  pill: { ...StyleSheet.absoluteFill, borderRadius: 16, backgroundColor: palette.primarySoft },
+  pill: { ...StyleSheet.absoluteFill, borderRadius: 12, backgroundColor: palette.primarySoft },
 });

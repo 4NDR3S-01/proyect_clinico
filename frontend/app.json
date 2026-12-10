@@ -30,7 +30,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#102A43",
+          "backgroundColor": "#0F2C2C",
           "image": "./assets/images/monograma-1024.png",
           "imageWidth": 192
         }

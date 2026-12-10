@@ -1,4 +1,4 @@
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { Icon } from "@/components/ui/icon";
 import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
 import { useCallback, useRef, useState } from "react";
@@ -18,6 +18,7 @@ import {
 import { formatDateForDisplay } from "@/components/ui/date-field";
 import {
   elevation,
+  font,
   palette,
   space,
   type as typography,
@@ -150,7 +151,7 @@ export default function Profile() {
                 onPress={() => void choosePhoto()}
                 style={styles.camera}
               >
-                <MaterialCommunityIcons
+                <Icon
                   name="camera-outline"
                   size={20}
                   color={palette.white}
@@ -239,7 +240,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  initial: { color: palette.primary, fontSize: 42, fontWeight: "800" },
+  initial: { color: palette.primary, fontSize: 42, ...font.heavy },
   camera: {
     position: "absolute",
     bottom: 0,

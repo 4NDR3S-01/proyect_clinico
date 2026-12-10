@@ -1,4 +1,3 @@
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { Image } from "expo-image";
 import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import {
@@ -24,17 +23,21 @@ import Animated, {
   cancelAnimation, useAnimatedStyle, useSharedValue, withRepeat, withTiming,
 } from "react-native-reanimated";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion";
+import { Icon, type IconName } from "./icon";
 import { Appear } from "./motion";
 import {
+  actionElevation,
   control,
   elevation,
+  font,
   palette,
   radius,
   space,
+  statusTones,
   type as typography,
 } from "@/constants/theme";
 
-type IconName = ComponentProps<typeof MaterialCommunityIcons>["name"];
+export type { IconName };
 export type ScreenVariant = "auth" | "stack" | "tab";
 export const getScreenBottomPadding = (
   variant: ScreenVariant,
@@ -132,7 +135,7 @@ export function AppHeader({
           onPress={onBack}
           style={styles.back}
         >
-          <MaterialCommunityIcons
+          <Icon
             name="arrow-left"
             size={24}
             color={palette.navy}
@@ -184,7 +187,7 @@ export function Section({
       <View style={styles.sectionHeader}>
         {icon ? (
           <View style={styles.smallIcon}>
-            <MaterialCommunityIcons
+            <Icon
               name={icon}
               size={19}
               color={palette.primary}
@@ -220,7 +223,7 @@ export function Field({
       <Text style={styles.label}>{label}</Text>
       <View style={[styles.inputShell, focused && styles.inputFocused, error && styles.inputError]}>
         {icon ? (
-          <MaterialCommunityIcons
+          <Icon
             name={icon}
             size={20}
             color={palette.textMuted}
@@ -240,7 +243,7 @@ export function Field({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={
-              rightIcon.includes("off")
+              String(rightIcon).includes("off")
                 ? "Mostrar contraseña"
                 : "Ocultar contraseña"
             }
@@ -248,7 +251,7 @@ export function Field({
             onPress={onRightPress}
             style={styles.inputAction}
           >
-            <MaterialCommunityIcons
+            <Icon
               name={rightIcon}
               size={21}
               color={palette.textMuted}
@@ -302,7 +305,7 @@ export function Button({
       accessibilityState={{ disabled: blocked, busy: loading }}
       disabled={blocked}
       onPress={onPress}
-      android_ripple={reduced || blocked ? undefined : { color: variant === "primary" || variant === "danger" ? "#FFFFFF28" : "#155FAF22" }}
+      android_ripple={reduced || blocked ? undefined : { color: variant === "primary" || variant === "danger" ? "#FFFFFF28" : "#087F8222" }}
       style={({ pressed }) => [
         styles.button,
         styles[`button_${variant}`],
@@ -321,14 +324,14 @@ export function Button({
       ) : (
         <>
           {icon ? (
-            <MaterialCommunityIcons
+            <Icon
               name={icon}
               size={20}
               color={
                 variant === "primary" || variant === "danger"
                   ? palette.white
                   : variant === "ghost"
-                    ? palette.navy
+                    ? palette.textMuted
                     : palette.primary
               }
             />
@@ -336,8 +339,8 @@ export function Button({
           <Text
             style={[
               styles.buttonText,
-              (variant === "secondary" || variant === "ghost") &&
-                styles.buttonTextSecondary,
+              variant === "secondary" && styles.buttonTextSecondary,
+              variant === "ghost" && styles.buttonTextGhost,
               blocked && styles.buttonTextDisabled,
             ]}
           >
@@ -365,13 +368,15 @@ export function TextLink({
       style={styles.textLink}
     >
       {icon ? (
-        <MaterialCommunityIcons name={icon} size={18} color={palette.primary} />
+        <Icon name={icon} size={18} color={palette.primary} />
       ) : null}
       <Text style={styles.linkText}>{title}</Text>
     </Pressable>
   );
 }
 
+/** Colores de .admin-notice-* en la web. */
+const noticeColor = { info: palette.info, error: palette.dangerPressed, success: "#075E65" } as const;
 export function Notice({
   children,
   tone = "info",
@@ -391,23 +396,12 @@ export function Notice({
       accessibilityLiveRegion={tone === "error" ? "assertive" : "polite"}
       style={[styles.notice, styles[`notice_${tone}`]]}
     >
-      <MaterialCommunityIcons
+      <Icon
         name={icon}
         size={21}
-        color={
-          tone === "error"
-            ? palette.danger
-            : tone === "success"
-              ? palette.success
-              : palette.primary
-        }
+        color={noticeColor[tone]}
       />
-      <Text
-        style={[
-          styles.noticeText,
-          tone === "error" && { color: palette.danger },
-        ]}
-      >
+      <Text style={[styles.noticeText, { color: noticeColor[tone] }]}>
         {children}
       </Text>
     </View>
@@ -428,7 +422,7 @@ export function InfoRow({
   return (
     <View style={[styles.infoRow, !last && styles.rowBorder]}>
       {icon ? (
-        <MaterialCommunityIcons
+        <Icon
           name={icon}
           size={21}
           color={palette.navySoft}
@@ -459,22 +453,17 @@ export const getAppointmentStatusTone = (
   }
 };
 export function StatusBadge({ status }: { status: string }) {
-  const tone = getAppointmentStatusTone(status);
-  const toneStyle = {
-    info: styles.badgeInfo,
-    warning: styles.badgeWarning,
-    danger: styles.badgeDanger,
-    success: styles.badgeSuccess,
-  }[tone];
-  const toneColor = {
-    info: palette.primary,
-    warning: palette.warning,
-    danger: palette.danger,
-    success: palette.success,
-  }[tone];
+  // Mismas etiquetas que .admin-pill-* de la web: programada = ready, etc.
+  const tone = {
+    info: statusTones.ready,
+    warning: statusTones.warning,
+    danger: statusTones.cancelled,
+    success: statusTones.completed,
+  }[getAppointmentStatusTone(status)];
   return (
-    <Appear key={status} style={[styles.badge, toneStyle]}>
-      <Text style={[styles.badgeText, { color: toneColor }]}>{status}</Text>
+    <Appear key={status} style={[styles.badge, { backgroundColor: tone.backgroundColor, borderColor: tone.borderColor }]}>
+      <View style={[styles.badgeDot, { backgroundColor: tone.color }]} />
+      <Text style={[styles.badgeText, { color: tone.color }]}>{status}</Text>
     </Appear>
   );
 }
@@ -538,7 +527,7 @@ export function EmptyState({
   return (
     <Appear style={styles.state}>
       <View style={styles.stateIcon}>
-        <MaterialCommunityIcons name={icon} size={30} color={palette.primary} />
+        <Icon name={icon} size={30} color={palette.primary} />
       </View>
       <Text style={styles.stateTitle}>{title}</Text>
       <Text style={styles.stateDetail}>{detail}</Text>
@@ -562,11 +551,13 @@ export const ui = StyleSheet.create({
     paddingVertical: space.sm,
   },
   badge: {
-    color: palette.primary,
-    backgroundColor: palette.primarySoft,
+    color: statusTones.ready.color,
+    backgroundColor: statusTones.ready.backgroundColor,
+    borderColor: statusTones.ready.borderColor,
+    borderWidth: 1,
     overflow: "hidden",
-    paddingHorizontal: space.sm,
-    paddingVertical: space.xs,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: radius.round,
     ...typography.caption,
   },
@@ -588,14 +579,18 @@ const styles = StyleSheet.create({
     paddingBottom: space.sm,
     gap: space.xs,
   },
+  // Igual que .admin-brand-mark de la web: cuadro petróleo con brillo interior.
   brandMark: {
-    width: 62,
-    height: 62,
-    borderRadius: 18,
-    backgroundColor: palette.navy,
+    width: 64,
+    height: 64,
+    borderRadius: radius.lg,
+    backgroundColor: palette.brandDark,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.12)",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: space.xs,
+    ...actionElevation,
   },
   brandImage: { width: 48, height: 48 },
   authTitle: {
@@ -619,28 +614,31 @@ const styles = StyleSheet.create({
   back: {
     width: control.touch,
     height: control.touch,
-    borderRadius: radius.round,
+    borderRadius: radius.md,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: palette.surface,
+    borderWidth: 1,
+    borderColor: palette.border,
   },
   headerText: { flex: 1, gap: space.xxs },
   pageTitle: { color: palette.navy, ...typography.title },
   pageSubtitle: { color: palette.textMuted, ...typography.body },
+  // .admin-surface + .admin-card: superficie blanca, borde suave y radio de panel.
   card: {
     backgroundColor: palette.surface,
-    borderRadius: radius.lg,
+    borderRadius: radius.panel,
     borderWidth: 1,
     borderColor: palette.border,
-    padding: space.md,
+    padding: space.lg,
     gap: space.md,
     ...elevation,
   },
   sectionHeader: { flexDirection: "row", alignItems: "center", gap: space.sm },
   smallIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 36,
+    height: 36,
+    borderRadius: radius.md,
     backgroundColor: palette.primarySoft,
     alignItems: "center",
     justifyContent: "center",
@@ -648,6 +646,7 @@ const styles = StyleSheet.create({
   sectionTitle: { color: palette.navy, ...typography.section },
   field: { gap: space.xs },
   label: { color: palette.navy, ...typography.label },
+  // .admin-input: 48 px de alto, borde fuerte, radio 11.
   inputShell: {
     minHeight: control.minHeight,
     flexDirection: "row",
@@ -656,14 +655,15 @@ const styles = StyleSheet.create({
     backgroundColor: palette.surface,
     borderWidth: 1,
     borderColor: palette.borderStrong,
-    borderRadius: radius.md,
-    paddingHorizontal: space.md,
+    borderRadius: radius.input,
+    paddingHorizontal: 14,
   },
-  input: { flex: 1, color: palette.text, fontSize: 16, paddingVertical: 11 },
-  inputFocused: { borderColor: palette.primary, backgroundColor: palette.surfaceMuted },
+  input: { flex: 1, color: palette.text, paddingVertical: 11, ...font.regular, fontSize: 16 },
+  inputFocused: { borderColor: palette.primary, borderWidth: 2, paddingHorizontal: 13 },
   inputAction: { minWidth: 36, minHeight: control.touch, alignItems: "center", justifyContent: "center", marginRight: -space.xs },
   inputError: { borderColor: palette.danger },
   error: { color: palette.danger, ...typography.caption },
+  // .admin-btn: radio 10, texto semibold.
   button: {
     minHeight: control.minHeight,
     borderRadius: radius.md,
@@ -674,15 +674,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     paddingVertical: space.xs,
     borderWidth: 1,
-    overflow: "hidden",
   },
   button_primary: {
     backgroundColor: palette.primary,
-    borderColor: palette.primary,
+    borderColor: "rgba(12, 99, 100, 0.5)",
+    ...actionElevation,
   },
   button_secondary: {
     backgroundColor: palette.surface,
-    borderColor: palette.primary,
+    borderColor: palette.primaryBorder,
   },
   button_danger: {
     backgroundColor: palette.danger,
@@ -692,13 +692,16 @@ const styles = StyleSheet.create({
   buttonDisabled: {
     backgroundColor: palette.disabled,
     borderColor: palette.disabled,
+    elevation: 0,
+    shadowOpacity: 0,
   },
-  pressed_primary: { backgroundColor: palette.primaryPressed },
-  pressed_secondary: { backgroundColor: palette.primarySoft },
-  pressed_danger: { backgroundColor: "#921E16" },
+  pressed_primary: { backgroundColor: palette.primaryPressed, transform: [{ scale: 0.985 }] },
+  pressed_secondary: { backgroundColor: "#E2FAFA", borderColor: "#72C5C1" },
+  pressed_danger: { backgroundColor: palette.dangerPressed },
   pressed_ghost: { backgroundColor: palette.primarySoft },
   buttonText: { color: palette.white, textAlign: "center", flexShrink: 1, ...typography.control },
   buttonTextSecondary: { color: palette.primary },
+  buttonTextGhost: { color: palette.textMuted },
   buttonTextDisabled: { color: palette.disabledText },
   textLink: {
     minHeight: control.touch,
@@ -709,21 +712,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.sm,
   },
   linkText: { color: palette.primary, textAlign: "center", flexShrink: 1, minWidth: 0, ...typography.label },
+  // .admin-notice: radio 14 y colores por tono.
   notice: {
     flexDirection: "row",
     alignItems: "flex-start",
     gap: space.sm,
-    padding: space.sm,
-    borderRadius: radius.md,
+    paddingVertical: space.sm,
+    paddingHorizontal: space.md,
+    borderRadius: radius.lg,
     borderWidth: 1,
   },
-  notice_info: { backgroundColor: palette.primarySoft, borderColor: "#C5DDFC" },
-  notice_error: { backgroundColor: palette.dangerSoft, borderColor: "#F4C7C3" },
-  notice_success: {
-    backgroundColor: palette.successSoft,
-    borderColor: "#BCE8DD",
-  },
-  noticeText: { flex: 1, color: palette.navy, ...typography.body },
+  notice_info: { backgroundColor: palette.infoSoft, borderColor: palette.infoBorder },
+  notice_error: { backgroundColor: palette.dangerSoft, borderColor: palette.dangerBorder },
+  notice_success: { backgroundColor: "#E7F8FB", borderColor: "#C2ECF2" },
+  noticeText: { flex: 1, ...typography.body, fontSize: 14, lineHeight: 20 },
   infoRow: {
     minHeight: 58,
     flexDirection: "row",
@@ -736,19 +738,21 @@ const styles = StyleSheet.create({
     borderBottomColor: palette.border,
   },
   infoText: { flex: 1, gap: 2 },
-  infoLabel: { color: palette.textMuted, ...typography.caption },
+  infoLabel: { color: palette.textSoft, ...typography.caption },
   infoValue: { color: palette.navy, ...typography.body },
+  // .admin-pill: píldora con borde, punto de color y texto en negrita.
   badge: {
     alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
     borderRadius: radius.round,
-    paddingHorizontal: space.sm,
-    paddingVertical: 6,
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
   },
-  badgeWarning: { backgroundColor: palette.warningSoft },
-  badgeInfo: { backgroundColor: palette.primarySoft },
-  badgeDanger: { backgroundColor: palette.dangerSoft },
-  badgeSuccess: { backgroundColor: palette.successSoft },
-  badgeText: { textTransform: "capitalize", ...typography.caption },
+  badgeDot: { width: 6, height: 6, borderRadius: 3 },
+  badgeText: { textTransform: "capitalize", ...typography.caption, letterSpacing: 0.24 },
   chip: {
     minHeight: control.touch,
     paddingHorizontal: space.md,
@@ -766,10 +770,10 @@ const styles = StyleSheet.create({
   chipText: { color: palette.textMuted, ...typography.label },
   chipTextSelected: { color: palette.white },
   loading: { gap: space.sm, paddingVertical: space.xs },
-  skeleton: { backgroundColor: palette.surfaceMuted, borderRadius: radius.md, padding: space.md, flexDirection: "row", alignItems: "center", gap: space.md },
-  skeletonIcon: { width: 42, height: 42, borderRadius: radius.md, backgroundColor: palette.border },
+  skeleton: { backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border, borderRadius: radius.xl, padding: space.md, flexDirection: "row", alignItems: "center", gap: space.md },
+  skeletonIcon: { width: 42, height: 42, borderRadius: radius.md, backgroundColor: "#E2EFEF" },
   skeletonLines: { flex: 1, gap: space.xs },
-  skeletonLine: { height: 9, borderRadius: radius.round, backgroundColor: palette.border },
+  skeletonLine: { height: 9, borderRadius: 6, backgroundColor: "#E2EFEF" },
   skeletonShort: { width: "40%" },
   skeletonMedium: { width: "65%" },
   state: {
@@ -782,7 +786,7 @@ const styles = StyleSheet.create({
   stateIcon: {
     width: 58,
     height: 58,
-    borderRadius: 29,
+    borderRadius: radius.xl,
     backgroundColor: palette.primarySoft,
     alignItems: "center",
     justifyContent: "center",

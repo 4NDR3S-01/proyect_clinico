@@ -1,4 +1,12 @@
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion";
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  Inter_800ExtraBold,
+  useFonts,
+} from "@expo-google-fonts/inter";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { AuthProvider, useAuth } from "@/features/auth/auth-context";
@@ -16,6 +24,9 @@ import {
 function AppStack() {
   const reducedMotion = useReducedMotionPreference();
   const { status, restoreError } = useAuth();
+  // Inter, la fuente del frontend web. Si no carga, la app sigue con la fuente del sistema.
+  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold });
+  const fontsReady = fontsLoaded || Boolean(fontError);
   const [showSplash, setShowSplash] = useState(usesNativeSplash);
   const finishSplash = useCallback(() => setShowSplash(false), []);
   return (
@@ -26,9 +37,11 @@ function AppStack() {
         importantForAccessibility={showSplash ? "no-hide-descendants" : "auto"}
       >
         <StatusBar style="dark" />
-        <Stack screenOptions={{ headerShown: false, animation: reducedMotion ? "none" : "fade" }} />
+        {/* Android mide cada texto al dibujarlo por primera vez: si las pantallas se
+            montan antes de cargar Inter, quedan medidas con la fuente del sistema y se cortan. */}
+        {fontsReady ? <Stack screenOptions={{ headerShown: false, animation: reducedMotion ? "none" : "fade" }} /> : null}
       </View>
-      {showSplash ? <SplashOverlay ready={status !== "restoring" || Boolean(restoreError)} reducedMotion={reducedMotion} onFinish={finishSplash} /> : null}
+      {showSplash ? <SplashOverlay ready={fontsReady && (status !== "restoring" || Boolean(restoreError))} reducedMotion={reducedMotion} onFinish={finishSplash} /> : null}
     </>
   );
 }

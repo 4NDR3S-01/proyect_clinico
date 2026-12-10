@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { Animated, Easing, Platform, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { palette } from "@/constants/theme";
 
 export const usesNativeSplash = Platform.OS === "android" || Platform.OS === "ios";
 
@@ -59,14 +60,15 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     zIndex: 10,
     paddingHorizontal: 24,
-    backgroundColor: "#102A43",
+    backgroundColor: palette.brandDark, // mismo color que el splash nativo (app.json)
     justifyContent: "center",
     alignItems: "center",
     gap: 20,
   },
   seal: { width: 192, height: 192, maxHeight: "45%" },
   copy: { alignItems: "center", gap: 10 },
-  title: { color: "#FFFFFF", fontSize: 24, fontWeight: "800", textAlign: "center" },
-  divider: { width: 36, height: 3, borderRadius: 2, backgroundColor: "#0E9F8A" },
-  subtitle: { color: "#D7E2EE", fontSize: 16, fontWeight: "600", textAlign: "center" },
+  // El splash se dibuja antes de cargar Inter, así que usa la fuente del sistema.
+  title: { color: palette.white, fontSize: 24, fontWeight: "800", textAlign: "center" },
+  divider: { width: 36, height: 3, borderRadius: 2, backgroundColor: palette.accent },
+  subtitle: { color: "#CFE6E6", fontSize: 16, fontWeight: "600", textAlign: "center" },
 });

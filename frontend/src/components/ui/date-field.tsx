@@ -1,7 +1,7 @@
 import DateTimePicker, {
   type DateTimePickerEvent,
 } from "@react-native-community/datetimepicker";
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { Icon } from "@/components/ui/icon";
 import { createElement, useState, type ChangeEvent } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import {
@@ -82,7 +82,7 @@ export function DateField({
         onPress={() => setOpen(true)}
         style={[styles.control, error && styles.errorBorder]}
       >
-        <MaterialCommunityIcons
+        <Icon
           name="calendar-month-outline"
           size={21}
           color={palette.textMuted}
@@ -90,7 +90,7 @@ export function DateField({
         <Text style={[styles.value, !value && styles.placeholder]}>
           {value ? formatDateForDisplay(value) : "Seleccionar fecha"}
         </Text>
-        <MaterialCommunityIcons
+        <Icon
           name="chevron-down"
           size={21}
           color={palette.textMuted}
@@ -122,10 +122,10 @@ const styles = StyleSheet.create({
     backgroundColor: palette.surface,
     borderWidth: 1,
     borderColor: palette.borderStrong,
-    borderRadius: radius.md,
-    paddingHorizontal: space.md,
+    borderRadius: radius.input,
+    paddingHorizontal: 14,
   },
-  value: { flex: 1, color: palette.text, fontSize: 16 },
+  value: { flex: 1, color: palette.text, ...typography.body, fontSize: 16 },
   placeholder: { color: palette.textSoft },
   errorBorder: { borderColor: palette.danger },
   error: { color: palette.danger, ...typography.caption },

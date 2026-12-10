@@ -4,11 +4,29 @@ Aplicación React Native / Expo 58 para pacientes de la clínica. Incluye verifi
 
 ## Desarrollo
 
-1. Desde `frontend/`, ejecutar `npm ci --legacy-peer-deps`. El flag conserva Testing Library 13 frente al peer opcional de Expo Router; ver la documentación de integración.
-2. Crear `.env.local` con `EXPO_PUBLIC_API_URL` apuntando al balanceador/API Laravel, incluyendo `/api`.
-3. Ejecutar `npx expo start` y abrir una compilación de desarrollo compatible con los módulos nativos de SDK 58. Para Web: `npm run web`.
+1. Desde `frontend/`, ejecutar `npm ci --legacy-peer-deps`. El flag conserva Testing Library 13 frente al peer opcional de Expo Router; ver la documentación de integración. Repetirlo después de cada `git pull` que cambie `package.json`.
+2. Copiar `.env.example` a `.env.local` y dejar activa la URL que corresponda: el servidor publicado, el balanceador del equipo (Tailscale o aula) o un backend en la propia PC. Siempre termina en `/api`.
+3. Ejecutar `npx expo start` y abrir la app en **Expo Go**: escanear el QR, o presionar `a` con el celular conectado por cable. Para Web: `npm run web`.
 
-En dispositivos físicos, localhost apunta al teléfono. Si se utiliza la red privada del equipo, el teléfono debe tener acceso a esa red (por ejemplo, Tailscale). HTTP se permite solo en desarrollo; las exportaciones de producción requieren HTTPS.
+En dispositivos físicos, `localhost` apunta al teléfono, no a la PC. Si se usa la red del equipo, el teléfono debe tener **Tailscale** conectado. HTTP se permite solo en desarrollo; las exportaciones de producción requieren HTTPS.
+
+### Si el celular no se conecta
+
+| Síntoma | Causa y solución |
+|---|---|
+| Expo Go: `Failed to download remote update` | El celular no llega a Metro (puerto 8081). El firewall de Windows lo bloquea o el celular está en otra red. Usar el cable (abajo), `npx expo start --tunnel`, o permitir el puerto en una PowerShell de administrador: `New-NetFirewallRule -DisplayName "Expo Metro 8081" -Direction Inbound -Protocol TCP -LocalPort 8081 -Profile Private -Action Allow` |
+| La app abre pero dice "No fue posible conectar con el servidor" | No llega a la API. Revisar `EXPO_PUBLIC_API_URL`, que Tailscale esté conectado en el celular y que `http://…/api/health` responda en el navegador del celular. Reiniciar con `npx expo start -c` después de cambiar `.env.local` |
+| Registro: "servicio de correo no disponible" | El backend no tiene `BREVO_API_KEY`. La cuenta sí se crea; quien administra el backend debe configurar Brevo o verificar la cuenta |
+
+**Por cable USB** (sin depender de la red ni del firewall): activar la *Depuración USB* en el celular, conectarlo y ejecutar:
+
+```powershell
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+& $adb reverse tcp:8081 tcp:8081   # Metro
+& $adb reverse tcp:8000 tcp:8000   # solo si el backend corre en esta PC
+```
+
+El túnel se pierde al desconectar el cable o al reiniciar `adb`; en ese caso se vuelve a ejecutar.
 
 ## Verificación
 

@@ -1,4 +1,4 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { Icon } from "@/components/ui/icon";
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
@@ -139,7 +139,7 @@ export default function Documents() {
     </Card>
     {loading && data === null ? <LoadingState /> : data?.length ? <View style={styles.list}>{data.map(item => <Card key={item.id}>
       <View style={styles.row}>
-        <View style={styles.fileIcon}><MaterialCommunityIcons name={item.mimeType === 'application/pdf' ? 'file-pdf-box' : 'file-image-outline'} size={30} color={palette.primary} /></View>
+        <View style={styles.fileIcon}><Icon name={item.mimeType === 'application/pdf' ? 'file-pdf-box' : 'file-image-outline'} size={30} color={palette.primary} /></View>
         <View style={styles.copy}>
           <Text style={styles.title}>{item.fileName}</Text>
           <Text style={styles.muted}>{documentTypeLabels[item.type]} · {item.date} · {formatFileSize(item.size)}</Text>

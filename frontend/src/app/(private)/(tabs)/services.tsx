@@ -1,5 +1,5 @@
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion";
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { Icon } from "@/components/ui/icon";
 import { Image } from "expo-image";
 import { useDeferredValue, useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
@@ -11,7 +11,7 @@ import {
   Screen,
 } from "@/components/ui/patient-ui";
 import { Appear } from "@/components/ui/motion";
-import { elevation, palette, space, type as typography } from "@/constants/theme";
+import { elevation, font, palette, radius, space, type as typography } from "@/constants/theme";
 import { getCategories, getServices, type ClinicService } from "@/features/patient/catalog";
 import { useRemote } from "@/hooks/use-remote";
 
@@ -66,9 +66,9 @@ export default function Services() {
         <View style={styles.copy}><Text accessibilityRole="header" style={styles.heading}>Servicios</Text><Text style={styles.subtitle}>Conoce el catálogo de la clínica</Text></View>
       </Appear>
       <View style={styles.search}>
-        <MaterialCommunityIcons name="magnify" size={28} color={palette.textMuted} />
+        <Icon name="magnify" size={28} color={palette.textMuted} />
         <TextInput accessibilityLabel="Buscar servicio" placeholder="Buscar servicio" placeholderTextColor={palette.textMuted} value={query} onChangeText={setQuery} style={styles.searchInput} autoCorrect={false} returnKeyType="search" />
-        {query ? <Pressable accessibilityRole="button" accessibilityLabel="Limpiar búsqueda" onPress={() => setQuery("")} style={styles.clear}><MaterialCommunityIcons name="close" size={21} color={palette.textMuted} /></Pressable> : null}
+        {query ? <Pressable accessibilityRole="button" accessibilityLabel="Limpiar búsqueda" onPress={() => setQuery("")} style={styles.clear}><Icon name="close" size={21} color={palette.textMuted} /></Pressable> : null}
       </View>
       {initialLoading ? (
         <LoadingState />
@@ -84,13 +84,13 @@ export default function Services() {
               style={({ pressed }) => [styles.filterTrigger, pressed && styles.filterPressed]}
             >
               <View style={styles.filterIcon}>
-                <MaterialCommunityIcons name="shape-outline" size={22} color={palette.primary} />
+                <Icon name="shape-outline" size={22} color={palette.primary} />
               </View>
               <View style={styles.filterCopy}>
                 <Text style={styles.filterLabel}>Categoría</Text>
                 <Text style={styles.filterValue} numberOfLines={2}>{selectedCategory?.name ?? "Todos los servicios"}</Text>
               </View>
-              <MaterialCommunityIcons
+              <Icon
                 name={categoriesOpen ? "chevron-up" : "chevron-down"}
                 size={25}
                 color={palette.navy}
@@ -105,7 +105,7 @@ export default function Services() {
                   style={[styles.filterOption, selected === null && styles.filterOptionSelected]}
                 >
                   <Text style={[styles.optionText, selected === null && styles.optionTextSelected]}>Todos los servicios</Text>
-                  {selected === null ? <MaterialCommunityIcons name="check" size={19} color={palette.primary} /> : null}
+                  {selected === null ? <Icon name="check" size={19} color={palette.primary} /> : null}
                 </Pressable>
                 {categories.data?.map((item) => (
                   <Pressable
@@ -117,7 +117,7 @@ export default function Services() {
                     style={[styles.filterOption, selected === item.id && styles.filterOptionSelected]}
                   >
                     <Text style={[styles.optionText, selected === item.id && styles.optionTextSelected]}>{item.name}</Text>
-                    {selected === item.id ? <MaterialCommunityIcons name="check" size={19} color={palette.primary} /> : null}
+                    {selected === item.id ? <Icon name="check" size={19} color={palette.primary} /> : null}
                   </Pressable>
                 ))}
               </Appear>
@@ -137,7 +137,7 @@ export default function Services() {
                       accessibilityLabel={`Imagen de ${item.name}`}
                     />
                   ) : <View style={[styles.icon, index % 3 === 2 && styles.tealIcon]}>
-                      <MaterialCommunityIcons
+                      <Icon
                         name="tooth-outline"
                         size={28}
                         color={index % 3 === 2 ? palette.teal : palette.primary}
@@ -148,11 +148,11 @@ export default function Services() {
                       <Text style={styles.name}>{item.name}</Text>
                       {item.description ? <Text style={styles.cardDescription} numberOfLines={2}>{item.description}</Text> : null}
                     </View>
-                    <MaterialCommunityIcons name="chevron-right" size={27} color={palette.textMuted} />
+                    <Icon name="chevron-right" size={27} color={palette.textMuted} />
                   </View>
                   <View style={styles.footer}>
                     {item.durationMinutes !== null ? <View style={styles.meta}>
-                      <MaterialCommunityIcons
+                      <Icon
                         name="clock-outline"
                         size={18}
                         color={palette.textMuted}
@@ -202,15 +202,15 @@ export default function Services() {
 const styles = StyleSheet.create({
   content: { maxWidth: 780, width: "100%", alignSelf: "center", gap: 20 },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },
-  heading: { color: palette.navy, fontSize: 30, lineHeight: 38, fontWeight: "800" },
-  subtitle: { color: palette.textMuted, fontSize: 16, lineHeight: 24, marginTop: 4 },
-  search: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 62, paddingHorizontal: 18, backgroundColor: palette.surface, borderRadius: 22, borderWidth: 1, borderColor: palette.border, ...elevation },
-  searchInput: { flex: 1, minWidth: 0, paddingVertical: 16, fontSize: 17, color: palette.navy },
+  heading: { color: palette.navy, fontSize: 28, lineHeight: 34, letterSpacing: -0.9, ...font.heavy },
+  subtitle: { color: palette.textMuted, fontSize: 15, lineHeight: 22, marginTop: 4, ...font.regular },
+  search: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52, paddingHorizontal: 14, backgroundColor: palette.surface, borderRadius: radius.input, borderWidth: 1, borderColor: palette.border, ...elevation },
+  searchInput: { flex: 1, minWidth: 0, paddingVertical: 14, color: palette.navy, ...font.regular, fontSize: 16 },
   clear: { minWidth: 44, minHeight: 44, justifyContent: "center", alignItems: "center" },
-  serviceCard: { padding: 12, borderRadius: 18, borderWidth: 1, borderColor: "#E1E8F0", backgroundColor: palette.surface, ...elevation },
+  serviceCard: { padding: 14, borderRadius: radius.xl, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surface, ...elevation },
   tealIcon: { backgroundColor: palette.tealSoft },
   backdrop: { flex: 1, backgroundColor: palette.scrim, justifyContent: "center", alignItems: "center", padding: 24 },
-  modal: { backgroundColor: palette.surface, borderRadius: 24, width: "100%", maxWidth: 540, maxHeight: "85%", overflow: "hidden" },
+  modal: { backgroundColor: palette.surface, borderRadius: 22, width: "100%", maxWidth: 540, maxHeight: "85%", overflow: "hidden" },
   modalContent: { padding: 24, gap: 16 },
   detailImage: { width: "100%", height: 200, borderRadius: 16 },
   filterBlock: { gap: space.xs },
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     gap: space.sm,
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
-    borderRadius: 18,
+    borderRadius: radius.xl,
     borderWidth: 1,
     borderColor: palette.border,
     backgroundColor: palette.surface,
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
   filterIcon: {
     width: 42,
     height: 42,
-    borderRadius: 13,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: palette.primarySoft,
@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
   filterValue: { color: palette.navy, ...typography.control },
   filterOptions: {
     padding: space.xs,
-    borderRadius: 18,
+    borderRadius: radius.xl,
     borderWidth: 1,
     borderColor: palette.border,
     backgroundColor: palette.surface,
@@ -257,22 +257,22 @@ const styles = StyleSheet.create({
   },
   filterOptionSelected: { backgroundColor: palette.primarySoft },
   optionText: { flex: 1, color: palette.navySoft, ...typography.body },
-  optionTextSelected: { color: palette.primary, fontWeight: "700" },
+  optionTextSelected: { color: palette.primary, ...font.bold },
   list: { gap: 10 },
-  serviceImage: { width: 48, height: 48, borderRadius: 24, backgroundColor: palette.primarySoft },
+  serviceImage: { width: 48, height: 48, borderRadius: radius.lg, backgroundColor: palette.primarySoft },
   top: { flexDirection: "row", alignItems: "center", gap: space.sm },
   icon: {
     width: 48,
     height: 48,
-    borderRadius: 24,
+    borderRadius: radius.lg,
     backgroundColor: palette.primarySoft,
     alignItems: "center",
     justifyContent: "center",
   },
   copy: { flex: 1, gap: space.xxs },
-  name: { color: palette.navy, fontSize: 17, lineHeight: 22, fontWeight: "700" },
-  cardDescription: { color: palette.textMuted, fontSize: 13, lineHeight: 18 },
-  category: { color: palette.primary, ...typography.caption, textTransform: "uppercase", letterSpacing: 0.7 },
+  name: { color: palette.navy, fontSize: 16, lineHeight: 22, letterSpacing: -0.3, ...font.bold },
+  cardDescription: { color: palette.textMuted, fontSize: 13, lineHeight: 18, ...font.regular },
+  category: { color: palette.primary, ...typography.kicker, fontSize: 11 },
   description: { color: palette.textMuted, ...typography.body },
   footer: {
     flexDirection: "row",
@@ -285,6 +285,6 @@ const styles = StyleSheet.create({
   },
   meta: { flexDirection: "row", alignItems: "center", gap: space.xs },
   metaText: { color: palette.textMuted, ...typography.body },
-  price: { color: palette.navy, fontSize: 15, lineHeight: 22, fontWeight: "700" },
+  price: { color: palette.navy, fontSize: 15, lineHeight: 22, ...font.bold },
   pricePending: { color: palette.textMuted, ...typography.label },
 });

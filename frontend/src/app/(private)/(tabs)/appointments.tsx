@@ -1,4 +1,4 @@
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { Icon } from "@/components/ui/icon";
 import { useCallback, useRef, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import {
@@ -177,7 +177,7 @@ export default function Appointments() {
               <Card>
               <View style={styles.top}>
                 <View style={styles.calendar}>
-                  <MaterialCommunityIcons
+                  <Icon
                     name="calendar-blank-outline"
                     size={24}
                     color={palette.primary}
@@ -199,7 +199,7 @@ export default function Appointments() {
               </View>
               {item.date && item.status === "programada" && !canChangeAppointment(item) ? <Text style={styles.type}>{`Cita del ${item.date.slice(0, 10)}`}</Text> : null}
               <View style={styles.meta}>
-                <MaterialCommunityIcons
+                <Icon
                   name="clock-outline"
                   size={18}
                   color={palette.textMuted}
@@ -242,7 +242,7 @@ export default function Appointments() {
             <Pressable accessibilityRole="button" accessibilityLabel="Cerrar detalles" style={styles.modalDismiss} disabled={busy} onPress={() => setSelectedId(null)} />
             <View accessibilityViewIsModal style={styles.modalCard}>
               <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.modalContent}>
-                <View style={styles.modalIcon}><MaterialCommunityIcons name="calendar-check-outline" size={28} color={palette.primary} /></View>
+                <View style={styles.modalIcon}><Icon name="calendar-check-outline" size={28} color={palette.primary} /></View>
                 <Text style={styles.modalTitle}>{selected.status === "programada" ? "Cita agendada" : "Detalles de tu cita"}</Text>
                 <StatusBadge status={selected.status} />
                 <Text style={styles.modalSchedule}>{formatScheduledAppointment(selected.date?.slice(0, 10) ?? null, selected.startTime) ?? "Sin fecha y horario confirmados"}</Text>
